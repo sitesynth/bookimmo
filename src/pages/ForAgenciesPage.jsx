@@ -160,6 +160,11 @@ const COPY = {
   },
 }
 
+// agencies that already work with the club and may be named
+const WORKING_AGENCIES = [
+  { name: 'Berolinum Immobilien', url: 'https://berolinum-immobilien.de' },
+]
+
 function readLang(pathname) {
   return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
 }
@@ -225,7 +230,7 @@ function Hero({ t }) {
           <Button href={langHref('agent-sign-up')} tone="orange">{t.partner}</Button>
           <Button href="mailto:hello@book.immo" tone="light">hello@book.immo</Button>
         </div>
-        {/* the three agencies that already work with the club; their names go in once they agree */}
+        {/* the three agencies that already work with the club; the names we have are listed */}
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', justifyContent: 'center', marginTop: 32, padding: '12px 20px', borderRadius: 16, backgroundColor: '#fff', border: '1px solid rgba(25,26,32,0.1)', boxShadow: '0 10px 26px rgba(25,26,32,0.07)' }}>
           <span aria-hidden="true" style={{ display: 'inline-flex' }}>
             {[0, 1, 2].map((index) => (
@@ -234,7 +239,12 @@ function Hero({ t }) {
               </span>
             ))}
           </span>
-          <b style={{ fontFamily: FONT, fontSize: 15, color: INK }}>{t.hero.working}</b>
+          <span style={{ fontFamily: FONT, fontSize: 15, color: INK, textAlign: 'left' }}>
+            <b style={{ display: 'block' }}>{t.hero.working}</b>
+            {WORKING_AGENCIES.map((agency) => (
+              <a key={agency.url} href={agency.url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginRight: 12, marginTop: 2, fontSize: 13, color: ORANGE, textDecoration: 'none' }}>{agency.name}</a>
+            ))}
+          </span>
         </div>
         <AgencyArt name="journey" style={{ marginTop: 44 }} />
       </div>
