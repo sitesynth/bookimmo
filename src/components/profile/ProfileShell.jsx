@@ -49,7 +49,7 @@ const COPY = {
     basePh: 'Hello, we are looking for a long-term apartment. We have stable income, can provide all relevant documents, and would love to introduce ourselves further.',
     baseNote: 'This template becomes the starting point for each application letter.',
     saveNote: 'Save once, then reuse this package across all applications.',
-    saving: 'Saving…', save: 'Save profile', next: 'Save and continue', search: 'Search country', searchCity: 'Type any city', ownCity: 'use this', back: 'Back', perMonth: 'per month',
+    saving: 'Saving…', save: 'Save profile', next: 'Save and continue', search: 'Search country', searchCity: 'Type any city', searchJob: 'Type any job', ownCity: 'use this', back: 'Back', perMonth: 'per month',
     saved: 'Profile saved.', saveFail: 'Could not save profile.',
   },
   de: {
@@ -91,7 +91,7 @@ const COPY = {
     basePh: 'Guten Tag, wir suchen eine Wohnung für längere Zeit. Wir haben ein gesichertes Einkommen, können alle relevanten Unterlagen vorlegen und stellen uns gerne persönlich vor.',
     baseNote: 'Diese Vorlage ist der Ausgangspunkt für jedes Anschreiben.',
     saveNote: 'Einmal speichern und die Mappe für alle Bewerbungen wiederverwenden.',
-    saving: 'Wird gespeichert…', save: 'Profil speichern', next: 'Speichern und weiter', search: 'Land suchen', searchCity: 'Beliebige Stadt eingeben', ownCity: 'übernehmen', back: 'Zurück', perMonth: 'im Monat',
+    saving: 'Wird gespeichert…', save: 'Profil speichern', next: 'Speichern und weiter', search: 'Land suchen', searchCity: 'Beliebige Stadt eingeben', searchJob: 'Beliebigen Beruf eingeben', ownCity: 'übernehmen', back: 'Zurück', perMonth: 'im Monat',
     saved: 'Profil gespeichert.', saveFail: 'Profil konnte nicht gespeichert werden.',
   },
 }
@@ -108,6 +108,12 @@ function PickField({ label, children }) {
 
 const CITIES = ['Berlin', 'Hamburg', 'München', 'Köln', 'Frankfurt am Main', 'Stuttgart', 'Düsseldorf', 'Leipzig', 'Dortmund', 'Essen', 'Bremen', 'Dresden', 'Hannover', 'Nürnberg', 'Bonn', 'Münster', 'Mannheim', 'Karlsruhe', 'Wiesbaden', 'Augsburg', 'Potsdam']
 const cityOptions = CITIES.map((name) => ({ value: name, label: name }))
+
+// common jobs; any other can be typed in
+const JOBS = {
+  en: ['Accountant', 'Architect', 'Consultant', 'Designer', 'Doctor', 'Engineer', 'Entrepreneur', 'Lawyer', 'Manager', 'Marketing specialist', 'Nurse', 'Researcher', 'Sales specialist', 'Software developer', 'Student', 'Teacher'],
+  de: ['Arzt/Ärztin', 'Architektur', 'Beratung', 'Buchhaltung', 'Design', 'Forschung', 'Ingenieurwesen', 'Lehrkraft', 'Management', 'Marketing', 'Pflege', 'Recht', 'Softwareentwicklung', 'Studium', 'Unternehmer/in', 'Vertrieb'],
+}
 
 function readLang(pathname) {
   return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'de'
@@ -332,7 +338,7 @@ export default function ProfileShell() {
                     <PickField label={t.nationality}><Select label={t.nationality} value={profile.nationality} options={countries(lang)} onChange={(value) => updateField('nationality', value)} placeholder={t.select} search={t.search} /></PickField>
                     <PickField label={t.city}><Select label={t.city} value={profile.currentCity} options={cityOptions} onChange={(value) => updateField('currentCity', value)} placeholder={t.select} search={t.searchCity} custom={t.ownCity} /></PickField>
                     <Label label={t.address}><input className="pk-input" autoComplete="street-address" value={profile.currentAddress} onChange={(e) => updateField('currentAddress', e.target.value)} /></Label>
-                    <Label label={t.occupation}><input className="pk-input" autoComplete="organization-title" value={profile.occupation} onChange={(e) => updateField('occupation', e.target.value)} /></Label>
+                    <PickField label={t.occupation}><Select label={t.occupation} value={profile.occupation} options={JOBS[lang === 'de' ? 'de' : 'en'].map((name) => ({ value: name, label: name }))} onChange={(value) => updateField('occupation', value)} placeholder={t.select} search={t.searchJob} custom={t.ownCity} /></PickField>
                     <Label label={t.income}><input className="pk-input" inputMode="numeric" value={profile.monthlyNetIncome} onChange={(e) => updateField('monthlyNetIncome', e.target.value.replace(/\D/g, ''))} /></Label>
                   </div>
                 </div>
