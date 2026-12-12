@@ -70,7 +70,7 @@ export function renderEmail(kind, { language = 'en', url = '', values = {} } = {
       @media (prefers-color-scheme: dark) {
         .body, .m-page { background: #141416 !important; }
         .m-card { background: #1f2024 !important; border-color: #33343a !important; }
-        .m-title { color: #ffffff !important; }
+        .m-title, .m-logo { color: #ffffff !important; }
         .m-text { color: #d3d4d8 !important; }
         .m-muted, .m-muted a, .m-link { color: #9a9ba1 !important; }
         .m-line { border-color: #33343a !important; }
@@ -82,7 +82,7 @@ export function renderEmail(kind, { language = 'en', url = '', values = {} } = {
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
           <tr><td align="center" style="padding:0 0 20px;">
-            <a href="${APP_URL}/${lang}"><img src="${APP_URL}/assets/email/v2/logo.png" width="224" height="56" alt="book.immo" style="display:inline-block;width:224px;height:56px;border:0;" /></a>
+            <a href="${APP_URL}/${lang}"><img src="${APP_URL}/assets/email/v2/mark.png" width="36" height="32" alt="" style="display:inline-block;width:36px;height:32px;border:0;vertical-align:middle;" /><span class="m-logo" style="${font}font-size:28px;line-height:32px;font-weight:500;letter-spacing:-0.5px;color:#191a20;vertical-align:middle;padding-left:9px;">BookImmo</span></a>
           </td></tr>
         </table>
         <table role="presentation" class="m-card" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #ebe7df;border-radius:16px;">
