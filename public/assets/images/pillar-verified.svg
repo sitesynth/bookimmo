@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
   <defs>
+    <radialGradient id="ground"><stop offset="0" stop-color="#8a3a12" stop-opacity="0.2"/><stop offset="1" stop-color="#8a3a12" stop-opacity="0"/></radialGradient>
     <linearGradient id="inkG" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#3a3c46"/>
       <stop offset="1" stop-color="#191a20"/>
@@ -17,16 +18,12 @@
       <stop offset="0" stop-color="#fff6f0"/>
       <stop offset="1" stop-color="#ffd9c4"/>
     </linearGradient>
-    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%">
-      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#8a3a12" flood-opacity="0.22"/>
-    </filter>
-    <filter id="soft" x="-30%" y="-30%" width="160%" height="170%">
-      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#8a3a12" flood-opacity="0.28"/>
-    </filter>
   </defs>
 
+  <ellipse cx="80" cy="148" rx="62" ry="8" fill="url(#ground)"/>
+
   <!-- window card -->
-  <g filter="url(#drop)">
+  <g>
     <rect x="18" y="26" width="124" height="108" rx="16" fill="url(#paperG)" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
   </g>
   <path d="M18 42 C18 33.2 25.2 26 34 26 H126 C134.8 26 142 33.2 142 42 V50 H18 Z" fill="url(#inkG)"/>
@@ -38,7 +35,7 @@
   <rect x="24" y="54" width="112" height="2" rx="1" fill="#ffffff" opacity="0.9"/>
 
   <!-- shield -->
-  <g filter="url(#soft)">
+  <g>
     <path d="M80 62 L108 72 V90 C108 106 97 117 80 124 C63 117 52 106 52 90 V72 Z" fill="url(#orangeG)" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
   </g>
   <path d="M80 70 L101 77.5 V90 C101 102 93 110 80 115.5 C67 110 59 102 59 90 V77.5 Z" fill="url(#shieldInner)"/>

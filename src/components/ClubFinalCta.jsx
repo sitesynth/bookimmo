@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import HolidayDecor, { isHolidaySeason } from './HolidayDecor.jsx'
 
 const FONT = '"Lexend", sans-serif'
 const INK = 'rgb(25,26,32)'
@@ -47,6 +48,7 @@ export default function ClubFinalCta() {
           margin: '0 auto',
           borderRadius: 28,
           padding: 'clamp(32px, 6vw, 72px) clamp(24px, 5vw, 64px)',
+          paddingTop: isHolidaySeason() ? 'clamp(84px, 8vw, 88px)' : 'clamp(32px, 6vw, 72px)',
           textAlign: 'center',
           color: '#fff',
           background: 'linear-gradient(135deg, rgb(255,122,58) 0%, rgb(255,102,37) 45%, rgb(232,84,22) 100%)',
@@ -56,12 +58,12 @@ export default function ClubFinalCta() {
         {/* light flares and glossy spheres drifting at different depths behind the text */}
         <div className="cta-space" aria-hidden="true">
           {[1, 2, 3].map((n) => <span key={`f${n}`} className={`cta-flare cta-flare-${n}`} />)}
-          {[1, 2, 3, 4, 5].map((n) => <span key={`o${n}`} className={`cta-orb cta-orb-${n}`} />)}
+          {isHolidaySeason() ? <HolidayDecor /> : [1, 2, 3, 4, 5].map((n) => <span key={`o${n}`} className={`cta-orb cta-orb-${n}`} />)}
           <span className="cta-light" />
         </div>
         <style>{`
           .cta-space { position: absolute; inset: 0; z-index: -1; perspective: 800px; transform-style: preserve-3d; pointer-events: none; }
-          .cta-flare { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen; filter: blur(34px); animation: cta-flare 11s ease-in-out infinite alternate; }
+          .cta-flare { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen; animation: cta-flare 11s ease-in-out infinite alternate; }
           .cta-flare-1 { left: -14%; top: -55%; background: radial-gradient(circle, rgba(255,214,102,0.85), rgba(255,214,102,0) 68%); }
           .cta-flare-2 { right: -18%; bottom: -70%; background: radial-gradient(circle, rgba(255,72,140,0.75), rgba(255,72,140,0) 68%); animation-duration: 14s; animation-delay: -5s; }
           .cta-flare-3 { left: 34%; top: -30%; width: 40%; background: radial-gradient(circle, rgba(255,240,220,0.6), rgba(255,240,220,0) 66%); animation-duration: 8s; animation-delay: -3s; }
