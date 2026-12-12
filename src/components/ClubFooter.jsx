@@ -47,7 +47,6 @@ export default function ClubFooter() {
               {t.tagline}
             </p>
             <p style={{ margin: '18px 0 0', fontFamily: FONT, fontSize: 13, lineHeight: 1.7, color: 'rgba(255,255,255,0.5)' }}>
-              Digihub OÜ<br />Tartu mnt 65, 10115 Tallinn, Estonia<br />
               <a href="mailto:hello@book.immo" style={{ color: '#fff', textDecoration: 'none' }}>hello@book.immo</a>
             </p>
             <div style={{ marginTop: 20 }}>
