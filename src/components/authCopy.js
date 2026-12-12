@@ -3,13 +3,13 @@ import { useLocation } from 'react-router-dom'
 // Copy shared by the auth pages. German is "du" for members and "Sie" for agencies.
 const PANEL = {
   en: {
-    titleTop: 'All the best property', titleBottom: 'listing on BookImmo',
-    text: 'Get the best from bookmarks, search, filters and other tools to make your property search easier.',
+    titleTop: 'The housing club', titleBottom: 'for expats',
+    text: 'You choose the flats. The club applies for you, follows up and arranges the viewings.',
     backgroundAlt: 'Background image', dashboardAlt: 'Dashboard image',
   },
   de: {
-    titleTop: 'Die besten Immobilienangebote', titleBottom: 'auf BookImmo',
-    text: 'Hol das Beste aus Merkliste, Suche, Filtern und weiteren Tools heraus und mach dir die Wohnungssuche leichter.',
+    titleTop: 'Der Wohnungsclub', titleBottom: 'für Expats',
+    text: 'Du wählst die Wohnungen. Der Club bewirbt sich für dich, hakt nach und organisiert Besichtigungen.',
     backgroundAlt: 'Hintergrundbild', dashboardAlt: 'Bild des Dashboards',
   },
 }
