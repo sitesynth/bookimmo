@@ -44,8 +44,9 @@ const COPY = {
       ['It ends', 'When you sign a lease', 'By itself, nothing to cancel.'],
     ],
     agencies: 'For agencies and brokers',
-    agTitle: '0 € to list.',
-    agAccent: '0 € per lead.',
+    agTitle: 'Free to list.',
+    agTag: 'Free listing',
+    agAccent: 'Free leads.',
     agText: 'Put your flat on book.immo first, and members apply with a complete document pack.',
     partner: 'List a flat for free',
     howPartner: 'How partnership works',
@@ -82,8 +83,9 @@ const COPY = {
       ['Schluss', 'Mit deinem Mietvertrag', 'Endet von selbst, keine Kündigung.'],
     ],
     agencies: 'Für Agenturen und Makler',
-    agTitle: '0 € fürs Inserat.',
-    agAccent: '0 € pro Lead.',
+    agTitle: 'Inserat gratis.',
+    agTag: 'Gratis inserieren',
+    agAccent: 'Leads gratis.',
     agText: 'Stell deine Wohnung zuerst bei book.immo ein, und Mitglieder bewerben sich mit vollständiger Mappe.',
     partner: 'Kostenlos inserieren',
     howPartner: 'So läuft die Partnerschaft',
@@ -220,7 +222,7 @@ function Agencies({ t }) {
               <a href="mailto:hello@book.immo" className="framer-text framer-styles-preset-ia5eoh" style={{ alignSelf: 'center', textDecoration: 'underline', textUnderlineOffset: 4 }}>hello@book.immo</a>
             </div>
           </div>
-          <AgencyArt name="onTop" style={{ maxWidth: 460, justifySelf: 'center' }} />
+          <AgencyArt name="onTop" label={t.agTag} style={{ maxWidth: 460, justifySelf: 'center' }} />
         </div>
         <ol className="club-ag-steps">
           {t.points.map(([label, value], index) => (

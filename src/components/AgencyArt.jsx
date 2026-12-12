@@ -135,7 +135,8 @@ const ART = {
   // home page: your flat sits above the other listings, and people come to it
   onTop: {
     box: '0 0 420 300',
-    body: (
+    // the tag says what listing costs the agency, not what the flat costs
+    body: (label) => (
       <>
         <path d="M24 286h372" stroke={LINE} strokeWidth="3" />
         {[196, 240].map((y) => (
@@ -148,8 +149,8 @@ const ART = {
         <rect x="70" y="54" width="280" height="118" rx="14" fill={PEACH_G} filter={DROP} stroke={INK} strokeWidth="2.5" />
         {house(94, 74)}
         <path d="M200 92h116M200 112h88" stroke={INK} strokeOpacity="0.22" strokeWidth="7" />
-        <rect x="200" y="130" width="72" height="24" rx="6" fill={ORANGE_G} stroke={INK} strokeWidth="2" />
-        <text x="236" y="147" textAnchor="middle" fontFamily="Lexend, sans-serif" fontSize="13" fontWeight="700" fill="#fff">0 €</text>
+        <rect x="200" y="130" width="124" height="26" rx="6" fill={ORANGE_G} stroke={INK} strokeWidth="2" />
+        <text x="262" y="148" textAnchor="middle" fontFamily="Lexend, sans-serif" fontSize="13" fontWeight="700" fill="#fff">{label}</text>
         <circle cx="346" cy="54" r="30" fill={ORANGE_G} filter={SOFT_DROP} stroke={INK} strokeWidth="2.5" />
         <path d="M346 39l4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3-9.3-4.9-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5z" fill="#fff" />
         <path d="M46 46l10 10M36 74h13M74 26l3 13" {...STROKE} />
@@ -169,12 +170,12 @@ const ART = {
   },
 }
 
-export default function AgencyArt({ name, style }) {
+export default function AgencyArt({ name, style, label }) {
   const art = ART[name]
   return (
     <svg viewBox={art.box || '0 0 320 140'} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round"
       style={{ display: 'block', width: '100%', height: 'auto', ...style }}>
-      {art.body}
+      {typeof art.body === 'function' ? art.body(label) : art.body}
     </svg>
   )
 }
