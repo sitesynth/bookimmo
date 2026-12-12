@@ -17,7 +17,7 @@ const COPY = {
     aiTitle: 'AI APPLIES FOR YOU',
     aiText: "It monitors new listings and partner exclusives, writes a tailored letter in the agency's language for each flat and sends your application within minutes.",
     agenciesTitle: 'AGENCIES SEE YOU FIRST',
-    agenciesText: 'Partner agencies get two or three verified candidates per flat instead of a hundred raw enquiries. Their exclusives reach members before the portals.',
+    agenciesText: 'Partner agencies get verified candidates with a complete pack instead of a hundred raw enquiries. Their exclusives reach members before the portals.',
   },
   de: {
     title: 'Der Club.',
@@ -29,7 +29,7 @@ const COPY = {
     aiTitle: 'DIE KI BEWIRBT SICH FÜR DICH',
     aiText: 'Sie beobachtet neue Inserate und Partner-Exklusivangebote, schreibt für jede Wohnung ein passendes Anschreiben in der Sprache der Agentur und verschickt deine Bewerbung in wenigen Minuten.',
     agenciesTitle: 'AGENTUREN SEHEN DICH ZUERST',
-    agenciesText: 'Partneragenturen bekommen pro Wohnung zwei oder drei verifizierte Bewerber statt hundert ungeprüfter Anfragen. Ihre Exklusivangebote erreichen Mitglieder vor den Portalen.',
+    agenciesText: 'Partneragenturen bekommen verifizierte Bewerber mit vollständiger Mappe statt hundert ungeprüfter Anfragen. Ihre Exklusivangebote erreichen Mitglieder vor den Portalen.',
   },
 }
 

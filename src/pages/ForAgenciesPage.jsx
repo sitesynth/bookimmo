@@ -18,7 +18,7 @@ const SOFT = 'rgba(25,26,32,0.62)'
 const BORDER = '1px solid rgba(25,26,32,0.08)'
 const CREAM = 'rgb(255,248,244)'
 const FONT = '"Lexend", sans-serif'
-const STEP_ART = ['agreement', 'share', 'candidates', 'viewing', 'invoice']
+const STEP_ART = ['agreement', 'share', 'candidates', 'viewing', 'keys']
 const thumb = { marginBottom: 18, borderRadius: 12, backgroundColor: 'rgb(244,239,231)' }
 
 const section = { width: '100%', alignSelf: 'stretch', padding: 'clamp(48px, 6vw, 72px) clamp(20px, 4vw, 40px)', boxSizing: 'border-box' }
@@ -28,39 +28,38 @@ const card = { borderRadius: 18, border: BORDER, backgroundColor: '#fff', paddin
 const COPY = {
   en: {
     hero: {
-      label: 'For agencies',
-      title: 'Verified tenants.', accent: 'Pay only for a signed lease.',
-      text: 'Two or three verified candidates per flat. We share only in the leases we close.',
-      chips: ['Free listing', 'No contract', 'No exclusivity'],
+      label: 'For agencies and brokers',
+      title: 'Portals charge for every listing.', accent: 'With us it is free.',
+      text: 'Put a flat on book.immo first. It is marked exclusive and shown on top, and club members apply with a complete document pack. Listing and leads cost you nothing.',
+      chips: ['Free listing', 'Free leads', 'Exclusives on top'],
     },
-    partner: 'Become a partner',
+    partner: 'List a flat for free',
     compare: {
-      title: 'A portal sells reach.', accent: 'We sell the tenant.',
-      text: 'We do not replace the portals. We add a channel that costs nothing until it works.',
+      title: 'A portal charges for reach.', accent: 'We bring the tenant for free.',
+      text: 'Give us a head start on a flat. If it is let through the club, you never pay a portal for it.',
       corner: 'Compare', portal: 'Listing portal',
       note: 'Portal figures are our estimate from public data, not an official price list.',
       rows: [
-        ['When you pay', 'Upfront: a subscription or a fee per listing', 'Only after a lease is signed with a candidate we introduced'],
-        ['How much', 'A fixed monthly amount, often above €1,000 for a mid-sized agency', 'A share of the commission, agreed in writing first'],
-        ['If there is no deal', 'You pay anyway', '€0'],
-        ['What you get', 'Reach and a flood of unfiltered enquiries', 'Two or three verified candidates per flat'],
-        ['Listing your flats', 'Paid', 'Free'],
+        ['Listing a flat', 'Paid: a subscription or a fee per listing', 'Free'],
+        ['Leads', 'Included in what you pay', 'Free'],
+        ['Top placement', 'A paid upgrade', 'Free for every exclusive'],
+        ['What you get', 'Reach and a flood of unfiltered enquiries', 'Verified club members with a complete document pack'],
         ['Commitment', 'Usually a 12-month contract', 'None, stop whenever you like'],
-        ['Exclusivity', 'No', 'Not required: your flats stay on the portals'],
+        ['If the flat is let', 'You have paid for the listing anyway', 'It never needs a portal'],
       ],
     },
     steps: {
       label: 'How it works',
-      title: 'Five steps,', accent: 'no surprises.',
+      title: 'Five steps,', accent: 'no costs.',
       items: [
-        ['01', 'Written agreement first', 'Commission share, data protection and the right to stop, signed before the first candidate.'],
-        ['02', 'You share the flat', 'Through our API, a file or e-mail. It stays on the portals; club members see it first.'],
-        ['03', 'Two or three verified candidates', 'Each with a complete document pack and confirmed viewing slots. No raw enquiries.'],
+        ['01', 'Register for free', 'As an agency or a self-employed broker. No fee, no subscription, no fixed term.'],
+        ['02', 'Your flat goes to us first', 'Send us the exposé or a link. It goes live on book.immo before any portal.'],
+        ['03', 'Marked exclusive, shown on top', 'Members see it first in search, on the map and in their alerts, and apply with a complete pack.'],
         ['04', 'Viewing and contract stay with you', 'You run them exactly as today. We keep the candidate informed and on time.'],
-        ['05', 'We invoice after you are paid', 'Only after the lease is signed and the owner has paid your commission.'],
+        ['05', 'Let? Then no portal is needed', 'If a lease comes from the club, the flat never reaches a portal. If not, list it there afterwards as usual.'],
       ],
-      fairLabel: 'Why it is fair',
-      fairText: 'You keep most of the commission and carry no risk. No prepayment, no subscription, no volume commitment.',
+      fairLabel: 'Why it is free',
+      fairText: 'The club is paid by its members, not by agencies. You give members a head start, they give you verified tenants.',
     },
     pack: {
       label: 'A verified candidate',
@@ -78,54 +77,53 @@ const COPY = {
     faq: {
       title: 'Questions agencies ask',
       items: [
-        ['Do we have to give you exclusivity?', 'No. Your flats stay on every portal you use today. We only ask to see them early so members can apply first.'],
+        ['Is it really free?', 'Yes. Listing, top placement and every lead cost you nothing. The club is paid by its members.'],
+        ['What does exclusive mean?', 'The flat is on book.immo first. If it is not let through the club, you put it on the portals afterwards as usual.'],
+        ['Can self-employed brokers join?', 'Yes. Agencies and self-employed brokers register the same way.'],
         ['Who runs the viewing and the contract?', 'You do, exactly as now. We prepare the candidate, confirm the slot and keep them on time.'],
-        ['When do you invoice?', 'After the lease is signed and the owner has paid your commission. Never before.'],
-        ['What about data protection?', 'Members consent to sharing their pack with the agency they apply to. We sign a data processing agreement with every partner.'],
-        ['Can we stop?', 'At any time, with no notice period or penalty. Candidates already in a process are finished properly.'],
-        ['How do we send you flats?', 'Through our API, a file export from your CRM or by e-mail. We set it up with you in a short call.'],
+        ['What about data protection?', 'Members consent to sharing their pack with the agency they apply to.'],
+        ['How do we send you a flat?', 'Send the exposé or a link to hello@book.immo. We set up the first one with you in a short call.'],
       ],
     },
     closing: {
-      title: 'Give us one flat.', accent: 'See the candidates.',
-      text: 'A twenty-minute call is enough to agree the terms and connect your first listing.',
+      title: 'Give us one flat first.', accent: 'See who applies.',
+      text: 'It costs nothing. If the club finds the tenant, you save the portal.',
     },
   },
   de: {
     hero: {
-      label: 'Für Agenturen',
-      title: 'Geprüfte Mieter.', accent: 'Sie zahlen nur bei unterschriebenem Mietvertrag.',
-      text: 'Zwei oder drei geprüfte Bewerber pro Wohnung. Wir verdienen nur an den Mietverträgen mit, die durch uns zustande kommen.',
-      chips: ['Kostenlos inserieren', 'Kein Vertrag', 'Keine Exklusivität'],
+      label: 'Für Agenturen und Makler',
+      title: 'Portale kosten pro Inserat.', accent: 'Bei uns ist es kostenlos.',
+      text: 'Stellen Sie eine Wohnung zuerst bei book.immo ein. Sie steht mit Exklusiv-Zeichen ganz oben, Clubmitglieder bewerben sich mit vollständiger Mappe. Inserat und Leads kosten Sie nichts.',
+      chips: ['Kostenlos inserieren', 'Kostenlose Leads', 'Exklusiv ganz oben'],
     },
-    partner: 'Partner werden',
+    partner: 'Kostenlos inserieren',
     compare: {
-      title: 'Ein Portal verkauft Reichweite.', accent: 'Wir liefern den Mieter.',
-      text: 'Wir ersetzen die Portale nicht. Wir ergänzen einen Kanal, der nichts kostet, solange er nicht zum Erfolg führt.',
+      title: 'Ein Portal kassiert für Reichweite.', accent: 'Wir bringen den Mieter kostenlos.',
+      text: 'Geben Sie uns einen Vorsprung bei einer Wohnung. Wird sie über den Club vermietet, zahlen Sie für sie kein Portal.',
       corner: 'Vergleich', portal: 'Immobilienportal',
       note: 'Die Angaben zu Portalen sind unsere Schätzung auf Basis öffentlicher Daten, keine offizielle Preisliste.',
       rows: [
-        ['Wann Sie zahlen', 'Im Voraus: Abonnement oder Gebühr pro Inserat', 'Erst wenn ein Mietvertrag mit einem von uns vorgestellten Bewerber unterschrieben ist'],
-        ['Wie viel', 'Ein fester Monatsbetrag, für eine mittelgroße Agentur oft über 1.000 €', 'Ein Anteil an der Provision, vorab schriftlich vereinbart'],
-        ['Ohne Abschluss', 'Sie zahlen trotzdem', '0 €'],
-        ['Was Sie erhalten', 'Reichweite und eine Flut ungefilterter Anfragen', 'Zwei oder drei geprüfte Bewerber pro Wohnung'],
-        ['Wohnungen inserieren', 'Kostenpflichtig', 'Kostenlos'],
+        ['Wohnung inserieren', 'Kostenpflichtig: Abonnement oder Gebühr pro Inserat', 'Kostenlos'],
+        ['Leads', 'Im Preis enthalten', 'Kostenlos'],
+        ['Platz ganz oben', 'Kostenpflichtiges Upgrade', 'Kostenlos für jede Exklusiv-Wohnung'],
+        ['Was Sie erhalten', 'Reichweite und eine Flut ungefilterter Anfragen', 'Geprüfte Clubmitglieder mit vollständiger Mappe'],
         ['Bindung', 'Meist ein Vertrag über 12 Monate', 'Keine, Sie können jederzeit aufhören'],
-        ['Exklusivität', 'Nein', 'Nicht erforderlich: Ihre Wohnungen bleiben auf den Portalen'],
+        ['Wenn die Wohnung vermietet ist', 'Das Inserat ist trotzdem bezahlt', 'Sie braucht kein Portal mehr'],
       ],
     },
     steps: {
       label: 'So funktioniert es',
-      title: 'Fünf Schritte,', accent: 'keine Überraschungen.',
+      title: 'Fünf Schritte,', accent: 'keine Kosten.',
       items: [
-        ['01', 'Zuerst die schriftliche Vereinbarung', 'Provisionsanteil, Datenschutz und Ausstiegsrecht, unterschrieben vor dem ersten Bewerber.'],
-        ['02', 'Sie teilen die Wohnung', 'Über unsere API, als Datei oder per E-Mail. Sie bleibt auf den Portalen; Clubmitglieder sehen sie zuerst.'],
-        ['03', 'Zwei oder drei geprüfte Bewerber', 'Jeweils mit vollständiger Bewerbungsmappe und bestätigten Besichtigungsterminen. Keine ungefilterten Anfragen.'],
+        ['01', 'Kostenlos registrieren', 'Als Agentur oder selbstständiger Makler. Keine Gebühr, kein Abonnement, keine Laufzeit.'],
+        ['02', 'Die Wohnung zuerst bei uns', 'Schicken Sie uns das Exposé oder einen Link. Sie erscheint bei book.immo vor jedem Portal.'],
+        ['03', 'Exklusiv markiert, ganz oben', 'Mitglieder sehen sie zuerst in der Suche, auf der Karte und in ihren Alerts und bewerben sich mit vollständiger Mappe.'],
         ['04', 'Besichtigung und Vertrag bleiben bei Ihnen', 'Sie führen beides genau wie heute durch. Wir halten den Bewerber informiert und sorgen für Pünktlichkeit.'],
-        ['05', 'Rechnung erst, wenn Sie bezahlt wurden', 'Erst nachdem der Mietvertrag unterschrieben ist und der Eigentümer Ihre Provision bezahlt hat.'],
+        ['05', 'Vermietet? Dann braucht es kein Portal', 'Kommt der Mietvertrag über den Club zustande, geht die Wohnung nie auf ein Portal. Sonst inserieren Sie sie danach wie gewohnt.'],
       ],
-      fairLabel: 'Warum das fair ist',
-      fairText: 'Sie behalten den größten Teil der Provision und tragen kein Risiko. Keine Vorauszahlung, kein Abonnement, keine Mindestabnahme.',
+      fairLabel: 'Warum es kostenlos ist',
+      fairText: 'Den Club bezahlen seine Mitglieder, nicht die Agenturen. Sie geben den Mitgliedern einen Vorsprung, die Mitglieder bringen Ihnen geprüfte Mieter.',
     },
     pack: {
       label: 'Ein geprüfter Bewerber',
@@ -143,17 +141,17 @@ const COPY = {
     faq: {
       title: 'Fragen von Agenturen',
       items: [
-        ['Müssen wir Ihnen Exklusivität einräumen?', 'Nein. Ihre Wohnungen bleiben auf allen Portalen, die Sie heute nutzen. Wir bitten nur darum, sie früh zu sehen, damit sich Mitglieder zuerst bewerben können.'],
+        ['Ist das wirklich kostenlos?', 'Ja. Inserat, Platz ganz oben und jeder Lead kosten Sie nichts. Den Club bezahlen seine Mitglieder.'],
+        ['Was bedeutet exklusiv?', 'Die Wohnung steht zuerst bei book.immo. Wird sie nicht über den Club vermietet, inserieren Sie sie danach wie gewohnt auf den Portalen.'],
+        ['Können auch selbstständige Makler mitmachen?', 'Ja. Agenturen und selbstständige Makler registrieren sich auf dieselbe Weise.'],
         ['Wer führt die Besichtigung durch und schließt den Vertrag?', 'Sie, genau wie bisher. Wir bereiten den Bewerber vor, bestätigen den Termin und sorgen für Pünktlichkeit.'],
-        ['Wann stellen Sie die Rechnung?', 'Nachdem der Mietvertrag unterschrieben ist und der Eigentümer Ihre Provision bezahlt hat. Nie vorher.'],
-        ['Wie steht es um den Datenschutz?', 'Mitglieder willigen ein, dass ihre Mappe an die Agentur weitergegeben wird, bei der sie sich bewerben. Mit jedem Partner schließen wir einen Vertrag zur Auftragsverarbeitung.'],
-        ['Können wir aufhören?', 'Jederzeit, ohne Kündigungsfrist und ohne Vertragsstrafe. Bereits laufende Bewerbungen werden ordentlich abgeschlossen.'],
-        ['Wie übermitteln wir Ihnen Wohnungen?', 'Über unsere API, als Dateiexport aus Ihrem CRM oder per E-Mail. Wir richten das in einem kurzen Gespräch mit Ihnen ein.'],
+        ['Wie steht es um den Datenschutz?', 'Mitglieder willigen ein, dass ihre Mappe an die Agentur weitergegeben wird, bei der sie sich bewerben.'],
+        ['Wie schicken wir Ihnen eine Wohnung?', 'Schicken Sie das Exposé oder einen Link an hello@book.immo. Die erste Wohnung richten wir in einem kurzen Gespräch mit Ihnen ein.'],
       ],
     },
     closing: {
-      title: 'Geben Sie uns eine Wohnung.', accent: 'Sehen Sie die Bewerber.',
-      text: 'Ein Gespräch von zwanzig Minuten genügt, um die Konditionen zu vereinbaren und Ihr erstes Inserat anzubinden.',
+      title: 'Geben Sie uns zuerst eine Wohnung.', accent: 'Sehen Sie, wer sich bewirbt.',
+      text: 'Es kostet nichts. Findet der Club den Mieter, sparen Sie sich das Portal.',
     },
   },
 }

@@ -28,7 +28,7 @@ const COPY = {
       },
       {
         q: 'What do agencies pay?',
-        a: 'Nothing for listing. When a lease is signed with a candidate we introduced, the agency shares part of the commission it receives from the owner. Tenants are never charged for this.',
+        a: 'Nothing. Agencies and brokers list flats and receive leads for free. In return they put a flat on book.immo first, before the portals.',
       },
       {
         q: 'Can I use the search without joining?',
@@ -58,7 +58,7 @@ const COPY = {
       },
       {
         q: "Was zahlen Agenturen?",
-        a: "Für das Einstellen nichts. Wird ein Mietvertrag mit einem Bewerber unterschrieben, den wir vermittelt haben, teilt die Agentur einen Teil der Provision, die sie vom Eigentümer erhält. Mieter zahlen dafür nie.",
+        a: "Nichts. Agenturen und Makler inserieren und bekommen Leads kostenlos. Dafür stellen sie eine Wohnung zuerst bei book.immo ein, vor den Portalen.",
       },
       {
         q: "Kann ich die Suche ohne Beitritt nutzen?",
