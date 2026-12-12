@@ -29,7 +29,7 @@ const COPY = {
     loading: 'Loading homes…', error: 'Could not load homes right now. Please try again in a moment.',
     empty: 'No homes match this search yet. Try a nearby area or a wider budget. Moving somewhere we do not cover? Tell us at hello@book.immo and we will add it.',
     showMore: (n, m) => `Show more (${n} of ${m})`, loadingShort: 'Loading…',
-    map: 'Map',
+    map: 'Map', showMap: 'Show map', hideMap: 'Hide map',
     locationOnRequest: 'Location on request', priceOnRequest: 'Price on request', recently: 'Recently published',
     details: 'Details', apply: 'Apply', favAdd: 'Save to favorites', favRemove: 'Remove from favorites',
     mySearch: 'My search', selectedAreas: 'Selected areas', roomsLabel: (n) => `${n}+ rooms`,
@@ -62,7 +62,7 @@ const COPY = {
     loading: 'Wohnungen werden geladen…', error: 'Die Angebote konnten nicht geladen werden. Bitte versuche es gleich noch einmal.',
     empty: 'Für diese Suche gibt es noch keine Treffer. Probiere ein Nachbargebiet oder ein höheres Budget. Deine Stadt fehlt? Schreib uns an hello@book.immo.',
     showMore: (n, m) => `Mehr anzeigen (${n} von ${m})`, loadingShort: 'Lädt…',
-    map: 'Karte',
+    map: 'Karte', showMap: 'Karte anzeigen', hideMap: 'Karte ausblenden',
     locationOnRequest: 'Lage auf Anfrage', priceOnRequest: 'Preis auf Anfrage', recently: 'Kürzlich veröffentlicht',
     details: 'Details', apply: 'Bewerben', favAdd: 'Zu Favoriten hinzufügen', favRemove: 'Aus Favoriten entfernen',
     mySearch: 'Meine Suche', selectedAreas: 'Gewählte Gebiete', roomsLabel: (n) => `${n}+ Zimmer`,
@@ -454,6 +454,15 @@ export default function SearchMain() {
   const query = new URLSearchParams(location.search)
 
   const [gateOpen, setGateOpen] = useState(false)
+  // Matches the breakpoint where the two columns stack; the map then sits above the list, collapsed.
+  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 1280px)').matches)
+  const [mapOpen, setMapOpen] = useState(false)
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1280px)')
+    const update = () => setNarrow(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
   const [guestHref, setGuestHref] = useState(`/${lang}/search`)
   const [uiNotice, setUiNotice] = useState('')
   const [favoriteBusyId, setFavoriteBusyId] = useState('')
@@ -796,6 +805,7 @@ export default function SearchMain() {
         <style>{`
           @media (max-width: 1280px) {
             .sm-top, .sm-main, .sm-split { grid-template-columns: minmax(0, 1fr) !important; }
+            .sm-mapcard { order: -1; }
           }
         `}</style>
           <div className="sm-top" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
@@ -1136,13 +1146,19 @@ export default function SearchMain() {
                 </div>
               </SearchWorkspaceCard>
 
+              <div className="sm-mapcard" style={{ minWidth: 0 }}>
               <SearchWorkspaceCard style={{ padding: 0, overflow: 'hidden' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, position: 'sticky', top: 24, alignSelf: 'start' }}>
-                  <div style={{ padding: 24, borderBottom: '1px solid rgba(25,26,32,0.08)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, position: narrow ? 'static' : 'sticky', top: 24, alignSelf: 'start' }}>
+                  <div style={{ padding: 24, borderBottom: narrow && !mapOpen ? 'none' : '1px solid rgba(25,26,32,0.08)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                       <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 22, color: 'rgb(25,26,32)', margin: 0 }}>
                         {t.map}
                       </h3>
+                      {narrow ? (
+                        <button type="button" onClick={() => setMapOpen((open) => !open)} aria-expanded={mapOpen} style={{ border: '1px solid rgba(25,26,32,0.16)', borderRadius: 4, padding: '12px 22px', backgroundColor: 'white', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+                          {mapOpen ? t.hideMap : t.showMap}
+                        </button>
+                      ) : null}
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         {selectedLocations.map((locationOption) => (
                           <span key={locationOption.id} style={{ borderRadius: 999, padding: '9px 12px', backgroundColor: 'rgb(248,246,241)', fontFamily: '"Lexend", sans-serif', fontSize: 12 }}>
@@ -1154,6 +1170,7 @@ export default function SearchMain() {
 
                   </div>
 
+                  {!narrow || mapOpen ? (
                   <div style={{ padding: 20, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 18 }}>
                     <Is24MapView
                       listings={enrichedMapListings}
@@ -1164,8 +1181,10 @@ export default function SearchMain() {
                     />
 
                   </div>
+                  ) : null}
                 </div>
               </SearchWorkspaceCard>
+              </div>
             </div>
           </div>
         </div>
