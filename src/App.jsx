@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Routes, Route, Navigate, Outlet, useNavigate, useParams } from 'react-router-dom'
+import ArtDefs from './components/ArtDefs.jsx'
 import { detectPreferredLanguage } from './lib/language.js'
 
 function RedirectWithSlug({ base }) {
@@ -62,6 +63,8 @@ function LangWrapper({ lang }) {
 
 export default function App() {
   return (
+    <>
+    <ArtDefs />
     <Routes>
       <Route path="/" element={<GeoLanguageRedirect />} />
       <Route path="/dashboard-home" element={<GeoLanguageRedirect path="/dashboard-home" />} />
@@ -206,5 +209,6 @@ export default function App() {
       </Route>
       <Route path="*" element={<Navigate to="/en" replace />} />
     </Routes>
+    </>
   )
 }

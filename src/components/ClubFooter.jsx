@@ -2,6 +2,7 @@ import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import LangFlags from './LangFlags.jsx'
 import BookImmoLogo from './BookImmoLogo.jsx'
+import { PAPER_G, ORANGE_G, PEACH_G, SOFT_DROP } from './ArtDefs.jsx'
 
 const FONT = '"Lexend", sans-serif'
 const INK = 'rgb(25,26,32)'
@@ -13,25 +14,26 @@ const column = { display: 'flex', flexDirection: 'column', alignItems: 'flex-sta
 
 // A street in line art: ties the footer to the drawings in the cabinet.
 function Street() {
-  const house = (x, w, h, fill = '#fff') => (
-    <path d={`M${x} 88V${88 - h}l${w / 2} ${-w / 3} ${w / 2} ${w / 3}V88z`} fill={fill} />
+  const house = (x, w, h, fill = PAPER_G) => (
+    <path d={`M${x} 88V${88 - h}l${w / 2} ${-w / 3} ${w / 2} ${w / 3}V88z`} fill={fill} filter={SOFT_DROP} />
   )
   return (
-    <svg viewBox="0 0 1100 90" aria-hidden="true" preserveAspectRatio="xMidYMax slice" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"
+    <svg viewBox="0 0 1100 90" aria-hidden="true" preserveAspectRatio="xMidYMax slice" fill="none" stroke="rgba(25,26,32,0.82)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round"
       style={{ display: 'block', width: '100%', height: 'clamp(60px, 9vw, 90px)' }}>
       {house(40, 70, 34)}
-      {house(130, 52, 24, 'rgb(255,214,194)')}
-      <path d="M214 88V30h62v58z" fill="#fff" />
+      {house(130, 52, 24, PEACH_G)}
+      <path d="M214 88V30h62v58z" fill={PAPER_G} filter={SOFT_DROP} />
       <path d="M228 44h10M252 44h10M228 60h10M252 60h10" />
       {house(318, 80, 40)}
-      <path d="M430 88V70M430 70c-13 0-17-11-12-20 3-8 8-16 12-16s9 8 12 16c5 9 1 20-12 20z" fill="#fff" />
-      {house(486, 96, 46, 'rgb(255,214,194)')}
-      <path d="M525 88V66h18v22" fill={ORANGE} />
-      <path d="M618 88V46h70v42M618 46h70M634 60h12M660 60h12M634 74h12M660 74h12" />
+      <path d="M430 88V70M430 70c-13 0-17-11-12-20 3-8 8-16 12-16s9 8 12 16c5 9 1 20-12 20z" fill={PAPER_G} filter={SOFT_DROP} />
+      {house(486, 96, 46, PEACH_G)}
+      <path d="M525 88V66h18v22" fill={ORANGE_G} />
+      <path d="M618 88V46h70v42z" fill={PAPER_G} filter={SOFT_DROP} />
+      <path d="M634 60h12M660 60h12M634 74h12M660 74h12" />
       {house(724, 60, 30)}
-      <path d="M822 88V72M822 72c-10 0-13-9-9-15 2-6 6-12 9-12s7 6 9 12c4 6 1 15-9 15z" fill="#fff" />
+      <path d="M822 88V72M822 72c-10 0-13-9-9-15 2-6 6-12 9-12s7 6 9 12c4 6 1 15-9 15z" fill={PAPER_G} filter={SOFT_DROP} />
       {house(866, 84, 42)}
-      {house(978, 56, 26, 'rgb(255,214,194)')}
+      {house(978, 56, 26, PEACH_G)}
       <path d="M0 88h1100" />
     </svg>
   )

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="skinG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd9c4"/>
+      <stop offset="1" stop-color="#f0b393"/>
+    </linearGradient>
+    <linearGradient id="hairG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a5a3c"/>
+      <stop offset="1" stop-color="#4a2e1e"/>
+    </linearGradient>
+    <linearGradient id="topG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#efe6da"/>
+    </linearGradient>
+    <linearGradient id="orangeG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9a60"/>
+      <stop offset="0.5" stop-color="#ff6625"/>
+      <stop offset="1" stop-color="#d94d17"/>
+    </linearGradient>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#8a3a12" flood-opacity="0.22"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#8a3a12" flood-opacity="0.3"/>
+    </filter>
+    <clipPath id="bust">
+      <rect x="0" y="0" width="160" height="142"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#bust)">
+    <!-- jumper -->
+    <g filter="url(#drop)">
+      <path d="M22 142 C22 112 42 96 66 94 C70 101 75 104 80 104 C85 104 90 101 94 94 C118 96 138 112 138 142 Z" fill="url(#topG)"/>
+    </g>
+    <path d="M66 94 C70 101 75 104 80 104 C85 104 90 101 94 94" fill="none" stroke="#ff6625" stroke-width="4" stroke-linecap="round"/>
+    <path d="M52 112 C56 122 58 132 58 142" fill="none" stroke="#d8cbbb" stroke-width="2" stroke-linecap="round"/>
+    <path d="M108 112 C104 122 102 132 102 142" fill="none" stroke="#d8cbbb" stroke-width="2" stroke-linecap="round"/>
+    <!-- neck -->
+    <path d="M71 80 H89 V93 C89 99 71 99 71 93 Z" fill="#ecac8c"/>
+    <!-- hair behind -->
+    <path d="M54 62 C50 36 66 26 80 26 C96 26 110 36 106 62 C108 76 104 86 98 90 L62 90 C56 86 52 76 54 62 Z" fill="url(#hairG)"/>
+    <!-- head -->
+    <ellipse cx="80" cy="60" rx="24" ry="27" fill="url(#skinG)"/>
+    <!-- fringe -->
+    <path d="M56 56 C56 38 68 30 82 30 C96 30 106 40 104 56 C98 46 88 41 76 42 C68 43 61 48 56 56 Z" fill="url(#hairG)"/>
+    <path d="M64 40 C70 33 80 31 88 33 C80 34 72 37 64 40 Z" fill="#ffffff" opacity="0.16"/>
+    <ellipse cx="70" cy="54" rx="7" ry="4" fill="#ffffff" opacity="0.25"/>
+  </g>
+
+  <!-- key badge -->
+  <g filter="url(#soft)">
+    <circle cx="124" cy="112" r="24" fill="url(#orangeG)"/>
+  </g>
+  <circle cx="117" cy="112" r="8" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+  <path d="M125 112 H138 M133 112 V118 M138 112 V117" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
