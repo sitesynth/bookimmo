@@ -26,15 +26,11 @@ export default function ImprintPage() {
             Estonia
           </p>
           <p>
-            {isGerman ? 'Registrierungscode' : 'Registry code'}: 14274043<br />
-            {isGerman ? 'Vertretungsberechtigtes Vorstandsmitglied' : 'Board member'}: Mikhail Aprosin
+            {isGerman ? 'Registrierungscode' : 'Registry code'}: 14274043
           </p>
           <p>
-            E-Mail: <a href="mailto:hello@book.immo" style={{ color: 'inherit' }}>hello@book.immo</a><br />
-            {isGerman ? 'Umsatzsteuer-Identifikationsnummer: nicht vorhanden' : 'VAT identification number: not registered'}
+            E-Mail: <a href="mailto:hello@book.immo" style={{ color: 'inherit' }}>hello@book.immo</a>
           </p>
-          <h2 style={{ marginTop: 48, color: '#191a20', fontSize: 26 }}>{isGerman ? 'Verantwortlich für den Inhalt' : 'Responsible for content'}</h2>
-          <p>Digihub OÜ, {isGerman ? 'vertreten durch' : 'represented by'} Mikhail Aprosin.</p>
         </div>
       </div>
     </main>
