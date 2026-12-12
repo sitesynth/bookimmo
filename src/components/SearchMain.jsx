@@ -158,6 +158,48 @@ function buildWorkspaceHeading(filters, selectedLocations = [], t) {
   return t.heading
 }
 
+function SortMenu({ value, onChange, t }) {
+  const [open, setOpen] = useState(false)
+  const options = [['newest', t.sortNewest], ['oldest', t.sortOldest], ['price_asc', t.sortCheap], ['price_desc', t.sortExpensive]]
+  const text = { fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgb(25,26,32)', cursor: 'pointer' }
+
+  return (
+    <div
+      style={{ position: 'relative', marginLeft: 'auto' }}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
+      onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}
+    >
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-label={t.sortBy}
+        // Safari does not focus buttons on click, and without focus the menu could not close on blur
+        onClick={(event) => { event.currentTarget.focus(); setOpen((current) => !current) }}
+        style={{ ...text, display: 'flex', alignItems: 'center', gap: 10, height: 44, padding: '0 14px', borderRadius: 4, border: '1px solid rgba(25,26,32,0.16)', background: '#fff', fontWeight: 600, whiteSpace: 'nowrap' }}
+      >
+        {options.find(([key]) => key === value)?.[1]}
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : 'none' }}><path d="M5 9l7 7 7-7" /></svg>
+      </button>
+      {open ? (
+        <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 20, minWidth: '100%', padding: 6, borderRadius: 8, border: '1px solid rgba(25,26,32,0.1)', background: '#fff', boxShadow: '0 18px 42px rgba(25,26,32,0.14)' }}>
+          {options.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={key === value}
+              onClick={(event) => { event.currentTarget.focus(); onChange(key); setOpen(false) }}
+              style={{ ...text, display: 'block', width: '100%', textAlign: 'left', whiteSpace: 'nowrap', padding: '11px 12px', border: 'none', borderRadius: 4, background: key === value ? 'rgba(255,102,37,0.1)' : 'transparent', color: key === value ? 'rgb(255,102,37)' : text.color, fontWeight: key === value ? 600 : 400 }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 // 1 … 4 5 6 … 235
 function pageList(current, last) {
   const pages = [...new Set([1, current - 1, current, current + 1, last])].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b)
@@ -1103,17 +1145,11 @@ export default function SearchMain() {
                         {t.found(summary.results, summary.mapped)}
                       </p>
                     </div>
-                    <select
-                      aria-label={t.sortBy}
+                    <SortMenu
                       value={filters.sort || 'newest'}
-                      onChange={(event) => setFilters((current) => ({ ...current, sort: event.target.value, page: 1 }))}
-                      style={{ marginLeft: 'auto', height: 40, padding: '0 10px', borderRadius: 4, border: '1px solid rgba(25,26,32,0.16)', background: '#fff', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 14, cursor: 'pointer' }}
-                    >
-                      <option value="newest">{t.sortNewest}</option>
-                      <option value="oldest">{t.sortOldest}</option>
-                      <option value="price_asc">{t.sortCheap}</option>
-                      <option value="price_desc">{t.sortExpensive}</option>
-                    </select>
+                      onChange={(sort) => setFilters((current) => ({ ...current, sort, page: 1 }))}
+                      t={t}
+                    />
                     {uiNotice ? (
                       <div
                         style={{
