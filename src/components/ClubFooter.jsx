@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import LanguageToggle from './LanguageToggle.jsx'
+import LangFlags from './LangFlags.jsx'
 import BookImmoLogo from './BookImmoLogo.jsx'
 
 const FONT = '"Lexend", sans-serif'
@@ -10,6 +10,21 @@ const ORANGE = 'rgb(255,102,37)'
 const link = { fontFamily: FONT, fontSize: 14, color: 'rgba(255,255,255,0.72)', textDecoration: 'none' }
 const label = { margin: '0 0 6px', fontFamily: FONT, fontSize: 12, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }
 
+const COPY = {
+  en: {
+    tagline: 'The housing club for expats. We find it, we apply, you move in.',
+    how: 'How it works', membership: 'Membership', search: 'Live search', agencies: 'For agencies',
+    account: 'Account', join: 'Join the club', login: 'Log in', partner: 'Become a partner', agencyLogin: 'Agency log in',
+    legal: 'Legal', imprint: 'Imprint', privacy: 'Privacy policy', terms: 'Terms of service', rights: 'All rights reserved.',
+  },
+  de: {
+    tagline: 'Der Wohnungsclub für Expats. Wir finden, wir bewerben, du ziehst ein.',
+    how: 'So funktioniert es', membership: 'Mitgliedschaft', search: 'Wohnungssuche', agencies: 'Für Agenturen',
+    account: 'Konto', join: 'Club beitreten', login: 'Anmelden', partner: 'Partner werden', agencyLogin: 'Login für Agenturen',
+    legal: 'Rechtliches', imprint: 'Impressum', privacy: 'Datenschutz', terms: 'AGB', rights: 'Alle Rechte vorbehalten.',
+  },
+}
+
 function readLang(pathname) {
   return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
 }
@@ -17,7 +32,7 @@ function readLang(pathname) {
 export default function ClubFooter() {
   const { pathname } = useLocation()
   const lang = readLang(pathname)
-  const isGerman = lang === 'de'
+  const t = lang === 'de' ? COPY.de : COPY.en
   const home = `/${lang}`
 
   return (
@@ -29,7 +44,7 @@ export default function ClubFooter() {
               <BookImmoLogo height={30} wordColor="#FFFFFF" />
             </Link>
             <p style={{ margin: '14px 0 0', maxWidth: 280, fontFamily: FONT, fontSize: 14, lineHeight: 1.6, color: 'rgba(255,255,255,0.6)' }}>
-              The housing club for expats. We find it, we apply, you move in.
+              {t.tagline}
             </p>
             <p style={{ margin: '18px 0 0', fontFamily: FONT, fontSize: 13, lineHeight: 1.7, color: 'rgba(255,255,255,0.5)' }}>
               Digihub OÜ<br />Tartu mnt 65, 10115 Tallinn, Estonia<br />
@@ -39,31 +54,31 @@ export default function ClubFooter() {
 
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <p style={label}>Club</p>
-            <a href={`${home}#how-it-works`} style={link}>How it works</a>
-            <a href={`${home}#membership`} style={link}>Membership</a>
-            <Link to={`/${lang}/search`} style={link}>Live search</Link>
-            <Link to={`/${lang}/for-agencies`} style={link}>For agencies</Link>
+            <a href={`${home}#how-it-works`} style={link}>{t.how}</a>
+            <a href={`${home}#membership`} style={link}>{t.membership}</a>
+            <Link to={`/${lang}/search`} style={link}>{t.search}</Link>
+            <Link to={`/${lang}/for-agencies`} style={link}>{t.agencies}</Link>
           </nav>
 
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={label}>Account</p>
-            <Link to={`/${lang}/sign-up`} style={link}>Join the club</Link>
-            <Link to={`/${lang}/log-in`} style={link}>Log in</Link>
-            <Link to={`/${lang}/agent-sign-up`} style={link}>Become a partner</Link>
-            <Link to={`/${lang}/agent-log-in`} style={link}>Agency log in</Link>
+            <p style={label}>{t.account}</p>
+            <Link to={`/${lang}/sign-up`} style={link}>{t.join}</Link>
+            <Link to={`/${lang}/log-in`} style={link}>{t.login}</Link>
+            <Link to={`/${lang}/agent-sign-up`} style={link}>{t.partner}</Link>
+            <Link to={`/${lang}/agent-log-in`} style={link}>{t.agencyLogin}</Link>
           </nav>
 
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={label}>Legal</p>
-            <Link to={`/${lang}/imprint`} style={link}>{isGerman ? 'Impressum' : 'Imprint'}</Link>
-            <Link to={`/${lang}/privacy-policy`} style={link}>{isGerman ? 'Datenschutz' : 'Privacy policy'}</Link>
-            <Link to={`/${lang}/terms-of-service`} style={link}>{isGerman ? 'AGB' : 'Terms of service'}</Link>
+            <p style={label}>{t.legal}</p>
+            <Link to={`/${lang}/imprint`} style={link}>{t.imprint}</Link>
+            <Link to={`/${lang}/privacy-policy`} style={link}>{t.privacy}</Link>
+            <Link to={`/${lang}/terms-of-service`} style={link}>{t.terms}</Link>
           </nav>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', borderTop: '1px solid rgba(255,255,255,0.12)', marginTop: 44, paddingTop: 22 }}>
-          <p style={{ margin: 0, fontFamily: FONT, fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>© 2026 book.immo. All rights reserved.</p>
-          <LanguageToggle />
+          <p style={{ margin: 0, fontFamily: FONT, fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>© 2026 book.immo. {t.rights}</p>
+          <LangFlags />
         </div>
       </div>
       <style>{`
