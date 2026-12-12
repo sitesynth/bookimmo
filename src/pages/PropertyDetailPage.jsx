@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import SvgSprites from '../components/SvgSprites.jsx'
 import CabinetLayout from '../components/cabinet/CabinetLayout.jsx'
+import Is24MapView from '../components/maps/Is24MapView.jsx'
 import { useListingDetail } from '../hooks/useListingDetail.js'
 import { useApplications } from '../hooks/useApplications.js'
 import { buildListingDetailHref, parseListingDetailSlug } from '../lib/listingRouting.js'
@@ -15,14 +16,14 @@ const COPY = {
     loading: 'Loading listing…', missing: 'This listing is no longer available.', back: 'Back to search',
     apply: 'Apply', applyNote: 'The club sends your application to the agency.',
     address: 'Address on request', description: 'Description', details: 'Details', price: 'Price details',
-    contact: 'Agency', photo: (n) => `Photo ${n}`, yes: 'Yes',
+    contact: 'Agency', map: 'On the map', photo: (n) => `Photo ${n}`, yes: 'Yes',
     labels: {},
   },
   de: {
     loading: 'Angebot wird geladen…', missing: 'Dieses Angebot ist nicht mehr verfügbar.', back: 'Zurück zur Suche',
     apply: 'Bewerben', applyNote: 'Der Club sendet deine Bewerbung an die Agentur.',
     address: 'Adresse auf Anfrage', description: 'Beschreibung', details: 'Details', price: 'Preisdetails',
-    contact: 'Agentur', photo: (n) => `Foto ${n}`, yes: 'Ja',
+    contact: 'Agentur', map: 'Auf der Karte', photo: (n) => `Foto ${n}`, yes: 'Ja',
     labels: { Price: 'Preis', Rooms: 'Zimmer', Area: 'Fläche', Availability: 'Verfügbar ab', 'On request': 'Auf Anfrage', 'Price on request': 'Preis auf Anfrage', 'Listing facts': 'Eckdaten', Description: 'Beschreibung' },
   },
 }
@@ -167,6 +168,10 @@ export default function PropertyDetailPage() {
     .map((group) => ({ ...group, items: (group.items || []).filter((item) => !shown.has(item.text)) }))
     .filter((group) => group.items.length)
   const priceItems = property.priceInfo?.items || []
+  // some listings publish no exact address, and then no point either
+  const place = Number.isFinite(property.lat) && Number.isFinite(property.lon)
+    ? [{ id: property.id, lat: property.lat, lon: property.lon, title: property.title, address: property.address, priceLabel: price?.value, imageUrl: gallery[0]?.previewUrl }]
+    : null
 
   return (
     <div style={{ minHeight: '100vh', width: 'auto', overflow: 'visible' }}>
@@ -203,6 +208,11 @@ export default function PropertyDetailPage() {
               </div>
             ) : null}
           </Card>
+            {place ? (
+              <Card title={t.map} style={{ order: 3 }}>
+                <Is24MapView listings={place} height={360} />
+              </Card>
+            ) : null}
             {sections.length ? (
               <Card title={t.description} style={{ order: 3 }}>
                 {sections.map((section, index) => (
