@@ -7,6 +7,7 @@ import { useIs24Search } from '../hooks/useIs24Search.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useSavedSearches } from '../hooks/useSavedSearches.js'
 import { buildListingDetailHref } from '../lib/listingRouting.js'
+import { formatPublished, formatRooms } from '../lib/listingLabels.js'
 import AuthGateModal from './AuthGateModal.jsx'
 import Is24MapView from './maps/Is24MapView.jsx'
 
@@ -28,7 +29,8 @@ const COPY = {
     homes: 'Homes', found: (n, m) => `${n} found · ${m} on the map`,
     loading: 'Loading homes…', error: 'Could not load homes right now. Please try again in a moment.',
     empty: 'No homes match this search yet. Try a nearby area or a wider budget. Moving somewhere we do not cover? Tell us at hello@book.immo and we will add it.',
-    showMore: (n, m) => `Show more (${n} of ${m})`, loadingShort: 'Loading…',
+    sortBy: 'Sort by', sortNewest: 'Newest first', sortOldest: 'Oldest first', sortCheap: 'Price: low to high', sortExpensive: 'Price: high to low',
+    pages: 'Pages', prevPage: 'Previous page', nextPage: 'Next page',
     locale: 'en-US', map: 'Map', showMap: 'Show map', hideMap: 'Hide map',
     locationOnRequest: 'Location on request', priceOnRequest: 'Price on request', recently: 'Recently published',
     details: 'Details', apply: 'Apply', favAdd: 'Save to favorites', favRemove: 'Remove from favorites',
@@ -61,7 +63,8 @@ const COPY = {
     homes: 'Wohnungen', found: (n, m) => `${n} gefunden · ${m} auf der Karte`,
     loading: 'Wohnungen werden geladen…', error: 'Die Angebote konnten nicht geladen werden. Bitte versuche es gleich noch einmal.',
     empty: 'Für diese Suche gibt es noch keine Treffer. Probiere ein Nachbargebiet oder ein höheres Budget. Deine Stadt fehlt? Schreib uns an hello@book.immo.',
-    showMore: (n, m) => `Mehr anzeigen (${n} von ${m})`, loadingShort: 'Lädt…',
+    sortBy: 'Sortieren', sortNewest: 'Neueste zuerst', sortOldest: 'Älteste zuerst', sortCheap: 'Preis: aufsteigend', sortExpensive: 'Preis: absteigend',
+    pages: 'Seiten', prevPage: 'Vorherige Seite', nextPage: 'Nächste Seite',
     locale: 'de-DE', map: 'Karte', showMap: 'Karte anzeigen', hideMap: 'Karte ausblenden',
     locationOnRequest: 'Lage auf Anfrage', priceOnRequest: 'Preis auf Anfrage', recently: 'Kürzlich veröffentlicht',
     details: 'Details', apply: 'Bewerben', favAdd: 'Zu Favoriten hinzufügen', favRemove: 'Aus Favoriten entfernen',
@@ -155,16 +158,30 @@ function buildWorkspaceHeading(filters, selectedLocations = [], t) {
   return t.heading
 }
 
-function formatPublished(value, lang) {
-  const match = /^Updated (\d{4})-(\d{2})-(\d{2})$/.exec(value || '')
-  if (!match) return value
-  const [, y, m, d] = match
-  return lang === 'de' ? `Aktualisiert ${d}.${m}.${y}` : `Updated ${d}/${m}/${y}`
+// 1 … 4 5 6 … 235
+function pageList(current, last) {
+  const pages = [...new Set([1, current - 1, current, current + 1, last])].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b)
+  return pages.flatMap((n, i) => (i && n - pages[i - 1] > 1 ? [`gap-${n}`, n] : [n]))
 }
 
-function buildListingPreviewBadges(property) {
+function Pagination({ current, last, onPage, t }) {
+  const button = (active, disabled) => ({ minWidth: 40, height: 40, padding: '0 8px', borderRadius: 4, border: `1px solid ${active ? 'rgb(25,26,32)' : 'rgba(25,26,32,0.12)'}`, background: active ? 'rgb(25,26,32)' : '#fff', color: active ? '#fff' : 'rgb(25,26,32)', opacity: disabled ? 0.35 : 1, fontFamily: '"Lexend", sans-serif', fontSize: 14, cursor: disabled ? 'default' : 'pointer' })
+  return (
+    <nav aria-label={t.pages} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 24 }}>
+      <button type="button" aria-label={t.prevPage} disabled={current <= 1} onClick={() => onPage(current - 1)} style={button(false, current <= 1)}>‹</button>
+      {pageList(current, last).map((item) => (typeof item === 'number' ? (
+        <button key={item} type="button" aria-current={item === current ? 'page' : undefined} onClick={() => onPage(item)} style={button(item === current, false)}>{item}</button>
+      ) : (
+        <span key={item} style={{ color: 'rgba(25,26,32,0.45)' }}>…</span>
+      )))}
+      <button type="button" aria-label={t.nextPage} disabled={current >= last} onClick={() => onPage(current + 1)} style={button(false, current >= last)}>›</button>
+    </nav>
+  )
+}
+
+function buildListingPreviewBadges(property, lang) {
   return [
-    property.roomsLabel,
+    formatRooms(property, lang),
     property.areaLabel,
     property.district || property.postcode,
   ].filter(Boolean)
@@ -317,7 +334,7 @@ function ListingCard({
   t,
   active = false,
 }) {
-  const badges = buildListingPreviewBadges(property)
+  const badges = buildListingPreviewBadges(property, lang)
 
   return (
     <article
@@ -497,7 +514,7 @@ export default function SearchMain() {
   }))
 
   const { items: locationSuggestions, seeds: locationSeeds, loading: locationsLoading } = useIs24Locations(locationQuery)
-  const { listings, mapListings, selectedLocations, center, totalResults, numberOfPages, pageNumber, loading, loadingMore, error } = useIs24Search(filters)
+  const { listings, mapListings, selectedLocations, center, totalResults, numberOfPages, pageNumber, loading, error } = useIs24Search(filters)
   const { isFavorite, toggleFavorite, isAuthenticated } = useFavorites()
   const { createDraftApplication, applicationCount, draftCount } = useApplications()
   const { profile, completionPercent, loading: profileLoading } = useProfile()
@@ -1086,6 +1103,17 @@ export default function SearchMain() {
                         {t.found(summary.results, summary.mapped)}
                       </p>
                     </div>
+                    <select
+                      aria-label={t.sortBy}
+                      value={filters.sort || 'newest'}
+                      onChange={(event) => setFilters((current) => ({ ...current, sort: event.target.value, page: 1 }))}
+                      style={{ marginLeft: 'auto', height: 40, padding: '0 10px', borderRadius: 4, border: '1px solid rgba(25,26,32,0.16)', background: '#fff', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 14, cursor: 'pointer' }}
+                    >
+                      <option value="newest">{t.sortNewest}</option>
+                      <option value="oldest">{t.sortOldest}</option>
+                      <option value="price_asc">{t.sortCheap}</option>
+                      <option value="price_desc">{t.sortExpensive}</option>
+                    </select>
                     {uiNotice ? (
                       <div
                         style={{
@@ -1137,28 +1165,20 @@ export default function SearchMain() {
                         />
                       ))
                     )}
-                    {!loading && !error && pageNumber < numberOfPages ? (
-                      <button className="btn-shine on-light"
-                        type="button"
-                        disabled={loadingMore}
-                        onClick={() => setFilters((current) => ({ ...current, page: pageNumber + 1 }))}
-                        style={{
-                          alignSelf: 'center',
-                          border: 'none',
-                          borderRadius: 4,
-                          padding: '12px 22px',
-                          backgroundColor: 'rgb(248,246,241)',
-                          color: 'rgb(25,26,32)',
-                          fontFamily: '"Lexend", sans-serif',
-                          fontSize: 14,
-                          fontWeight: 600,
-                          cursor: loadingMore ? 'default' : 'pointer',
-                        }}
-                      >
-                        {loadingMore ? t.loadingShort : t.showMore(listings.length, totalResults)}
-                      </button>
-                    ) : null}
                   </div>
+
+                  {!loading && !error && numberOfPages > 1 ? (
+                    <Pagination
+                      current={pageNumber}
+                      last={numberOfPages}
+                      t={t}
+                      onPage={(page) => {
+                        setFilters((current) => ({ ...current, page }))
+                        setSelectedListing(null)
+                        document.querySelector('.sm-results')?.scrollIntoView({ behavior: 'smooth' })
+                      }}
+                    />
+                  ) : null}
                 </div>
               </SearchWorkspaceCard>
 

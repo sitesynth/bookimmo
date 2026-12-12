@@ -4,6 +4,7 @@ import { useIs24Search } from '../../hooks/useIs24Search.js'
 import { useLatestListings } from '../../hooks/useLatestListings.js'
 import { useProfile } from '../../hooks/useProfile.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
+import { formatPublished, formatRooms } from '../../lib/listingLabels.js'
 
 const FALLBACK_GEOCODES = [
   '0200000005056',
@@ -105,23 +106,10 @@ function matchesSoftSeed(listing, tokens = []) {
   return tokens.every((token) => haystack.includes(token))
 }
 
-function formatPublished(value, lang) {
-  const text = String(value || '')
-  const date = /^Updated (\d{4})-(\d{2})-(\d{2})$/.exec(text)
-  if (date) return lang === 'de' ? `Aktualisiert ${date[3]}.${date[2]}.${date[1]}` : `Updated ${date[3]}/${date[2]}/${date[1]}`
-  const ago = /^vor (\d+|einer|einem) (Minuten?|Stunden?|Tagen?|Stunde|Tag)$/.exec(text)
-  if (ago && lang !== 'de') {
-    const n = /^\d+$/.test(ago[1]) ? Number(ago[1]) : 1
-    const unit = ago[2].startsWith('Minut') ? 'minute' : ago[2].startsWith('Stund') ? 'hour' : 'day'
-    return `${n} ${unit}${n === 1 ? '' : 's'} ago`
-  }
-  return text
-}
-
 function buildMeta(listing, lang) {
   return [
     listing?.priceLabel || (lang === 'de' ? 'Preis auf Anfrage' : 'Price on request'),
-    listing?.roomsLabel,
+    formatRooms(listing, lang),
     listing?.areaLabel,
     listing?.district || listing?.postcode || '',
   ].filter(Boolean)

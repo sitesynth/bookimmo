@@ -51,7 +51,7 @@ export default async function handler(req, res) {
           priceMin: req.query.priceMin,
           priceMax: req.query.priceMax,
         },
-        { page, pageSize: PAGE_SIZE, mapLimit: geocodes.length ? undefined : ALL_CITIES_MAP_LIMIT },
+        { page, pageSize: PAGE_SIZE, sort: req.query.sort, mapLimit: geocodes.length ? undefined : ALL_CITIES_MAP_LIMIT },
       )
 
       res.setHeader('Access-Control-Allow-Origin', '*')

@@ -372,7 +372,15 @@ export async function searchListingCards(filters = {}, { limit = 24, offset = 0 
 }
 
 // Data for the search page: one page of full listing cards plus every map point of the same filter.
-export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLimit = 8000 } = {}) {
+const UI_SORTS = {
+  newest: 'is_exclusive DESC, first_seen_at DESC, id DESC',
+  oldest: 'first_seen_at ASC, id ASC',
+  price_asc: 'NULLIF(price, 0) ASC NULLS LAST, id DESC',
+  price_desc: 'price DESC NULLS LAST, id DESC',
+}
+
+export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLimit = 8000, sort = 'newest' } = {}) {
+  const order = UI_SORTS[sort] || UI_SORTS.newest
   const size = Math.max(1, Math.min(Number(pageSize) || 50, 60))
   const current = Math.max(1, Number(page) || 1)
   const cap = Math.max(1, Math.min(Number(mapLimit) || 8000, 12000))
@@ -383,7 +391,7 @@ export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLi
       `SELECT raw_payload, is_exclusive
        FROM public.listings_cache
        WHERE ${sql}
-       ORDER BY is_exclusive DESC, first_seen_at DESC, id DESC
+       ORDER BY ${order}
        LIMIT ${size} OFFSET ${(current - 1) * size}`,
       params,
     ),
