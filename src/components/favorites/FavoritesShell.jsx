@@ -3,24 +3,22 @@ import { Link, useLocation } from 'react-router-dom'
 import { useFavorites } from '../../hooks/useFavorites.js'
 import { usePropertiesByIds } from '../../hooks/usePropertiesByIds.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
-import { hasImpossiblePrice } from '../../lib/listingLabels.js'
+import PropertyFacts from '../PropertyFacts.jsx'
 
 const COPY = {
   en: {
     count: (n) => `${n} saved ${n === 1 ? 'home' : 'homes'}`,
     emptyTitle: 'No favorites yet', emptyText: 'Tap the star on a home in search and it will wait for you here.',
     openSearch: 'Open search', loading: 'Loading favorites…',
-    location: 'Location on request', rooms: (n) => `${n} rooms`, roomsOnRequest: 'Rooms on request',
-    areaOnRequest: 'Area on request', property: 'Home', priceOnRequest: 'Price on request',
-    details: 'Details', remove: 'Remove',
+    location: 'Location on request',
+    remove: 'Remove',
   },
   de: {
     count: (n) => `${n} ${n === 1 ? 'gespeicherte Wohnung' : 'gespeicherte Wohnungen'}`,
     emptyTitle: 'Noch keine Favoriten', emptyText: 'Tippe in der Suche auf den Stern bei einer Wohnung, dann wartet sie hier auf dich.',
     openSearch: 'Zur Suche', loading: 'Favoriten werden geladen…',
-    location: 'Lage auf Anfrage', rooms: (n) => `${n} Zimmer`, roomsOnRequest: 'Zimmer auf Anfrage',
-    areaOnRequest: 'Fläche auf Anfrage', property: 'Wohnung', priceOnRequest: 'Preis auf Anfrage',
-    details: 'Details', remove: 'Entfernen',
+    location: 'Lage auf Anfrage',
+    remove: 'Entfernen',
   },
 }
 
@@ -138,33 +136,9 @@ export default function FavoritesShell() {
                     </p>
                   </div>
 
-                  <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.72)' }}>
-                    <span>{property.roomsLabel || (property.rooms ? t.rooms(property.rooms) : t.roomsOnRequest)}</span>
-                    <span>{property.areaLabel || (property.areaSqm ? `${property.areaSqm} m²` : t.areaOnRequest)}</span>
-                    <span>{property.listingType || t.property}</span>
-                  </div>
+                  <PropertyFacts property={property} lang={lang} />
 
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 24, fontWeight: 700, color: 'rgb(25,26,32)', marginTop: 'auto' }}>
-                    {hasImpossiblePrice(property) ? t.priceOnRequest : property.priceLabel || (property.price ? `€ ${Number(property.price).toLocaleString()}` : t.priceOnRequest)}
-                  </p>
-
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                    <Link
-                      to={detailHref}
-                      className="btn-shine on-light"
-                      style={{
-                        textDecoration: 'none',
-                        borderRadius: 4,
-                        padding: '12px 22px',
-                        border: '1px solid rgba(25,26,32,0.12)',
-                        color: 'rgb(25,26,32)',
-                        fontFamily: '"Lexend", sans-serif',
-                        fontSize: 13,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {t.details}
-                    </Link>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 'auto' }}>
                     <button
                       type="button"
                       className="btn-shine on-light"

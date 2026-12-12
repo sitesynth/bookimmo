@@ -36,6 +36,21 @@ const ART = {
       <path d="M243 30l6 6 12-13" fill="none" stroke="#fff" strokeWidth="4" />
     </>
   ),
+  // the application folder: ID, checked certificate, income sheet
+  folder: (
+    <>
+      <path d="M58 128V34a8 8 0 018-8h58l14 16h116a8 8 0 018 8v78z" fill={SOFT} stroke={INK} strokeWidth="2.5" />
+      <path d="M92 108V56h56v52" fill="#fff" stroke={INK} strokeWidth="2.5" />
+      <circle cx="120" cy="74" r="9" fill={INK} />
+      <path d="M106 94c2-8 8-11 14-11s12 3 14 11" fill={INK} />
+      <path d="M172 108V50h60v58" fill="#fff" stroke={INK} strokeWidth="2.5" />
+      <path d="M183 64h38M183 76h38M183 88h24" stroke={LINE} strokeWidth="6" />
+      <path d="M46 94h228l-10 36H56z" fill="#fff" stroke={INK} strokeWidth="2.5" />
+      <path d="M92 112h70" stroke={LINE} strokeWidth="7" />
+      <circle cx="262" cy="42" r="21" fill={ORANGE} stroke={INK} strokeWidth="2.5" />
+      <path d="M252 42l7 7 13-14" fill="none" stroke="#fff" strokeWidth="4" />
+    </>
+  ),
   // a letter on its way
   applications: (
     <>
@@ -50,7 +65,7 @@ const ART = {
 
 export default function CardArt({ name }) {
   return (
-    <svg viewBox="0 0 320 140" aria-hidden="true" preserveAspectRatio="xMidYMid slice" strokeLinecap="round" strokeLinejoin="round"
+    <svg viewBox="0 0 320 140" aria-hidden="true" preserveAspectRatio={name === 'folder' ? 'xMidYMid meet' : 'xMidYMid slice'} strokeLinecap="round" strokeLinejoin="round"
       style={{ display: 'block', width: '100%', height: 140, marginBottom: 20, borderRadius: 14, backgroundColor: 'rgb(244,239,231)' }}>
       {ART[name]}
     </svg>

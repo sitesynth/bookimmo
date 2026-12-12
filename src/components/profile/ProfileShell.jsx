@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useProfile } from '../../hooks/useProfile.js'
 import PhoneField from '../PhoneField.jsx'
+import CardArt from '../CardArt.jsx'
 
 const INPUT = {
   width: '100%',
@@ -306,6 +307,7 @@ export default function ProfileShell() {
         border: '1px solid rgba(25,26,32,0.08)',
         boxShadow: '0 18px 48px rgba(25,26,32,0.06)',
       }}>
+        <CardArt name="folder" />
         <h2 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 28, color: 'rgb(25,26,32)' }}>
           {t.guestTitle}
         </h2>
