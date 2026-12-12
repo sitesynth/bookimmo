@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import { PhoneInput } from 'react-international-phone'
 import 'react-international-phone/style.css'
+import RegionPicker from './auth/RegionPicker.jsx'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { detectPreferredLanguage, getPathLanguage, normalizeLanguage } from '../lib/language.js'
@@ -213,7 +214,12 @@ const COPY = {
     noCities: 'No matching cities found.',
     directoryHelp: 'Country and city come from the Bookimmo reference directory, so agents and companies can route work consistently.',
     regionsLabel: 'Service regions',
-    regionsPlaceholder: 'Cities, districts or regions you cover',
+    regionsPlaceholder: 'Search a city or district',
+    regionsHint: 'Pick from the list or type your own and press Enter. Add as many as you cover.',
+    regionsAdd: 'Add',
+    regionsRemove: 'Remove',
+    focusHint: 'Tap to add, then edit in your own words.',
+    focusIdeas: ['Long-term rentals', 'Furnished flats', 'Expats and relocation', 'English-speaking service', 'Rooms and shared flats', 'Sales'],
     focusLabel: 'Service focus',
     focusPlaceholder: 'Tell clients what you specialize in, which cities you cover, and how you usually help with rentals or sales.',
     continue: 'Continue to account details',
@@ -261,7 +267,12 @@ const COPY = {
     noCities: 'Keine passenden Städte gefunden.',
     directoryHelp: 'Land und Stadt stammen aus dem Referenzverzeichnis von Bookimmo, damit Makler und Firmen Aufträge einheitlich zuordnen können.',
     regionsLabel: 'Einsatzgebiete',
-    regionsPlaceholder: 'Städte, Bezirke oder Regionen, die Sie abdecken',
+    regionsPlaceholder: 'Stadt oder Viertel suchen',
+    regionsHint: 'Aus der Liste wählen oder selbst eintippen und Enter drücken. So viele, wie Sie abdecken.',
+    regionsAdd: 'Hinzufügen:',
+    regionsRemove: 'Entfernen',
+    focusHint: 'Antippen zum Einfügen, dann in eigenen Worten anpassen.',
+    focusIdeas: ['Langzeitmiete', 'Möblierte Wohnungen', 'Expats und Relocation', 'Beratung auf Englisch', 'Zimmer und WGs', 'Verkauf'],
     focusLabel: 'Schwerpunkt',
     focusPlaceholder: 'Beschreiben Sie Kunden Ihre Spezialisierung, die Städte, die Sie abdecken, und wie Sie bei Vermietung oder Verkauf helfen.',
     continue: 'Weiter zu den Kontodaten',
@@ -1055,15 +1066,25 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
             </p>
 
             <div>
-              <label style={LABEL_STYLE}>{t.regionsLabel}</label>
-              <input
-                type="text"
-                placeholder={t.regionsPlaceholder}
-                style={{
-                  ...INPUT_STYLE,
-                  borderColor: agentForm.formState.errors.serviceRegions ? 'rgba(192,57,43,0.42)' : INPUT_STYLE.border,
-                }}
-                {...agentForm.register('serviceRegions')}
+              <label style={LABEL_STYLE} htmlFor="agent-regions">{t.regionsLabel}</label>
+              <Controller
+                control={agentForm.control}
+                name="serviceRegions"
+                render={({ field }) => (
+                  <RegionPicker
+                    id="agent-regions"
+                    value={field.value}
+                    onChange={(next) => agentForm.setValue('serviceRegions', next, { shouldDirty: true, shouldValidate: true })}
+                    countryCode={agentCountryCode}
+                    baseCity={agentForm.watch('baseCity')}
+                    placeholder={t.regionsPlaceholder}
+                    hint={t.regionsHint}
+                    addLabel={t.regionsAdd}
+                    removeLabel={t.regionsRemove}
+                    inputStyle={{ ...INPUT_STYLE, borderColor: agentForm.formState.errors.serviceRegions ? 'rgba(192,57,43,0.42)' : INPUT_STYLE.border }}
+                    listStyle={DROPDOWN_STYLE}
+                  />
+                )}
               />
               <FieldError message={tr(agentForm.formState.errors.serviceRegions?.message)} />
             </div>
@@ -1080,6 +1101,20 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                 }}
                 {...agentForm.register('bio')}
               />
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0 4px' }}>
+                {t.focusIdeas.map((idea) => {
+                  const text = agentForm.watch('bio') || ''
+                  const on = text.includes(`${idea}.`)
+                  return (
+                    <button key={idea} type="button" aria-pressed={on}
+                      onClick={() => agentForm.setValue('bio', (on ? text.replace(`${idea}.`, '') : `${text.trim()} ${idea}.`).replace(/\s+/g, ' ').trim(), { shouldDirty: true, shouldValidate: true })}
+                      style={{ padding: '7px 12px', borderRadius: 4, border: `1px solid ${on ? 'rgb(255,102,37)' : 'rgba(25,26,32,0.14)'}`, background: on ? 'rgba(255,102,37,0.09)' : '#fff', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, cursor: 'pointer' }}>
+                      {on ? '✓' : '+'} {idea}
+                    </button>
+                  )
+                })}
+              </div>
+              <p style={{ ...HELP_STYLE, margin: 0 }}>{t.focusHint}</p>
               <FieldError message={tr(agentForm.formState.errors.bio?.message)} />
             </div>
 

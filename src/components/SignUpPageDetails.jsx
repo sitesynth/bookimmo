@@ -61,6 +61,8 @@ export default function SignUpPageDetails({ portal = 'client' }) {
         <p className="signup-terms">{t.termsBefore}<a href="./terms-of-service">{t.terms}</a>{t.and}<a href="./privacy-policy">{t.privacy}</a>{t.termsAfter}</p>
       )}</div></div></div></section>
       <style>{`
+        /* the agency form is longer than the screen: the picture stays in view while the form scrolls */
+        ${portal === 'agent' ? '.framer-1pacash > .framer-m6q4gx { position: sticky !important; top: 0; align-self: flex-start !important; height: 100vh !important; }' : ''}
         .signup-intro { margin-top: 12px; display: flex; flex-direction: column; gap: 18px; }
         .signup-sub { margin: 0; font-family: "Lexend", sans-serif; font-size: 16px; line-height: 1.5; color: rgba(25,26,32,0.66); }
         .signup-perks { list-style: none; margin: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; border-radius: 14px; background: rgb(255,248,244); border: 1px solid rgba(255,102,37,0.16); }

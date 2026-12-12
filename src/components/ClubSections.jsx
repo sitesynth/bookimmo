@@ -39,7 +39,7 @@ const COPY = {
     foundingText: 'The first 25 members keep the founding price for as long as they stay.',
     plan: [
       ['0 €', 'First month', 'Starts after verification.'],
-      ['Flat fee', 'Then every month', 'Cancel any time.'],
+      ['99 €', 'Then every month', 'Flat fee, cancel any time.'],
       ['0 €', 'Success fee', 'No cut of your rent, ever.'],
       ['It ends', 'When you sign a lease', 'By itself, nothing to cancel.'],
     ],
@@ -77,7 +77,7 @@ const COPY = {
     foundingText: 'Die ersten 25 Mitglieder behalten den Gründungspreis, solange sie dabeibleiben.',
     plan: [
       ['0 €', 'Erster Monat', 'Ab der Verifizierung.'],
-      ['Festpreis', 'Danach monatlich', 'Jederzeit kündbar.'],
+      ['99 €', 'Danach monatlich', 'Festpreis, jederzeit kündbar.'],
       ['0 €', 'Erfolgsprovision', 'Nie ein Anteil an deiner Miete.'],
       ['Schluss', 'Mit deinem Mietvertrag', 'Endet von selbst, keine Kündigung.'],
     ],
