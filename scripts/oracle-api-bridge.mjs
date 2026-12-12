@@ -1,3 +1,4 @@
+import { syncAll as syncCrm } from '../api/_lib/crm.js'
 import express from 'express'
 
 import agentApplicationThreadHandler from '../api/agent/application-thread.js'
@@ -103,4 +104,6 @@ app.all('/api/listings/by-ids', wrap(listingLookupHandler))
 
 app.listen(port, '127.0.0.1', () => {
   console.log(`Bookimmo Oracle bridge listening on 127.0.0.1:${port}`)
+  // agencies' own software is asked for changes every five minutes
+  setInterval(() => syncCrm().catch((error) => console.error('crm_sync_failed', error.message)), 5 * 60 * 1000)
 })

@@ -490,6 +490,16 @@ async function createSchema() {
     ALTER TABLE public.listings_cache ADD COLUMN IF NOT EXISTS is_exclusive BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE public.listings_cache ADD COLUMN IF NOT EXISTS agent_user_id TEXT;
 
+    CREATE TABLE IF NOT EXISTS public.crm_connections (
+      user_id TEXT PRIMARY KEY,
+      provider TEXT NOT NULL,
+      secret TEXT NOT NULL,
+      last_sync_at TIMESTAMPTZ,
+      last_error TEXT,
+      total INTEGER NOT NULL DEFAULT 0,
+      online INTEGER NOT NULL DEFAULT 0
+    );
+
     CREATE INDEX IF NOT EXISTS listings_cache_city_active_idx
       ON public.listings_cache (city, is_active, last_seen_at DESC);
 

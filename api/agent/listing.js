@@ -1,6 +1,7 @@
 import { agencyDetail, addPhoto, getProfile, linkText, publicProfile, readLogo, saveProfile, listOwn, MAX_PDF_BYTES, MAX_PHOTO_BYTES, missingFields, ownListing, pdfText, readExpose, readPhoto, saveDraft, setLive } from '../_lib/agency-listings.js'
 import { requireAgent } from '../_lib/auth.js'
 import { proxyToBridge } from '../_lib/bridge.js'
+import { connect, disconnect, status, sync } from '../_lib/crm.js'
 
 const bytesOf = (value) => Buffer.from(String(value || ''), 'base64')
 
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
 
   const agent = await requireAgent(req, res)
   if (!agent) return
-  if (req.method === 'GET') return res.status(200).json({ items: await listOwn(agent.id), profile: publicProfile(await getProfile(agent.id)) })
+  if (req.method === 'GET') return res.status(200).json({ items: await listOwn(agent.id), profile: publicProfile(await getProfile(agent.id)), crm: await status(agent.id) })
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
   const { action, id } = req.body || {}
@@ -53,6 +54,24 @@ export default async function handler(req, res) {
       if (error.message !== 'logo_not_usable') throw error
       return res.status(400).json({ error: error.message })
     }
+  }
+
+  if (action === 'crm_connect') {
+    try {
+      await connect(agent.id, req.body.provider, req.body.access || {})
+    } catch (error) {
+      if (!error.message.startsWith('crm_')) throw error
+      return res.status(400).json({ error: error.message })
+    }
+    return res.status(200).json({ ok: true })
+  }
+  if (action === 'crm_sync') {
+    sync(agent.id)
+    return res.status(200).json({ ok: true })
+  }
+  if (action === 'crm_disconnect') {
+    await disconnect(agent.id)
+    return res.status(200).json({ ok: true })
   }
 
   if (action === 'save') {

@@ -1,5 +1,5 @@
 // The agency's own flats: drop in the exposé, check what was read, add photos, publish.
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { apiRequest } from '../../lib/api.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
@@ -7,21 +7,23 @@ import { CSS, Heading, ui } from '../profile/ui.jsx'
 
 const COPY = {
   en: {
-    brand: { title: 'Your agency', logo: 'Logo (PNG, JPG or SVG)', name: 'Agency name', about: 'One or two sentences about you, shown with your flats', website: 'Website (only for us)', phone: 'Phone (only for us)', save: 'Save', saved: 'Saved. Your flats show it now.' },
-    title: 'Your flats', add: 'Add a flat', close: 'Close', paste: 'Paste the exposé text or a link to your advert', pdf: 'or choose the exposé as PDF (up to 3 MB)',
+    brand: { title: 'Your agency', logo: 'Logo (PNG, JPG or SVG)', name: 'Agency name', about: 'One or two sentences about you, shown with your properties', website: 'Website (only for us)', phone: 'Phone (only for us)', save: 'Save', saved: 'Saved. Your properties show it now.' },
+    crm: { title: 'Your CRM', intro: 'Connect it once: your rental properties and their changes then arrive by themselves, every five minutes. We only read.', key: 'API key', token: 'API token', secret: 'API secret', connect: 'Connect', now: 'Check now', off: 'Disconnect', running: 'Reading your properties…', never: 'Connected. The first check is running.', last: 'Last check', found: 'properties found', live: 'online', help: { propstack: 'Your Propstack admin creates the key under Verwaltung, API-Schlüssel.', onoffice: 'Create an API user in onOffice enterprise. The API module of onOffice is paid.', flowfact: 'In FLOWFACT: Settings, Company, API access. Properties arrive as drafts: add photos and publish them.' } },
+    title: 'Your properties', add: 'Add a property', close: 'Close', paste: 'Paste the exposé text or a link to your advert', pdf: 'or choose the exposé as PDF (up to 3 MB)',
     read: 'Read the exposé', reading: 'Reading…', manual: 'Fill in by hand', check: 'Check what we read, then add photos.', photos: 'Photos (the first one is the cover)',
-    publish: 'Publish on book.immo', publishing: 'Publishing…', done: 'Your flat is live.', view: 'View', down: 'Take down', up: 'Put online', live: 'Online', off: 'Not online', none: 'No flats yet.',
+    publish: 'Publish on book.immo', publishing: 'Publishing…', done: 'Your property is live.', view: 'View', down: 'Take down', up: 'Put online', live: 'Online', off: 'Not online', none: 'No properties yet.',
     missing: 'Please fill in', chosen: 'chosen',
-    errors: { pdf_too_big: 'The PDF is larger than 3 MB. Paste the text instead.', nothing_to_read: 'There is too little text to read. Paste the description, or a PDF with text in it.', read_failed: 'We could not read it. Try again or fill in by hand.', photo_too_big: 'This photo is too large.', logo_not_usable: 'This logo could not be used. Try a PNG.', other: 'That did not work. Please try again.' },
+    errors: { pdf_too_big: 'The PDF is larger than 3 MB. Paste the text instead.', nothing_to_read: 'There is too little text to read. Paste the description, or a PDF with text in it.', read_failed: 'We could not read it. Try again or fill in by hand.', photo_too_big: 'This photo is too large.', logo_not_usable: 'This logo could not be used. Try a PNG.', crm_wrong_access: 'The CRM did not accept this access data.', crm_refused: 'The CRM refused the request. Check the rights of the key.', crm_unreachable: 'The CRM could not be reached. We try again.', other: 'That did not work. Please try again.' },
     fields: { titleDe: 'Title (German)', titleEn: 'Title (English)', rent: 'Cold rent, € per month', warmRent: 'Warm rent, €', deposit: 'Deposit, €', rooms: 'Rooms', areaSqm: 'Area, m²', street: 'Street and number', postcode: 'Postcode', city: 'City', district: 'District', availableFrom: 'Available from', descriptionDe: 'Description (German)', descriptionEn: 'Description (English)' },
   },
   de: {
-    brand: { title: 'Ihre Agentur', logo: 'Logo (PNG, JPG oder SVG)', name: 'Name der Agentur', about: 'Ein bis zwei Sätze über Sie, sichtbar bei Ihren Wohnungen', website: 'Website (nur für uns)', phone: 'Telefon (nur für uns)', save: 'Speichern', saved: 'Gespeichert. Ihre Wohnungen zeigen es jetzt.' },
-    title: 'Ihre Wohnungen', add: 'Wohnung hinzufügen', close: 'Schließen', paste: 'Exposé-Text oder Link zu Ihrem Inserat einfügen', pdf: 'oder das Exposé als PDF wählen (bis 3 MB)',
+    brand: { title: 'Ihre Agentur', logo: 'Logo (PNG, JPG oder SVG)', name: 'Name der Agentur', about: 'Ein bis zwei Sätze über Sie, sichtbar bei Ihren Objekten', website: 'Website (nur für uns)', phone: 'Telefon (nur für uns)', save: 'Speichern', saved: 'Gespeichert. Ihre Objekte zeigen es jetzt.' },
+    crm: { title: 'Ihr CRM', intro: 'Einmal verbinden: Ihre Mietobjekte und Änderungen kommen dann von selbst, alle fünf Minuten. Wir lesen nur.', key: 'API-Schlüssel', token: 'API-Token', secret: 'API-Secret', connect: 'Verbinden', now: 'Jetzt prüfen', off: 'Trennen', running: 'Ihre Objekte werden gelesen…', never: 'Verbunden. Die erste Prüfung läuft.', last: 'Letzte Prüfung', found: 'Objekte gefunden', live: 'online', help: { propstack: 'Ihr Propstack-Admin legt den Schlüssel unter Verwaltung, API-Schlüssel an.', onoffice: 'Legen Sie in onOffice enterprise einen API-Benutzer an. Das API-Modul von onOffice ist kostenpflichtig.', flowfact: 'In FLOWFACT: Einstellungen, Firma, API-Zugang. Objekte kommen als Entwurf an: Fotos ergänzen und veröffentlichen.' } },
+    title: 'Ihre Objekte', add: 'Objekt hinzufügen', close: 'Schließen', paste: 'Exposé-Text oder Link zu Ihrem Inserat einfügen', pdf: 'oder das Exposé als PDF wählen (bis 3 MB)',
     read: 'Exposé auslesen', reading: 'Wird gelesen…', manual: 'Selbst ausfüllen', check: 'Bitte prüfen Sie die Angaben und fügen Sie Fotos hinzu.', photos: 'Fotos (das erste ist das Titelbild)',
-    publish: 'Auf book.immo veröffentlichen', publishing: 'Wird veröffentlicht…', done: 'Ihre Wohnung ist online.', view: 'Ansehen', down: 'Offline nehmen', up: 'Online stellen', live: 'Online', off: 'Nicht online', none: 'Noch keine Wohnungen.',
+    publish: 'Auf book.immo veröffentlichen', publishing: 'Wird veröffentlicht…', done: 'Ihr Objekt ist online.', view: 'Ansehen', down: 'Offline nehmen', up: 'Online stellen', live: 'Online', off: 'Nicht online', none: 'Noch keine Objekte.',
     missing: 'Bitte ausfüllen', chosen: 'gewählt',
-    errors: { pdf_too_big: 'Das PDF ist größer als 3 MB. Fügen Sie stattdessen den Text ein.', nothing_to_read: 'Zu wenig Text. Fügen Sie die Beschreibung ein oder ein PDF mit Text.', read_failed: 'Auslesen nicht möglich. Bitte erneut versuchen oder selbst ausfüllen.', photo_too_big: 'Dieses Foto ist zu groß.', logo_not_usable: 'Dieses Logo geht nicht. Bitte als PNG versuchen.', other: 'Das hat nicht geklappt. Bitte erneut versuchen.' },
+    errors: { pdf_too_big: 'Das PDF ist größer als 3 MB. Fügen Sie stattdessen den Text ein.', nothing_to_read: 'Zu wenig Text. Fügen Sie die Beschreibung ein oder ein PDF mit Text.', read_failed: 'Auslesen nicht möglich. Bitte erneut versuchen oder selbst ausfüllen.', photo_too_big: 'Dieses Foto ist zu groß.', logo_not_usable: 'Dieses Logo geht nicht. Bitte als PNG versuchen.', crm_wrong_access: 'Das CRM hat diese Zugangsdaten nicht angenommen.', crm_refused: 'Das CRM hat die Anfrage abgelehnt. Bitte Rechte des Schlüssels prüfen.', crm_unreachable: 'Das CRM ist nicht erreichbar. Wir versuchen es erneut.', other: 'Das hat nicht geklappt. Bitte erneut versuchen.' },
     fields: { titleDe: 'Titel (Deutsch)', titleEn: 'Titel (Englisch)', rent: 'Kaltmiete, € pro Monat', warmRent: 'Warmmiete, €', deposit: 'Kaution, €', rooms: 'Zimmer', areaSqm: 'Fläche, m²', street: 'Straße und Hausnummer', postcode: 'PLZ', city: 'Stadt', district: 'Stadtteil', availableFrom: 'Verfügbar ab', descriptionDe: 'Beschreibung (Deutsch)', descriptionEn: 'Beschreibung (Englisch)' },
   },
 }
@@ -112,11 +114,78 @@ function AgencyBrand({ t, initial, onSaved }) {
   )
 }
 
+const CRMS = { propstack: { name: 'Propstack', fields: [['apiKey', 'key']] }, onoffice: { name: 'onOffice', fields: [['token', 'token'], ['secret', 'secret']] }, flowfact: { name: 'FlowFact', fields: [['token', 'token']] } }
+
+function CrmConnect({ t, lang, crm, onChange }) {
+  const [provider, setProvider] = useState('propstack')
+  const [access, setAccess] = useState({})
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function send(body) {
+    setBusy(true); setMessage('')
+    try {
+      await post(body)
+      setAccess({})
+      await onChange()
+    } catch (error) { setMessage(t.errors[error.message] || t.errors.other) }
+    setBusy(false)
+  }
+
+  // while the server is reading, look again shortly
+  useEffect(() => {
+    if (!crm || !(crm.running || (!crm.syncedAt && !crm.error))) return undefined
+    const timer = setTimeout(onChange, 5000)
+    return () => clearTimeout(timer)
+  }, [crm, onChange])
+
+  return (
+    <section className="pk" style={{ background: '#fff', border: `1px solid ${ui.line}`, borderRadius: 20, padding: 20, marginBottom: 20 }}>
+      <Heading icon="letter" aside={crm ? CRMS[crm.provider].name : null}>{t.crm.title}</Heading>
+      {crm ? (
+        <>
+          <p role="status" style={{ fontSize: 13, margin: '12px 0', color: crm.error ? ui.accentText : ui.muted }}>
+            {crm.error ? t.errors[crm.error] || t.errors.other
+              : crm.running ? t.crm.running
+              : !crm.syncedAt ? t.crm.never
+              : `${t.crm.last}: ${new Date(crm.syncedAt).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB')} · ${crm.total} ${t.crm.found} · ${crm.online} ${t.crm.live}`}
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <button type="button" className="pk-primary" disabled={busy} onClick={() => send({ action: 'crm_sync' })}>{t.crm.now}</button>
+            <button type="button" className="pk-ghost" disabled={busy} onClick={() => send({ action: 'crm_disconnect' })}>{t.crm.off}</button>
+          </div>
+        </>
+      ) : (
+        <form onSubmit={(event) => { event.preventDefault(); send({ action: 'crm_connect', provider, access }) }}>
+          <p style={{ fontSize: 13, color: ui.muted, margin: '12px 0' }}>{t.crm.intro}</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            {Object.entries(CRMS).map(([id, item]) => (
+              <button key={id} type="button" className={provider === id ? 'pk-primary' : 'pk-ghost'} aria-pressed={provider === id} onClick={() => { setProvider(id); setAccess({}); setMessage('') }}>{item.name}</button>
+            ))}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 12 }}>
+            {CRMS[provider].fields.map(([name, label]) => (
+              <label key={name} style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: ui.muted, minWidth: 0 }}>
+                {t.crm[label]}
+                <input className="pk-input" type="password" autoComplete="off" required value={access[name] || ''} onChange={(event) => setAccess({ ...access, [name]: event.target.value })} />
+              </label>
+            ))}
+          </div>
+          <p style={{ fontSize: 12, color: ui.muted, margin: '10px 0 14px' }}>{t.crm.help[provider]}</p>
+          <button type="submit" className="pk-primary" disabled={busy}>{t.crm.connect}</button>
+        </form>
+      )}
+      {message ? <p role="status" style={{ fontSize: 13, marginTop: 12, color: ui.accentText }}>{message}</p> : null}
+    </section>
+  )
+}
+
 export default function AgentFlats() {
   const lang = /^\/de(\/|$)/.test(useLocation().pathname) ? 'de' : 'en'
   const t = COPY[lang]
   const [items, setItems] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [crm, setCrm] = useState(null)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [pdf, setPdf] = useState(null)
@@ -126,9 +195,9 @@ export default function AgentFlats() {
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState('')
 
-  const load = () => apiRequest('/api/agent/listing').then((data) => { setItems(data.items || []); setProfile(data.profile) })
+  const load = useCallback(() => apiRequest('/api/agent/listing').then((data) => { setItems(data.items || []); setProfile(data.profile); setCrm(data.crm) }), [])
   // not an approved agent: the workspace below already says so
-  useEffect(() => { load().catch(() => {}) }, [])
+  useEffect(() => { load().catch(() => {}) }, [load])
   if (!items) return null
 
   const fail = (error) => setMessage(t.errors[error.message] || t.errors.other)
@@ -182,6 +251,7 @@ export default function AgentFlats() {
   return (
     <>
     {profile ? <AgencyBrand t={t} initial={profile} onSaved={load} /> : null}
+    <CrmConnect t={t} lang={lang} crm={crm} onChange={load} />
     <section className="pk" style={{ background: '#fff', border: `1px solid ${ui.line}`, borderRadius: 20, padding: 20, marginBottom: 20 }}>
       <style>{CSS}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
