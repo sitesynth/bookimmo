@@ -26,7 +26,8 @@ export default function ImprintPage() {
             Estonia
           </p>
           <p>
-            {isGerman ? 'Registrierungscode' : 'Registry code'}: 14274043
+            {isGerman ? 'Registrierungscode' : 'Registry code'}: 14274043<br />
+            {isGerman ? 'Vertreten durch' : 'Represented by'}: Michael Aprossine
           </p>
           <p>
             E-Mail: <a href="mailto:hello@book.immo" style={{ color: 'inherit' }}>hello@book.immo</a>

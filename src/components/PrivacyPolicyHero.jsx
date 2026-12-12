@@ -7,7 +7,7 @@ const COPY = {
     title: 'Privacy Policy',
     body: [
       { h: 'Who is responsible' },
-      'The controller for your personal data is Digihub OÜ, Tartu mnt 65, 10115 Tallinn, Estonia, registry code 14274043, represented by board member Mikhail Aprosin (“BookImmo”, “we”). Contact for all privacy questions: hello@book.immo',
+      'The controller for your personal data is Digihub OÜ, Tartu mnt 65, 10115 Tallinn, Estonia, registry code 14274043, represented by board member Michael Aprossine (“BookImmo”, “we”). Contact for all privacy questions: hello@book.immo',
       '',
       { h: 'What we collect' },
       { b: 'Account', t: 'Email address, password (stored only as a hash), preferred language and login sessions.' },
@@ -71,7 +71,7 @@ const COPY = {
     title: 'Datenschutz\u00ADerklärung',
     body: [
       { h: 'Verantwortlicher' },
-      'Verantwortlich für die Verarbeitung Ihrer personenbezogenen Daten ist die Digihub OÜ, Tartu mnt 65, 10115 Tallinn, Estland, Registrierungscode 14274043, vertreten durch das Vorstandsmitglied Mikhail Aprosin („BookImmo“, „wir“). Kontakt für alle Fragen zum Datenschutz: hello@book.immo',
+      'Verantwortlich für die Verarbeitung Ihrer personenbezogenen Daten ist die Digihub OÜ, Tartu mnt 65, 10115 Tallinn, Estland, Registrierungscode 14274043, vertreten durch das Vorstandsmitglied Michael Aprossine („BookImmo“, „wir“). Kontakt für alle Fragen zum Datenschutz: hello@book.immo',
       '',
       { h: 'Welche Daten wir erheben' },
       { b: 'Konto', t: 'E-Mail-Adresse, Passwort (nur als Hashwert gespeichert), bevorzugte Sprache und Anmeldesitzungen.' },
