@@ -59,4 +59,8 @@ export async function removeUserDocuments(userId) {
   const { rows } = await query('SELECT id FROM public.user_documents WHERE user_id = $1', [userId])
   for (const row of rows) await removeFiles(row.id)
   await query('DELETE FROM public.user_documents WHERE user_id = $1', [userId])
+  // and what was sent in their conversations
+  const sent = await query('SELECT id FROM public.message_files WHERE user_id = $1', [userId])
+  for (const row of sent.rows) await removeFiles(row.id)
+  await query('DELETE FROM public.message_files WHERE user_id = $1', [userId])
 }

@@ -384,6 +384,21 @@ async function createSchema() {
       ADD COLUMN IF NOT EXISTS is_unread_for_staff BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE public.applications ADD COLUMN IF NOT EXISTS viewing_at TIMESTAMPTZ;
 
+    -- files sent in a conversation; user_id is the member whose conversation it is
+    CREATE TABLE IF NOT EXISTS public.message_files (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES public.app_users(id) ON DELETE CASCADE,
+      application_id TEXT REFERENCES public.applications(id) ON DELETE CASCADE,
+      sender_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      parts INTEGER NOT NULL,
+      ready BOOLEAN NOT NULL DEFAULT FALSE,
+      sent BOOLEAN NOT NULL DEFAULT FALSE,
+      uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
     CREATE INDEX IF NOT EXISTS application_messages_application_id_idx
       ON public.application_messages (application_id, message_timestamp DESC);
 

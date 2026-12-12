@@ -11,13 +11,13 @@ const COPY = {
     threads: 'Conversations', club: 'The club', clubHint: 'Questions, requests, anything', viewings: 'Viewings',
     empty: 'Write the first message.', emptyClub: 'Ask the club anything', emptyAgent: 'Say hello to the agent', ideas: ['How does an application work?', 'Which documents do I need?', 'Can you help me find a flat?'], agentIdeas: ['When can I view the flat?', 'Is the flat still available?', 'Are my documents complete?'],
     note: 'Each application you send gets its own conversation with the agent.', find: 'Find a flat',
-    placeholder: 'Your message…', send: 'Send', keys: 'Enter to send, Shift + Enter for a new line', failed: 'The message could not be sent. Please try again.', loading: 'Loading…', today: 'Today', yesterday: 'Yesterday',
+    placeholder: 'Your message…', send: 'Send', keys: 'Enter to send, Shift + Enter for a new line', attach: 'Attach files', remove: 'Remove', privacy: 'Files are stored encrypted. Only the people in this conversation can open them.', fileErrors: { too_large: 'The file is larger than 15 MB.', bad_type: 'Only PDF, JPG, PNG or HEIC.', too_many: 'That is too many files for one day.', five: 'Up to 5 files per message.', download: 'The file could not be opened. Please try again.' }, failed: 'The message could not be sent. Please try again.', loading: 'Loading…', today: 'Today', yesterday: 'Yesterday',
   },
   de: {
     threads: 'Unterhaltungen', club: 'Der Club', clubHint: 'Fragen, Wünsche, alles', viewings: 'Besichtigungen',
     empty: 'Schreib die erste Nachricht.', emptyClub: 'Frag den Club, was du willst', emptyAgent: 'Schreib dem Agenten', ideas: ['Wie läuft eine Bewerbung ab?', 'Welche Unterlagen brauche ich?', 'Könnt ihr mir bei der Suche helfen?'], agentIdeas: ['Wann kann ich die Wohnung besichtigen?', 'Ist die Wohnung noch frei?', 'Sind meine Unterlagen vollständig?'],
     note: 'Jede gesendete Bewerbung bekommt eine eigene Unterhaltung mit dem Agenten.', find: 'Wohnung finden',
-    placeholder: 'Deine Nachricht…', send: 'Senden', keys: 'Enter zum Senden, Shift + Enter für eine neue Zeile', failed: 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es noch einmal.', loading: 'Wird geladen…', today: 'Heute', yesterday: 'Gestern',
+    placeholder: 'Deine Nachricht…', send: 'Senden', keys: 'Enter zum Senden, Shift + Enter für eine neue Zeile', attach: 'Dateien anhängen', remove: 'Entfernen', privacy: 'Dateien werden verschlüsselt gespeichert. Öffnen können sie nur die Beteiligten dieser Unterhaltung.', fileErrors: { too_large: 'Die Datei ist größer als 15 MB.', bad_type: 'Nur PDF, JPG, PNG oder HEIC.', too_many: 'Das sind zu viele Dateien für einen Tag.', five: 'Höchstens 5 Dateien pro Nachricht.', download: 'Die Datei konnte nicht geöffnet werden. Bitte versuche es noch einmal.' }, failed: 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es noch einmal.', loading: 'Wird geladen…', today: 'Heute', yesterday: 'Gestern',
   },
 }
 
@@ -36,6 +36,44 @@ function day(value, lang) {
 export const when = (value, lang) => (value ? new Date(value).toLocaleString(locale(lang), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '')
 export const threadName = (thread, lang) => (thread.id === 'club' ? (lang === 'de' ? COPY.de : COPY.en).club : thread.with)
 
+const PART = 1024 * 1024
+const sizeLabel = (bytes) => (bytes >= PART ? `${(bytes / PART).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
+
+const base64 = (blob) => new Promise((resolve, reject) => {
+  const reader = new FileReader()
+  reader.onload = () => resolve(String(reader.result).split(',')[1])
+  reader.onerror = () => reject(reader.error)
+  reader.readAsDataURL(blob)
+})
+
+async function uploadFile(thread, file) {
+  let id
+  for (let index = 0; index * PART < file.size; index += 1) {
+    const data = await base64(file.slice(index * PART, (index + 1) * PART))
+    const reply = await apiRequest('/api/messages', { method: 'POST', body: JSON.stringify({ thread, id, name: file.name, size: file.size, index, data }) })
+    id = reply.file.id
+  }
+  return id
+}
+
+// decrypted only for this reader: fetched part by part and saved from a temporary address
+async function saveFile(file) {
+  const parts = []
+  for (let part = 0; part < file.parts; part += 1) {
+    const response = await fetch(`/api/messages?file=${file.id}&part=${part}`, { credentials: 'include' })
+    if (!response.ok) throw new Error('download')
+    parts.push(await response.arrayBuffer())
+  }
+  const url = URL.createObjectURL(new Blob(parts, { type: file.type }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = file.name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+const ClipIcon = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9.2-9.2a3.7 3.7 0 015.2 5.2l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.5-8.5" /></svg>
+
 const SendIcon = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 
 export function Conversation({ thread, lang, height = 380, emptyTitle = '', ideas = [] }) {
@@ -43,7 +81,9 @@ export function Conversation({ thread, lang, height = 380, emptyTitle = '', idea
   const [messages, setMessages] = useState(null)
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState('')
+  const [files, setFiles] = useState([])
+  const picker = useRef(null)
   const scroller = useRef(null)
   const input = useRef(null)
   const current = useRef(thread)
@@ -61,7 +101,7 @@ export function Conversation({ thread, lang, height = 380, emptyTitle = '', idea
   }, [thread])
 
   useEffect(() => {
-    setMessages(null); setDraft(''); setFailed(false)
+    setMessages(null); setDraft(''); setFailed(''); setFiles([])
     load()
     const timer = setInterval(() => { if (!document.hidden) load() }, 15000)
     return () => clearInterval(timer)
@@ -77,17 +117,26 @@ export function Conversation({ thread, lang, height = 380, emptyTitle = '', idea
     field.style.height = `${Math.min(field.scrollHeight, 160)}px`
   }, [draft])
 
+  function attach(list) {
+    const added = Array.from(list)
+    const bad = added.find((file) => file.size > 15 * PART || !/\.(pdf|jpe?g|png|heic)$/i.test(file.name))
+    setFailed(bad ? t.fileErrors[bad.size > 15 * PART ? 'too_large' : 'bad_type'] : files.length + added.length > 5 ? t.fileErrors.five : '')
+    if (!bad) setFiles([...files, ...added].slice(0, 5))
+  }
+
   async function send(event) {
     event.preventDefault()
     const text = draft.trim()
-    if (!text || sending) return
-    setSending(true); setFailed(false)
+    if ((!text && !files.length) || sending) return
+    setSending(true); setFailed('')
     try {
-      await apiRequest('/api/messages', { method: 'POST', body: JSON.stringify({ thread, text }) })
-      setDraft('')
+      const ids = []
+      for (const file of files) ids.push(await uploadFile(thread, file))
+      await apiRequest('/api/messages', { method: 'POST', body: JSON.stringify({ thread, text, files: ids }) })
+      setDraft(''); setFiles([])
       await load()
-    } catch {
-      setFailed(true)
+    } catch (error) {
+      setFailed(t.fileErrors[error.message] || t.failed)
     }
     setSending(false)
   }
@@ -110,19 +159,38 @@ export function Conversation({ thread, lang, height = 380, emptyTitle = '', idea
               {index === 0 || day(messages[index - 1].at, lang) !== label ? <p className="conv-day" style={index ? undefined : { marginTop: 'auto' }}>{label}</p> : null}
               <div className={`conv-bubble${message.mine ? ' is-mine' : ''}`}>
                 {message.mine || !message.name ? null : <b>{message.name}</b>}
-                <span>{message.text}</span>
+                {message.text ? <span>{message.text}</span> : null}
+                {message.files?.map((file) => (
+                  <button key={file.id} type="button" className="conv-file" onClick={() => saveFile(file).catch(() => setFailed(t.fileErrors.download))}>
+                    <ClipIcon />
+                    <span><strong>{file.name}</strong><em>{sizeLabel(file.size)}</em></span>
+                  </button>
+                ))}
                 <time>{time(message.at, lang)}</time>
               </div>
             </React.Fragment>
           )
         })}
       </div>
-      {failed ? <p role="alert" className="conv-error">{t.failed}</p> : null}
+      {failed ? <p role="alert" className="conv-error">{failed}</p> : null}
+      {files.length ? (
+        <div className="conv-pending">
+          {files.map((file, index) => (
+            <span key={`${file.name}-${index}`}>
+              <b>{file.name}</b> {sizeLabel(file.size)}
+              <button type="button" aria-label={`${t.remove}: ${file.name}`} title={t.remove} disabled={sending} onClick={() => setFiles(files.filter((_, at) => at !== index))}>×</button>
+            </span>
+          ))}
+          <p>{t.privacy}</p>
+        </div>
+      ) : null}
       <form onSubmit={send} className="conv-compose">
+        <button type="button" className="conv-clip" aria-label={t.attach} title={t.attach} disabled={sending} onClick={() => picker.current?.click()}><ClipIcon /></button>
+        <input ref={picker} type="file" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.heic" onChange={(e) => { attach(e.target.files); e.target.value = '' }} />
         <textarea ref={input} value={draft} rows={1} placeholder={t.placeholder} aria-label={t.placeholder} title={t.keys}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e) }} />
-        <button type="submit" disabled={sending || !draft.trim()} aria-label={t.send} title={t.send}><SendIcon /></button>
+        <button type="submit" disabled={sending || (!draft.trim() && !files.length)} aria-label={t.send} title={t.send}><SendIcon /></button>
       </form>
     </div>
   )

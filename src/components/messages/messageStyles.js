@@ -47,16 +47,27 @@ export const MESSAGE_CSS = `
 .conv-bubble span { font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .conv-bubble time { align-self: flex-end; font-size: 10px; opacity: 0.55; }
 .msg .conv-error { font-size: 13px; color: #b23d37; }
-.conv-compose { display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 6px 14px; border: 1px solid rgba(25,26,32,0.16); border-radius: var(--msg-radius-control); background: var(--msg-surface); }
+.conv-compose { display: flex; align-items: flex-end; gap: 8px; padding: 6px; border: 1px solid rgba(25,26,32,0.16); border-radius: var(--msg-radius-control); background: var(--msg-surface); }
 .conv-compose:focus-within { border-color: var(--msg-ink); }
 .conv-compose textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: none; padding: 9px 0; background: transparent; font: 400 14px/1.5 "Lexend", sans-serif; color: var(--msg-ink); }
 .msg .conv-compose button { flex: none; width: 40px; height: 40px; border: 0; border-radius: var(--msg-radius-control); background: var(--msg-accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.msg .conv-compose .conv-clip { background: transparent; color: var(--msg-muted); }
+.msg .conv-compose .conv-clip:hover:not(:disabled) { background: var(--msg-canvas); color: var(--msg-ink); }
+.conv-pending { display: flex; flex-wrap: wrap; gap: 8px; }
+.conv-pending span { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 6px 6px 12px; border: 1px solid var(--msg-line); border-radius: var(--msg-radius-control); background: var(--msg-surface); font-size: 12px; color: var(--msg-muted); }
+.conv-pending b { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--msg-ink); }
+.msg .conv-pending button { width: 24px; height: 24px; border: 0; background: transparent; font-size: 16px; line-height: 1; }
+.msg .conv-pending p { width: 100%; font-size: 11px; color: var(--msg-muted); }
+.msg .conv-file { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; border: 1px solid var(--msg-line); border-radius: var(--msg-radius-control); background: var(--msg-canvas); color: var(--msg-ink); text-align: left; }
+.conv-bubble .conv-file span { display: flex; flex-direction: column; min-width: 0; }
+.conv-file strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.conv-file em { font-size: 11px; font-style: normal; color: var(--msg-muted); }
 .msg .conv-compose button:disabled { background: rgba(25,26,32,0.07); color: rgba(25,26,32,0.35); cursor: default; }
 
 .inbox-main .conv { gap: 0; }
 .inbox-main .conv-list { flex: 1; min-height: 0; border-radius: 0; padding: 20px; }
 .inbox-main .conv-compose { margin: 12px 16px 16px; }
-.inbox-main .conv-error { margin: 10px 16px 0; }
+.inbox-main .conv-error, .inbox-main .conv-pending { margin: 10px 16px 0; }
 
 @media (max-width: 900px) {
   .msg.inbox { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: max(520px, calc(100dvh - 120px)); }
