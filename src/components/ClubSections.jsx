@@ -200,29 +200,28 @@ function Membership({ t }) {
 }
 
 function Agencies({ t }) {
-  const light = { '--framer-text-color': 'rgb(245,245,245)' }
   return (
-    <section id="agencies" style={{ ...section, backgroundColor: INK }}>
+    <section id="agencies" style={{ ...section, backgroundColor: '#fff' }}>
       <div className="club-two" style={{ ...inner, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 48, alignItems: 'start' }}>
         <div>
           <p className="framer-text framer-styles-preset-91ry8n" style={{ margin: '0 0 16px', color: 'rgb(255,102,37)' }}>{t.agencies}</p>
-          <h2 className="framer-text framer-styles-preset-utqn72" style={light}>
+          <h2 className="framer-text framer-styles-preset-utqn72">
             {t.agTitle}
           </h2>
-          <p className="framer-text framer-styles-preset-14npl34" style={{ ...light, marginTop: 20, opacity: 0.78 }}>
+          <p className="framer-text framer-styles-preset-14npl34" style={{ marginTop: 20 }}>
             {t.agText}
           </p>
           <div style={{ marginTop: 28, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <Button href={langHref('agent-sign-up')} light>{t.partner}</Button>
-            <Button href={langHref('for-agencies')}>{t.howPartner}</Button>
-            <a href="mailto:hello@book.immo" className="framer-text framer-styles-preset-ia5eoh" style={{ ...light, alignSelf: 'center', textDecoration: 'underline', textUnderlineOffset: 4 }}>hello@book.immo</a>
+            <Button href={langHref('agent-sign-up')}>{t.partner}</Button>
+            <Button href={langHref('for-agencies')} light>{t.howPartner}</Button>
+            <a href="mailto:hello@book.immo" className="framer-text framer-styles-preset-ia5eoh" style={{ alignSelf: 'center', textDecoration: 'underline', textUnderlineOffset: 4 }}>hello@book.immo</a>
           </div>
         </div>
-        <div style={{ borderRadius: 16, border: '1px solid rgba(255,255,255,0.14)', padding: 28 }}>
+        <div style={{ borderRadius: 16, border: BORDER, padding: 28, backgroundColor: 'rgb(255,248,244)' }}>
           {t.points.map(([label, value], index) => (
-            <div key={label} style={{ borderTop: index ? '1px solid rgba(255,255,255,0.12)' : 'none', paddingTop: index ? 18 : 0, marginTop: index ? 18 : 0 }}>
-              <p className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, color: 'rgba(245,245,245,0.56)' }}>{label}</p>
-              <p className="framer-text framer-styles-preset-ia5eoh" style={{ ...light, marginTop: 8 }}>{value}</p>
+            <div key={label} style={{ borderTop: index ? BORDER : 'none', paddingTop: index ? 18 : 0, marginTop: index ? 18 : 0 }}>
+              <p className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, color: 'rgba(25,26,32,0.56)' }}>{label}</p>
+              <p className="framer-text framer-styles-preset-ia5eoh" style={{ marginTop: 8 }}>{value}</p>
             </div>
           ))}
         </div>
