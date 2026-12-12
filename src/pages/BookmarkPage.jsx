@@ -5,7 +5,7 @@ import CabinetLayout from '../components/cabinet/CabinetLayout.jsx'
 import FavoritesShell from '../components/favorites/FavoritesShell.jsx'
 
 const TITLES = {
-  de: ['Favoriten', 'Die Wohnungen, die Sie sich merken wollen.'],
+  de: ['Favoriten', 'Die Wohnungen, die du dir merken willst.'],
   en: ['Favorites', 'The homes you want to keep an eye on.'],
 }
 

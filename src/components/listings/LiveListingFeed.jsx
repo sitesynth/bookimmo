@@ -105,9 +105,22 @@ function matchesSoftSeed(listing, tokens = []) {
   return tokens.every((token) => haystack.includes(token))
 }
 
-function buildMeta(listing) {
+function formatPublished(value, lang) {
+  const text = String(value || '')
+  const date = /^Updated (\d{4})-(\d{2})-(\d{2})$/.exec(text)
+  if (date) return lang === 'de' ? `Aktualisiert ${date[3]}.${date[2]}.${date[1]}` : `Updated ${date[3]}/${date[2]}/${date[1]}`
+  const ago = /^vor (\d+|einer|einem) (Minuten?|Stunden?|Tagen?|Stunde|Tag)$/.exec(text)
+  if (ago && lang !== 'de') {
+    const n = /^\d+$/.test(ago[1]) ? Number(ago[1]) : 1
+    const unit = ago[2].startsWith('Minut') ? 'minute' : ago[2].startsWith('Stund') ? 'hour' : 'day'
+    return `${n} ${unit}${n === 1 ? '' : 's'} ago`
+  }
+  return text
+}
+
+function buildMeta(listing, lang) {
   return [
-    listing?.priceLabel || 'Price on request',
+    listing?.priceLabel || (lang === 'de' ? 'Preis auf Anfrage' : 'Price on request'),
     listing?.roomsLabel,
     listing?.areaLabel,
     listing?.district || listing?.postcode || '',
@@ -122,7 +135,8 @@ function isRecentlyImported(listing) {
 }
 
 function RailCard({ listing, lang, compact = false }) {
-  const meta = buildMeta(listing)
+  const meta = buildMeta(listing, lang)
+  const de = lang === 'de'
   const isNew = isRecentlyImported(listing)
 
   return (
@@ -204,7 +218,7 @@ function RailCard({ listing, lang, compact = false }) {
                   fontSize: 12,
                   fontWeight: 700,
                 }}>
-                  New
+                  {de ? 'Neu' : 'New'}
                 </span>
               ) : null}
               {listing?.published ? (
@@ -217,7 +231,7 @@ function RailCard({ listing, lang, compact = false }) {
                   fontFamily: '"Lexend", sans-serif',
                   fontSize: 12,
                 }}>
-                  {listing.published}
+                  {formatPublished(listing.published, lang)}
                 </span>
               ) : null}
             </div>
@@ -244,7 +258,7 @@ function RailCard({ listing, lang, compact = false }) {
               WebkitLineClamp: compact ? 3 : 4,
               overflow: 'hidden',
             }}>
-              {listing?.title || 'Untitled listing'}
+              {listing?.title || (de ? 'Angebot ohne Titel' : 'Untitled listing')}
             </h3>
             <p style={{
               marginTop: 8,
@@ -257,7 +271,7 @@ function RailCard({ listing, lang, compact = false }) {
               WebkitLineClamp: compact ? 2 : 3,
               overflow: 'hidden',
             }}>
-              {listing?.address || 'Germany'}
+              {listing?.address || (de ? 'Lage auf Anfrage' : 'Location on request')}
             </p>
           </div>
 
@@ -294,7 +308,7 @@ function RailCard({ listing, lang, compact = false }) {
               color: 'rgb(25,26,32)',
               flexShrink: 0,
             }}>
-              {listing?.priceLabel || 'View details'}
+              {listing?.priceLabel || (de ? 'Details ansehen' : 'View details')}
             </div>
             <span className="btn-shine" style={{
               display: 'inline-flex',
@@ -309,7 +323,7 @@ function RailCard({ listing, lang, compact = false }) {
               fontWeight: 600,
               whiteSpace: 'nowrap',
             }}>
-              View property
+              {de ? 'Wohnung ansehen' : 'View property'}
             </span>
           </div>
         </div>
@@ -401,7 +415,7 @@ export default function LiveListingFeed({
   const resolvedHref = ctaHref || `/${lang}/search?geocodes=${encodeURIComponent(effectiveGeocodes.join(','))}`
   const locationSummary = selectedLocations.length
     ? selectedLocations.map((item) => item.label).slice(0, 3).join(' · ')
-    : 'Germany'
+    : tr('All locations', 'Alle Orte')
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

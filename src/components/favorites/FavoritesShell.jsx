@@ -15,7 +15,7 @@ const COPY = {
   },
   de: {
     count: (n) => `${n} ${n === 1 ? 'gespeicherte Wohnung' : 'gespeicherte Wohnungen'}`,
-    emptyTitle: 'Noch keine Favoriten', emptyText: 'Tippen Sie in der Suche auf den Stern bei einer Wohnung, dann wartet sie hier auf Sie.',
+    emptyTitle: 'Noch keine Favoriten', emptyText: 'Tippe in der Suche auf den Stern bei einer Wohnung, dann wartet sie hier auf dich.',
     openSearch: 'Zur Suche', loading: 'Favoriten werden geladen…',
     location: 'Lage auf Anfrage', rooms: (n) => `${n} Zimmer`, roomsOnRequest: 'Zimmer auf Anfrage',
     areaOnRequest: 'Fläche auf Anfrage', property: 'Wohnung', priceOnRequest: 'Preis auf Anfrage',

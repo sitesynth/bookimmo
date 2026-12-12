@@ -18,7 +18,7 @@ const COPY = {
   en: { tag: 'Client cabinet', dashboard: 'Dashboard', search: 'Search', applications: 'Applications', favorites: 'Favorites', profile: 'Profile',
     signedAs: 'Signed in as', signOut: 'Sign out', hint: 'Sign in to save favorites, complete your profile and track applications.', logIn: 'Log in', signUp: 'Sign up' },
   de: { tag: 'Kundenbereich', dashboard: 'Übersicht', search: 'Suche', applications: 'Bewerbungen', favorites: 'Favoriten', profile: 'Profil',
-    signedAs: 'Angemeldet als', signOut: 'Abmelden', hint: 'Melden Sie sich an, um Favoriten zu speichern, Ihr Profil zu vervollständigen und Bewerbungen zu verfolgen.', logIn: 'Anmelden', signUp: 'Registrieren' },
+    signedAs: 'Angemeldet als', signOut: 'Abmelden', hint: 'Melde dich an, um Favoriten zu speichern, dein Profil zu vervollständigen und Bewerbungen zu verfolgen.', logIn: 'Anmelden', signUp: 'Registrieren' },
 }
 
 const WRAP = {

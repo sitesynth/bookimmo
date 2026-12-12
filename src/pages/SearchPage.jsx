@@ -6,7 +6,7 @@ import SvgSprites from '../components/SvgSprites.jsx'
 import { useFramerAppear } from '../hooks/useFramerAppear.js'
 
 const TITLES = {
-  de: ['Wohnung finden', 'Suchen Sie nach Stadt, Stadtteil oder Straße und bewerben Sie sich mit einem Klick.'],
+  de: ['Wohnung finden', 'Suche nach Stadt, Stadtteil oder Straße und bewirb dich mit einem Klick.'],
   en: ['Find a home', 'Search by city, district or street and apply in a click.'],
 }
 
