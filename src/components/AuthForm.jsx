@@ -182,6 +182,180 @@ const PHONE_SELECTOR_STYLE_PROPS = {
   },
 }
 
+const COPY = {
+  en: {
+    step: (n) => `Step ${n} of 2`,
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+    noMatches: 'No matches found.',
+    loadingDirectory: 'Loading directory…',
+    progress: 'Registration progress',
+    registration: 'Registration',
+    accountType: 'Account type',
+    independent: 'Independent agent',
+    company: 'Company / agency',
+    fullName: 'Full name',
+    companyLabel: 'Company / agency',
+    companyPlaceholder: 'Company or agency name',
+    website: 'Website',
+    websitePlaceholder: 'Company website (optional)',
+    phoneLabel: 'Phone number',
+    phonePlaceholder: 'Phone number',
+    countryLabel: 'Operating country',
+    countryPlaceholder: 'Select country',
+    noCountries: 'No matching countries in the directory yet.',
+    cityLabel: 'Base city',
+    cityPlaceholder: 'Start typing a city name',
+    cityDisabled: 'Choose the country first',
+    noCities: 'No matching cities found.',
+    directoryHelp: 'Country and city come from the Bookimmo reference directory, so agents and companies can route work consistently.',
+    regionsLabel: 'Service regions',
+    regionsPlaceholder: 'Cities, districts or regions you cover',
+    focusLabel: 'Service focus',
+    focusPlaceholder: 'Tell clients what you specialize in, which cities you cover, and how you usually help with rentals or sales.',
+    continue: 'Continue to account details',
+    email: 'Email',
+    emailPlaceholder: 'Email address',
+    password: 'Password',
+    newPassword: 'New password',
+    confirmPassword: 'Confirm password',
+    wait: 'Please wait…',
+    createAgent: 'Create Agent Account',
+    back: 'Back to profile',
+    createAccount: 'Create Account',
+    signInAgent: 'Sign In As Agent',
+    signIn: 'Sign In',
+    sendReset: 'Send Reset Link',
+    update: 'Update Password',
+  },
+  de: {
+    step: (n) => `Schritt ${n} von 2`,
+    showPassword: 'Passwort anzeigen',
+    hidePassword: 'Passwort verbergen',
+    noMatches: 'Keine Treffer.',
+    loadingDirectory: 'Verzeichnis wird geladen…',
+    progress: 'Fortschritt der Registrierung',
+    registration: 'Registrierung',
+    accountType: 'Kontotyp',
+    independent: 'Selbstständig',
+    company: 'Firma / Agentur',
+    fullName: 'Vollständiger Name',
+    companyLabel: 'Firma / Agentur',
+    companyPlaceholder: 'Name der Firma oder Agentur',
+    website: 'Website',
+    websitePlaceholder: 'Website der Firma (optional)',
+    phoneLabel: 'Telefonnummer',
+    phonePlaceholder: 'Telefonnummer',
+    countryLabel: 'Tätigkeitsland',
+    countryPlaceholder: 'Land auswählen',
+    noCountries: 'Noch keine passenden Länder im Verzeichnis.',
+    cityLabel: 'Standort (Stadt)',
+    cityPlaceholder: 'Stadtnamen eingeben',
+    cityDisabled: 'Zuerst das Land auswählen',
+    noCities: 'Keine passenden Städte gefunden.',
+    directoryHelp: 'Land und Stadt stammen aus dem Referenzverzeichnis von Bookimmo, damit Makler und Firmen Aufträge einheitlich zuordnen können.',
+    regionsLabel: 'Einsatzgebiete',
+    regionsPlaceholder: 'Städte, Bezirke oder Regionen, die Sie abdecken',
+    focusLabel: 'Schwerpunkt',
+    focusPlaceholder: 'Beschreiben Sie Kunden Ihre Spezialisierung, die Städte, die Sie abdecken, und wie Sie bei Vermietung oder Verkauf helfen.',
+    continue: 'Weiter zu den Kontodaten',
+    email: 'E-Mail',
+    emailPlaceholder: 'E-Mail-Adresse',
+    password: 'Passwort',
+    newPassword: 'Neues Passwort',
+    confirmPassword: 'Passwort bestätigen',
+    wait: 'Bitte warten…',
+    createAgent: 'Agenturkonto erstellen',
+    back: 'Zurück zum Profil',
+    createAccount: 'Konto erstellen',
+    signInAgent: 'Als Agentur anmelden',
+    signIn: 'Anmelden',
+    sendReset: 'Link zum Zurücksetzen senden',
+    update: 'Passwort ändern',
+  },
+}
+
+// Server, schema and redirect messages stay English internally and are translated on display.
+const MESSAGES_DE = {
+  'Enter your full name.': 'Gib deinen vollständigen Namen ein.',
+  'Enter your phone number.': 'Gib deine Telefonnummer ein.',
+  'Choose the operating country.': 'Wähle das Tätigkeitsland.',
+  'Choose the base city from the directory.': 'Wähle die Stadt aus dem Verzeichnis.',
+  'Add at least one service region.': 'Gib mindestens ein Einsatzgebiet an.',
+  'Add a short service focus so clients know what you cover.': 'Beschreibe kurz deinen Schwerpunkt, damit Kunden wissen, was du abdeckst.',
+  'Keep the service focus under 700 characters.': 'Der Schwerpunkt darf höchstens 700 Zeichen lang sein.',
+  'Enter a valid email address.': 'Gib eine gültige E-Mail-Adresse ein.',
+  'Password must be at least 8 characters.': 'Das Passwort muss mindestens 8 Zeichen lang sein.',
+  'Confirm your password.': 'Bestätige dein Passwort.',
+  'Enter a valid phone number.': 'Gib eine gültige Telefonnummer ein.',
+  'Enter the company or agency name.': 'Gib den Namen der Firma oder Agentur ein.',
+  'Enter a valid company website URL.': 'Gib eine gültige Website-Adresse ein.',
+  'Passwords do not match.': 'Die Passwörter stimmen nicht überein.',
+  'Enter the agent full name.': 'Gib den vollständigen Namen ein.',
+  'Enter the agent phone number.': 'Gib die Telefonnummer ein.',
+  'This email is already registered.': 'Diese E-Mail-Adresse ist bereits registriert.',
+  'The selected base city is no longer available. Please choose it again.': 'Die ausgewählte Stadt ist nicht mehr verfügbar. Bitte wähle sie erneut.',
+  'Could not create the account.': 'Das Konto konnte nicht erstellt werden.',
+  'Invalid email or password.': 'E-Mail-Adresse oder Passwort ist falsch.',
+  'Please confirm your email before signing in.': 'Bitte bestätige vor der Anmeldung deine E-Mail-Adresse.',
+  'This account does not have Bookimmo agent access.': 'Dieses Konto hat keinen Agenturzugang bei Bookimmo.',
+  'Reset token is required.': 'Der Link zum Zurücksetzen ist unvollständig.',
+  'This reset link is invalid or has expired.': 'Dieser Link zum Zurücksetzen ist ungültig oder abgelaufen.',
+  'Could not reset the password.': 'Das Passwort konnte nicht zurückgesetzt werden.',
+  'Verification token is required.': 'Der Bestätigungslink ist unvollständig.',
+  'This confirmation link is invalid or has expired.': 'Dieser Bestätigungslink ist ungültig oder abgelaufen.',
+  'Could not verify this email link.': 'Dieser E-Mail-Link konnte nicht bestätigt werden.',
+  'This email link has expired. Request a fresh one and try again.': 'Dieser E-Mail-Link ist abgelaufen. Fordere einen neuen an und versuche es erneut.',
+  'This confirmation link is no longer valid. Please request a new one.': 'Dieser Bestätigungslink ist nicht mehr gültig. Bitte fordere einen neuen an.',
+  'This confirmation link is incomplete. Please request a new one.': 'Dieser Bestätigungslink ist unvollständig. Bitte fordere einen neuen an.',
+  'We could not complete this sign-in link.': 'Dieser Anmeldelink konnte nicht verarbeitet werden.',
+  'Check your email to confirm your account.': 'Prüfe deine E-Mails, um dein Konto zu bestätigen.',
+  'Check your email to confirm your agent account.': 'Prüfe deine E-Mails, um dein Agenturkonto zu bestätigen.',
+  'Signed in! Redirecting…': 'Angemeldet! Du wirst weitergeleitet…',
+  'Password reset email sent. Check your inbox.': 'E-Mail zum Zurücksetzen des Passworts gesendet. Prüfe deinen Posteingang.',
+  'Password updated! Redirecting…': 'Passwort geändert! Du wirst weitergeleitet…',
+  'Password updated. You can sign in now.': 'Passwort geändert. Du kannst dich jetzt anmelden.',
+  'Request failed': 'Die Anfrage ist fehlgeschlagen.',
+  'Failed to fetch': 'Verbindung fehlgeschlagen. Bitte versuche es erneut.',
+  'Load failed': 'Verbindung fehlgeschlagen. Bitte versuche es erneut.',
+}
+
+// Formal wording for the agency portal where it differs.
+const MESSAGES_DE_AGENCY = {
+  'Enter your full name.': 'Geben Sie Ihren vollständigen Namen ein.',
+  'Enter your phone number.': 'Geben Sie Ihre Telefonnummer ein.',
+  'Choose the operating country.': 'Wählen Sie das Tätigkeitsland.',
+  'Choose the base city from the directory.': 'Wählen Sie die Stadt aus dem Verzeichnis.',
+  'Add at least one service region.': 'Geben Sie mindestens ein Einsatzgebiet an.',
+  'Add a short service focus so clients know what you cover.': 'Beschreiben Sie kurz Ihren Schwerpunkt, damit Kunden wissen, was Sie abdecken.',
+  'Enter a valid email address.': 'Geben Sie eine gültige E-Mail-Adresse ein.',
+  'Confirm your password.': 'Bestätigen Sie Ihr Passwort.',
+  'Enter a valid phone number.': 'Geben Sie eine gültige Telefonnummer ein.',
+  'Enter the company or agency name.': 'Geben Sie den Namen der Firma oder Agentur ein.',
+  'Enter a valid company website URL.': 'Geben Sie eine gültige Website-Adresse ein.',
+  'Enter the agent full name.': 'Geben Sie den vollständigen Namen ein.',
+  'Enter the agent phone number.': 'Geben Sie die Telefonnummer ein.',
+  'The selected base city is no longer available. Please choose it again.': 'Die ausgewählte Stadt ist nicht mehr verfügbar. Bitte wählen Sie sie erneut.',
+  'Please confirm your email before signing in.': 'Bitte bestätigen Sie vor der Anmeldung Ihre E-Mail-Adresse.',
+  'This email link has expired. Request a fresh one and try again.': 'Dieser E-Mail-Link ist abgelaufen. Fordern Sie einen neuen an und versuchen Sie es erneut.',
+  'This confirmation link is no longer valid. Please request a new one.': 'Dieser Bestätigungslink ist nicht mehr gültig. Bitte fordern Sie einen neuen an.',
+  'This confirmation link is incomplete. Please request a new one.': 'Dieser Bestätigungslink ist unvollständig. Bitte fordern Sie einen neuen an.',
+  'Check your email to confirm your account.': 'Prüfen Sie Ihre E-Mails, um Ihr Konto zu bestätigen.',
+  'Check your email to confirm your agent account.': 'Prüfen Sie Ihre E-Mails, um Ihr Agenturkonto zu bestätigen.',
+  'Signed in! Redirecting…': 'Angemeldet! Sie werden weitergeleitet…',
+  'Password reset email sent. Check your inbox.': 'E-Mail zum Zurücksetzen des Passworts gesendet. Prüfen Sie Ihren Posteingang.',
+  'Password updated! Redirecting…': 'Passwort geändert! Sie werden weitergeleitet…',
+  'Password updated. You can sign in now.': 'Passwort geändert. Sie können sich jetzt anmelden.',
+  'Failed to fetch': 'Verbindung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+  'Load failed': 'Verbindung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+}
+
+function translateMessage(message, lang, portal) {
+  if (lang !== 'de' || !message) return message
+  const key = message.replace(/^Error: /, '')
+  return (portal === 'agent' && MESSAGES_DE_AGENCY[key]) || MESSAGES_DE[key] || message
+}
+
 const agentSignupSchema = z.object({
   accountType: z.enum(['independent', 'company']),
   name: z.string().trim().min(2, 'Enter your full name.'),
@@ -262,6 +436,7 @@ function PasswordField({
   autoComplete,
   visible,
   onToggle,
+  t,
 }) {
   return (
     <div style={PASSWORD_FIELD_STYLE}>
@@ -278,7 +453,7 @@ function PasswordField({
       <button
         type="button"
         onClick={onToggle}
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? t.hidePassword : t.showPassword}
         style={TOGGLE_BUTTON_STYLE}
       >
         <EyeIcon visible={visible} />
@@ -307,7 +482,8 @@ function DirectoryCombobox({
   error,
   disabled = false,
   loading = false,
-  emptyMessage = 'No matches found.',
+  emptyMessage,
+  t,
 }) {
   const [open, setOpen] = useState(false)
 
@@ -346,7 +522,7 @@ function DirectoryCombobox({
       {open && !disabled ? (
         <div style={DROPDOWN_STYLE}>
           {loading ? (
-            <p style={{ ...HELP_STYLE, padding: '8px 10px' }}>Loading directory…</p>
+            <p style={{ ...HELP_STYLE, padding: '8px 10px' }}>{t.loadingDirectory}</p>
           ) : filteredOptions.length ? (
             filteredOptions.map((option) => {
               const labelValue = formatDirectoryOption(option)
@@ -368,7 +544,7 @@ function DirectoryCombobox({
               )
             })
           ) : (
-            <p style={{ ...HELP_STYLE, padding: '8px 10px' }}>{emptyMessage}</p>
+            <p style={{ ...HELP_STYLE, padding: '8px 10px' }}>{emptyMessage || t.noMatches}</p>
           )}
         </div>
       ) : null}
@@ -398,6 +574,8 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
 
   const pathLanguage = getPathLanguage(location.pathname)
   const lang = normalizeLanguage(pathLanguage, 'en')
+  const t = lang !== 'de' ? COPY.en : COPY.de
+  const tr = (text) => translateMessage(text, lang, portal)
   const dashboardHref = `/${lang}/dashboard-home`
   const agentWorkspaceHref = `/${lang}/agent-workspace`
 
@@ -680,10 +858,10 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
     <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: showAgentFields ? '9px' : '12px', width: '100%' }}>
       {showAgentFields ? (
         <>
-          <div style={{ display: 'grid', gap: '6px', marginBottom: '2px' }} aria-label="Registration progress">
+          <div style={{ display: 'grid', gap: '6px', marginBottom: '2px' }} aria-label={t.progress}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-              <p style={{ ...LABEL_STYLE, marginBottom: 0 }}>Registration</p>
-              <p style={{ ...HELP_STYLE, margin: 0 }}>Step {agentStep} of 2</p>
+              <p style={{ ...LABEL_STYLE, marginBottom: 0 }}>{t.registration}</p>
+              <p style={{ ...HELP_STYLE, margin: 0 }}>{t.step(agentStep)}</p>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' }}>
               {[1, 2].map((step) => (
@@ -699,30 +877,30 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
             {agentStep === 1 ? (
               <>
             <div>
-              <label style={LABEL_STYLE}>Account type</label>
+              <label style={LABEL_STYLE}>{t.accountType}</label>
               <div style={SEGMENTED_GROUP_STYLE}>
                 <button
                   type="button"
                   onClick={() => agentForm.setValue('accountType', 'independent', { shouldDirty: true, shouldValidate: true })}
                   style={SEGMENT_BUTTON_STYLE(agentForm.watch('accountType') === 'independent')}
                 >
-                  Independent agent
+                  {t.independent}
                 </button>
                 <button
                   type="button"
                   onClick={() => agentForm.setValue('accountType', 'company', { shouldDirty: true, shouldValidate: true })}
                   style={SEGMENT_BUTTON_STYLE(agentForm.watch('accountType') === 'company')}
                 >
-                  Company / agency
+                  {t.company}
                 </button>
               </div>
             </div>
 
             <div>
-              <label style={LABEL_STYLE}>Full name</label>
+              <label style={LABEL_STYLE}>{t.fullName}</label>
               <input
                 type="text"
-                placeholder="Full name"
+                placeholder={t.fullName}
                 autoComplete="name"
                 style={{
                   ...INPUT_STYLE,
@@ -730,16 +908,16 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                 }}
                 {...agentForm.register('name')}
               />
-              <FieldError message={agentForm.formState.errors.name?.message} />
+              <FieldError message={tr(agentForm.formState.errors.name?.message)} />
             </div>
 
             {showCompanyFields ? (
               <>
                 <div>
-                  <label style={LABEL_STYLE}>Company / agency</label>
+                  <label style={LABEL_STYLE}>{t.companyLabel}</label>
                   <input
                     type="text"
-                    placeholder="Company or agency name"
+                    placeholder={t.companyPlaceholder}
                     autoComplete="organization"
                     style={{
                       ...INPUT_STYLE,
@@ -747,13 +925,13 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                     }}
                     {...agentForm.register('companyName')}
                   />
-                  <FieldError message={agentForm.formState.errors.companyName?.message} />
+                  <FieldError message={tr(agentForm.formState.errors.companyName?.message)} />
                 </div>
                 <div>
-                  <label style={LABEL_STYLE}>Website</label>
+                  <label style={LABEL_STYLE}>{t.website}</label>
                   <input
                     type="url"
-                    placeholder="Company website (optional)"
+                    placeholder={t.websitePlaceholder}
                     autoComplete="url"
                     style={{
                       ...INPUT_STYLE,
@@ -761,13 +939,13 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                     }}
                     {...agentForm.register('companyWebsite')}
                   />
-                  <FieldError message={agentForm.formState.errors.companyWebsite?.message} />
+                  <FieldError message={tr(agentForm.formState.errors.companyWebsite?.message)} />
                 </div>
               </>
             ) : null}
 
             <div>
-              <label style={LABEL_STYLE}>Phone number</label>
+              <label style={LABEL_STYLE}>{t.phoneLabel}</label>
               <Controller
                 control={agentForm.control}
                 name="phone"
@@ -779,7 +957,7 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                       value={field.value}
                       forceDialCode
                       disableCountryGuess={false}
-                      placeholder="Phone number"
+                      placeholder={t.phonePlaceholder}
                       style={{ width: '100%' }}
                       inputStyle={{
                         ...PHONE_INPUT_STYLE,
@@ -797,16 +975,17 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                   </div>
                 )}
               />
-              <FieldError message={agentForm.formState.errors.phone?.message} />
+              <FieldError message={tr(agentForm.formState.errors.phone?.message)} />
             </div>
 
             <DirectoryCombobox
-              label="Operating country"
-              placeholder="Select country"
+              t={t}
+              label={t.countryLabel}
+              placeholder={t.countryPlaceholder}
               value={countryQuery}
               options={selectedCountryOptions}
               loading={false}
-              error={agentForm.formState.errors.countryCode?.message}
+              error={tr(agentForm.formState.errors.countryCode?.message)}
               onChange={(nextQuery) => {
                 setCountryQuery(nextQuery)
                 agentForm.setValue('countryCode', '', { shouldDirty: true, shouldValidate: true })
@@ -817,17 +996,18 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
               onSelect={(option) => {
                 applyCountrySelection(option.code)
               }}
-              emptyMessage="No matching countries in the directory yet."
+              emptyMessage={t.noCountries}
             />
 
             <DirectoryCombobox
-              label="Base city"
-              placeholder={agentCountryCode ? 'Start typing a city name' : 'Choose the country first'}
+              t={t}
+              label={t.cityLabel}
+              placeholder={agentCountryCode ? t.cityPlaceholder : t.cityDisabled}
               value={cityQuery}
               options={cityOptions}
               loading={referenceLoading}
               disabled={!agentCountryCode}
-              error={agentForm.formState.errors.baseCityId?.message}
+              error={tr(agentForm.formState.errors.baseCityId?.message)}
               onChange={(nextQuery) => {
                 setCityQuery(nextQuery)
                 agentForm.setValue('baseCityId', '', { shouldDirty: true, shouldValidate: true })
@@ -838,30 +1018,30 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                 agentForm.setValue('baseCity', option.name, { shouldDirty: true, shouldValidate: true })
                 setCityQuery(formatDirectoryOption(option))
               }}
-              emptyMessage="No matching cities found."
+              emptyMessage={t.noCities}
             />
             <p style={HELP_STYLE}>
-              Country and city come from the Bookimmo reference directory, so agents and companies can route work consistently.
+              {t.directoryHelp}
             </p>
 
             <div>
-              <label style={LABEL_STYLE}>Service regions</label>
+              <label style={LABEL_STYLE}>{t.regionsLabel}</label>
               <input
                 type="text"
-                placeholder="Cities, districts or regions you cover"
+                placeholder={t.regionsPlaceholder}
                 style={{
                   ...INPUT_STYLE,
                   borderColor: agentForm.formState.errors.serviceRegions ? 'rgba(192,57,43,0.42)' : INPUT_STYLE.border,
                 }}
                 {...agentForm.register('serviceRegions')}
               />
-              <FieldError message={agentForm.formState.errors.serviceRegions?.message} />
+              <FieldError message={tr(agentForm.formState.errors.serviceRegions?.message)} />
             </div>
 
             <div>
-              <label style={LABEL_STYLE}>Service focus</label>
+              <label style={LABEL_STYLE}>{t.focusLabel}</label>
               <textarea
-                placeholder="Tell clients what you specialize in, which cities you cover, and how you usually help with rentals or sales."
+                placeholder={t.focusPlaceholder}
                 style={{
                   ...INPUT_STYLE,
                   minHeight: '112px',
@@ -870,21 +1050,21 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                 }}
                 {...agentForm.register('bio')}
               />
-              <FieldError message={agentForm.formState.errors.bio?.message} />
+              <FieldError message={tr(agentForm.formState.errors.bio?.message)} />
             </div>
 
             <button type="button" onClick={continueAgentSignup} style={BTN_STYLE}>
-              Continue to account details
+              {t.continue}
             </button>
               </>
             ) : (
               <div data-agent-signup-step="2" style={{ display: 'grid', gap: '8px' }}>
 
             <div>
-              <label style={LABEL_STYLE}>Email</label>
+              <label style={LABEL_STYLE}>{t.email}</label>
               <input
                 type="email"
-                placeholder="Email address"
+                placeholder={t.emailPlaceholder}
                 autoComplete="email"
                 style={{
                   ...INPUT_STYLE,
@@ -892,17 +1072,18 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                 }}
                 {...agentForm.register('email')}
               />
-              <FieldError message={agentForm.formState.errors.email?.message} />
+              <FieldError message={tr(agentForm.formState.errors.email?.message)} />
             </div>
 
             <div>
-              <label style={LABEL_STYLE}>Password</label>
+              <label style={LABEL_STYLE}>{t.password}</label>
               <Controller
                 control={agentForm.control}
                 name="password"
                 render={({ field }) => (
                   <PasswordField
-                    placeholder="Password"
+                    t={t}
+                    placeholder={t.password}
                     value={field.value}
                     onChange={field.onChange}
                     autoComplete="new-password"
@@ -911,17 +1092,18 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                   />
                 )}
               />
-              <FieldError message={agentForm.formState.errors.password?.message} />
+              <FieldError message={tr(agentForm.formState.errors.password?.message)} />
             </div>
 
             <div>
-              <label style={LABEL_STYLE}>Confirm password</label>
+              <label style={LABEL_STYLE}>{t.confirmPassword}</label>
               <Controller
                 control={agentForm.control}
                 name="confirm"
                 render={({ field }) => (
                   <PasswordField
-                    placeholder="Confirm password"
+                    t={t}
+                    placeholder={t.confirmPassword}
                     value={field.value}
                     onChange={field.onChange}
                     autoComplete="new-password"
@@ -930,10 +1112,10 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                   />
                 )}
               />
-              <FieldError message={agentForm.formState.errors.confirm?.message} />
+              <FieldError message={tr(agentForm.formState.errors.confirm?.message)} />
             </div>
                 <button type="submit" disabled={isLoading} style={{ ...BTN_STYLE, opacity: isLoading ? 0.6 : 1 }}>
-                  {isLoading ? 'Please wait…' : 'Create Agent Account'}
+                  {isLoading ? t.wait : t.createAgent}
                 </button>
                 <button
                   type="button"
@@ -941,7 +1123,7 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                   disabled={isLoading}
                   style={{ ...BTN_STYLE, marginTop: 0, background: '#fff', color: 'rgb(25,26,32)', border: '1px solid rgba(25,26,32,0.14)' }}
                 >
-                  Back to profile
+                  {t.back}
                 </button>
               </div>
             )}
@@ -952,7 +1134,7 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
       {!showAgentFields && showEmail ? (
         <input
           type="email"
-          placeholder="Email address"
+          placeholder={t.emailPlaceholder}
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -963,7 +1145,8 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
 
       {!showAgentFields && showPass ? (
         <PasswordField
-          placeholder={mode === 'update' ? 'New password' : 'Password'}
+          t={t}
+          placeholder={mode === 'update' ? t.newPassword : t.password}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -974,7 +1157,8 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
 
       {!showAgentFields && showConfirm ? (
         <PasswordField
-          placeholder="Confirm password"
+          t={t}
+          placeholder={t.confirmPassword}
           value={confirm}
           onChange={(event) => setConfirm(event.target.value)}
           autoComplete="new-password"
@@ -985,15 +1169,15 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
 
       {!showAgentFields ? (
         <button type="submit" disabled={isLoading} style={{ ...BTN_STYLE, opacity: isLoading ? 0.6 : 1 }}>
-          {isLoading ? 'Please wait…'
-            : mode === 'signup' ? 'Create Account'
-            : mode === 'login' ? (portal === 'agent' ? 'Sign In As Agent' : 'Sign In')
-            : mode === 'reset' ? 'Send Reset Link'
-            : 'Update Password'}
+          {isLoading ? t.wait
+            : mode === 'signup' ? t.createAccount
+            : mode === 'login' ? (portal === 'agent' ? t.signInAgent : t.signIn)
+            : mode === 'reset' ? t.sendReset
+            : t.update}
         </button>
       ) : null}
 
-      {message ? <p style={MSG_STYLE(status === 'error')}>{message}</p> : null}
+      {message ? <p style={MSG_STYLE(status === 'error')}>{tr(message)}</p> : null}
     </form>
   )
 }

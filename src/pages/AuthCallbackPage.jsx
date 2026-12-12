@@ -1,8 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getPathLanguage, normalizeLanguage } from '../lib/language.js'
 import { apiRequest } from '../lib/api.js'
 
+const COPY = {
+  en: { title: 'Confirming your access', message: 'Confirming your secure link…' },
+  de: { title: 'Zugang wird bestätigt', message: 'Sicherer Link wird geprüft…' },
+}
+
+// Errors stay in English in the URL; AuthForm translates them on the log-in page.
 function describeAuthError(errorCode, fallbackDescription) {
   if (errorCode === 'otp_expired') return 'This email link has expired. Request a fresh one and try again.'
   if (errorCode === 'access_denied') return 'This confirmation link is no longer valid. Please request a new one.'
@@ -26,8 +32,8 @@ function readToken(search, hash) {
 export default function AuthCallbackPage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [message, setMessage] = useState('Confirming your secure link…')
   const lang = normalizeLanguage(getPathLanguage(location.pathname), 'en')
+  const t = lang === 'de' ? COPY.de : COPY.en
 
   useEffect(() => {
     let active = true
@@ -82,10 +88,10 @@ export default function AuthCallbackPage() {
           Bookimmo
         </p>
         <h1 style={{ margin: '12px 0 10px', fontFamily: '"Bricolage Grotesque", sans-serif', fontSize: 34, lineHeight: 1.05, color: 'rgb(25,26,32)' }}>
-          Confirming your access
+          {t.title}
         </h1>
         <p style={{ margin: 0, fontFamily: '"Lexend", sans-serif', fontSize: 16, lineHeight: 1.7, color: 'rgba(25,26,32,0.72)' }}>
-          {message}
+          {t.message}
         </p>
       </div>
     </div>
