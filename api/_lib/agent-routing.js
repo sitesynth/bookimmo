@@ -38,7 +38,11 @@ export async function pickAssignedAgent({ providerSource = '', providerExposeId 
 
   const listing = listingResult.rows[0] || {}
   // an application for an agency's own flat goes to the agent who added it
-  if (listing.agent_user_id) return { userId: listing.agent_user_id }
+  // capacity 0: this account takes no applications yet, so they stay with the club
+  if (listing.agent_user_id) {
+    const owner = await query('SELECT capacity_limit FROM public.agent_profiles WHERE user_id = $1', [listing.agent_user_id])
+    return owner.rows[0]?.capacity_limit === 0 ? null : { userId: listing.agent_user_id }
+  }
   const { districtSlug, citySlug } = deriveCityHint(listing)
 
   const candidates = await query(
@@ -58,7 +62,7 @@ export async function pickAssignedAgent({ providerSource = '', providerExposeId 
        ON a.assigned_agent_id = ap.user_id
       AND a.status <> 'archived'
       AND a.stage NOT IN ('accepted', 'rejected')
-     WHERE ap.is_active = TRUE
+     WHERE ap.is_active = TRUE AND ap.capacity_limit IS DISTINCT FROM 0
      GROUP BY ap.user_id, ap.id, ap.display_name, ap.base_city, cov.city_slug, cov.district_slug, cov.priority`,
   )
 

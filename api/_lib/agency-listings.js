@@ -29,7 +29,7 @@ export function cleanFields(input = {}) {
 }
 
 export const missingFields = (fields) => [
-  !fields.titleDe && 'titleDe', !fields.city && 'city', !fields.rent && 'rent', !fields.rooms && 'rooms', !fields.areaSqm && 'areaSqm',
+  !fields.titleDe && 'titleDe', !fields.city && 'city', !fields.rooms && 'rooms', !fields.areaSqm && 'areaSqm',
 ].filter(Boolean)
 
 export function pdfText(bytes) {
@@ -188,7 +188,7 @@ export async function agencyDetail(id) {
   return {
     id: data.id, source: 'agency', slug: data.slug, title: data.title, address: data.address, lat: data.lat, lon: data.lon,
     gallery: data.photos.map((file) => ({ fullUrl: photoUrl(data.id, file), previewUrl: photoUrl(data.id, file) })),
-    topAttributes: [attribute('Price', data.priceLabel), attribute('Rooms', fields.rooms && decimal(fields.rooms)), attribute('Area', data.areaLabel), attribute('Availability', fields.availableFrom)].filter(Boolean),
+    topAttributes: [attribute('Price', data.priceLabel || 'Price on request'), attribute('Rooms', fields.rooms && decimal(fields.rooms)), attribute('Area', data.areaLabel), attribute('Availability', fields.availableFrom)].filter(Boolean),
     priceInfo: { items: [attribute('Cold rent', data.priceLabel), attribute('Warm rent', fields.warmRent && euro(fields.warmRent)), attribute('Deposit', fields.deposit && euro(fields.deposit))].filter(Boolean) },
     textSections: fields.descriptionDe ? [{ title: 'Description', text: fields.descriptionDe }] : [],
     agent: { company: data.realtorName },

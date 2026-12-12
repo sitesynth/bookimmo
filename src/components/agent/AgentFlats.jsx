@@ -77,7 +77,7 @@ export default function AgentFlats() {
 
   async function publish() {
     setBusy('publish'); setMessage('')
-    const missing = ['titleDe', 'city', 'rent', 'rooms', 'areaSqm'].filter((name) => !fields[name])
+    const missing = ['titleDe', 'city', 'rooms', 'areaSqm'].filter((name) => !fields[name])
     if (missing.length) { setMessage(`${t.missing}: ${missing.map((name) => t.fields[name]).join(', ')}`); setBusy(''); return }
     try {
       const { id } = await post({ action: 'save', id: draftId, fields })
