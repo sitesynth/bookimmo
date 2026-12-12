@@ -500,6 +500,16 @@ async function createSchema() {
       online INTEGER NOT NULL DEFAULT 0
     );
 
+    CREATE TABLE IF NOT EXISTS public.crm_leads (
+      application_id TEXT PRIMARY KEY,
+      agent_user_id TEXT NOT NULL,
+      ref TEXT NOT NULL,
+      contact_ref TEXT,
+      sent_at TIMESTAMPTZ,
+      error TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0
+    );
+
     CREATE INDEX IF NOT EXISTS listings_cache_city_active_idx
       ON public.listings_cache (city, is_active, last_seen_at DESC);
 

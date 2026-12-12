@@ -65,7 +65,7 @@ const COPY = {
     crm: {
       label: 'CRM integration',
       title: 'Your CRM stays.', accent: 'Your properties appear here by themselves.',
-      text: 'Propstack and onOffice. We are connecting the first agencies now, free of charge.',
+      text: 'Propstack, onOffice and FlowFact. We are connecting the first agencies now, free of charge.',
       items: [
         ['01', 'Connect once', 'Enter the access data of your CRM in your workspace. We help.'],
         ['02', 'Properties arrive', 'New properties and changes come in automatically.'],
@@ -142,7 +142,7 @@ const COPY = {
     crm: {
       label: 'CRM-Anbindung',
       title: 'Ihr CRM bleibt.', accent: 'Ihre Objekte erscheinen hier von selbst.',
-      text: 'Propstack und onOffice. Wir binden gerade die ersten Agenturen an, kostenlos.',
+      text: 'Propstack, onOffice und FlowFact. Wir binden gerade die ersten Agenturen an, kostenlos.',
       items: [
         ['01', 'Einmal verbinden', 'Zugangsdaten Ihres CRM im Arbeitsbereich eintragen. Wir helfen dabei.'],
         ['02', 'Objekte kommen an', 'Neue Objekte und Änderungen kommen automatisch.'],
@@ -346,6 +346,9 @@ function Steps({ t }) {
   )
 }
 
+// name, file, height at which the three look equally heavy
+const CRM_LOGOS = [['Propstack', '/crm/propstack.svg', 26], ['onOffice', '/crm/onoffice.jpeg', 44], ['FlowFact', '/crm/flowfact.png', 28]]
+
 function Integration({ t }) {
   return (
     <section style={{ ...section, backgroundColor: CREAM }}>
@@ -356,6 +359,13 @@ function Integration({ t }) {
             {t.crm.title} <span className="framer-text ag-accent" style={{ '--framer-text-color': ORANGE_VAR }}>{t.crm.accent}</span>
           </h2>
           <p style={{ margin: '14px auto 0', maxWidth: 620, fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: SOFT, textWrap: 'balance' }}>{t.crm.text}</p>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
+          {CRM_LOGOS.map(([name, src, height]) => (
+            <div key={name} style={{ width: 220, height: 80, borderRadius: 18, border: BORDER, backgroundColor: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <img src={src} alt={name} style={{ height, maxWidth: 180, objectFit: 'contain' }} />
+            </div>
+          ))}
         </div>
         <div className="ag-crm" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
           {t.crm.items.map(([n, title, text]) => (

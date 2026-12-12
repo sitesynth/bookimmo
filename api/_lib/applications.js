@@ -1,5 +1,6 @@
 // Hands a submitted application to an approved agent and tells them.
 import { pickAssignedAgent } from './agent-routing.js'
+import { queueLead } from './crm.js'
 import { newId, query } from './db.js'
 import { appUrl, sendNotice } from './email-auth.js'
 
@@ -32,6 +33,8 @@ export async function dispatchApplication(applicationId) {
      VALUES ($1, $2, 'submitted', 'client', 'client', 'Sent to the club', '', '{}'::jsonb, NOW(), NOW())`,
     [newId(), application.id],
   )
+  // a failure here must not undo the submission; the five-minute job retries
+  await queueLead(application.id).catch((error) => console.error('crm_lead_failed', application.id, error.message))
   if (!agentUserId) return
 
   const agent = (await query('SELECT email, preferred_language FROM public.app_users WHERE id = $1', [agentUserId])).rows[0]

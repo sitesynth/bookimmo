@@ -72,21 +72,22 @@ export function onofficeAction(token, secret, actionid, resourcetype, parameters
   return { actionid, resourceid: '', resourcetype, identifier: '', timestamp, hmac, hmac_version: '2', parameters }
 }
 
-async function onoffice({ token, secret }) {
-  const call = async (verb, resourcetype, parameters) => {
-    const action = onofficeAction(token, secret, `urn:onoffice-de-ns:smart:2.5:smartml:action:${verb}`, resourcetype, parameters)
-    const body = await json('https://api.onoffice.de/api/stable/api.php', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, request: { actions: [action] } }),
-    })
-    const result = body.response?.results?.[0]
-    const code = result?.status?.errorcode ?? body.status?.errorcode
-    if (body.status?.code !== 200 || code) {
-      console.error('onoffice_error', body.status?.message, result?.status?.message)
-      throw new Error('crm_refused')
-    }
-    return result.data?.records || []
+const onofficeCaller = ({ token, secret }) => async (verb, resourcetype, parameters) => {
+  const action = onofficeAction(token, secret, `urn:onoffice-de-ns:smart:2.5:smartml:action:${verb}`, resourcetype, parameters)
+  const body = await json('https://api.onoffice.de/api/stable/api.php', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, request: { actions: [action] } }),
+  })
+  const result = body.response?.results?.[0]
+  const code = result?.status?.errorcode ?? body.status?.errorcode
+  if (body.status?.code !== 200 || code) {
+    console.error('onoffice_error', body.status?.message, result?.status?.message)
+    throw new Error('crm_refused')
   }
+  return result.data?.records || []
+}
 
+async function onoffice(access) {
+  const call = onofficeCaller(access)
   const estates = await call('read', 'estate', {
     data: ['Id', 'objekttitel', 'objektbeschreibung', 'strasse', 'plz', 'ort', 'regionaler_zusatz', 'kaltmiete', 'warmmiete', 'kaution', 'anzahl_zimmer', 'wohnflaeche', 'verfuegbar_ab', 'verkauft', 'reserviert'],
     // only what the agency itself has released for publication, for rent, not let yet
@@ -139,6 +140,101 @@ async function flowfact({ token }) {
     }
   }
   return flats.slice(0, MAX_FLATS)
+}
+
+// Applications travel the other way: who applied, how to reach them and their letter. Documents
+// stay with us. FlowFact's docs do not say how to create a contact, so nothing is written there.
+async function sendToPropstack({ apiKey }, lead, keep) {
+  const call = (path, body) => json(`https://api.propstack.de/v1${path}`, {
+    headers: { 'X-API-KEY': apiKey, 'Content-Type': 'application/json' }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
+  })
+  let contact = lead.contactRef
+  if (!contact) {
+    const sources = await call('/contact_sources').catch(() => [])
+    const source = [].concat(sources.data || sources).find((item) => /book\.immo/i.test(item?.name || ''))
+    // the same e-mail is updated there, not doubled; no description, so their notes are not overwritten
+    contact = (await call('/contacts', { client: { first_name: lead.firstName, last_name: lead.lastName, email: lead.email, ...(lead.phone ? { home_cell: lead.phone } : {}), ...(source ? { client_source_id: source.id } : {}) } })).id
+    await keep(contact)
+  }
+  const pipelines = (await call('/deal_pipelines')).data || []
+  const pipeline = pipelines.find((item) => /miet/i.test(item.name || '')) || pipelines[0]
+  const stage = [...(pipeline?.deal_stages || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0]
+  if (!stage) throw new Error('crm_no_pipeline')
+  await call('/client_properties', { client_property: { client_id: Number(contact), property_id: Number(lead.ref), deal_stage_id: stage.id, note: lead.message } })
+}
+
+async function sendToOnoffice(access, lead, keep) {
+  const call = onofficeCaller(access)
+  let contact = lead.contactRef
+  if (!contact) {
+    const records = await call('create', 'address', { Vorname: lead.firstName, Name: lead.lastName, email: lead.email, ...(lead.phone ? { phone: lead.phone } : {}), checkDuplicate: true, noOverrideByDuplicate: true })
+    contact = records[0]?.id
+    if (!contact) throw new Error('crm_refused')
+    await keep(contact)
+  }
+  await call('create', 'relation', { relationtype: 'urn:onoffice-de-ns:smart:2.5:relationTypes:estate:address:interested', parentid: [Number(lead.ref)], childid: [Number(contact)] })
+  // the letter goes into the agent's log; accounts name their activity types differently, so this may be refused
+  await call('create', 'agentslog', { addressids: [Number(contact)], estateid: Number(lead.ref), note: lead.message })
+    .catch((error) => console.error('onoffice_note_not_saved', error.message))
+}
+
+const SENDERS = { propstack: sendToPropstack, onoffice: sendToOnoffice }
+const sending = new Set()
+
+async function send(applicationId) {
+  if (sending.has(applicationId)) return
+  sending.add(applicationId)
+  try {
+    const { rows } = await query(
+      `SELECT l.contact_ref, l.ref, c.provider, c.secret, a.cover_message, u.email, u.name, p.first_name, p.last_name, p.phone, p.move_in_date
+       FROM public.crm_leads l
+       JOIN public.crm_connections c ON c.user_id = l.agent_user_id
+       JOIN public.applications a ON a.id = l.application_id
+       JOIN public.app_users u ON u.id = a.user_id
+       LEFT JOIN public.profiles p ON p.user_id = a.user_id
+       WHERE l.application_id = $1 AND l.sent_at IS NULL`,
+      [applicationId],
+    )
+    const row = rows[0]
+    if (!row) return
+    const [provider, ref] = row.ref.split(':')
+    // the flat came from another program than the one connected now
+    if (provider !== row.provider || !SENDERS[provider]) return
+    const [first = '', ...rest] = String(row.name || '').trim().split(/\s+/)
+    const lead = {
+      ref, contactRef: row.contact_ref, email: row.email, phone: row.phone || '',
+      firstName: row.first_name || first, lastName: row.last_name || rest.join(' ') || row.email,
+      message: ['Bewerbung über book.immo', row.move_in_date ? `Einzug ab: ${row.move_in_date}` : '', row.cover_message || ''].filter(Boolean).join('\n\n'),
+    }
+    await SENDERS[provider](open(row.secret), lead, (contact) => query('UPDATE public.crm_leads SET contact_ref = $2 WHERE application_id = $1', [applicationId, String(contact)]))
+    await query('UPDATE public.crm_leads SET sent_at = NOW(), error = NULL WHERE application_id = $1', [applicationId])
+  } catch (error) {
+    console.error('crm_lead_failed', applicationId, error.message)
+    await query('UPDATE public.crm_leads SET error = $2, attempts = attempts + 1 WHERE application_id = $1', [applicationId, error.message.startsWith('crm_') ? error.message : 'crm_unreachable'])
+  } finally {
+    sending.delete(applicationId)
+  }
+}
+
+// called once, when an application is submitted: only for flats that came from a connected CRM
+export async function queueLead(applicationId) {
+  const { rows } = await query(
+    `INSERT INTO public.crm_leads (application_id, agent_user_id, ref)
+     SELECT a.id, lc.agent_user_id, lc.raw_payload->>'crmRef'
+     FROM public.applications a
+     JOIN public.listings_cache lc ON lc.source = 'agency' AND lc.external_id = COALESCE(a.provider_expose_id, a.property_id)
+     JOIN public.crm_connections c ON c.user_id = lc.agent_user_id AND lc.raw_payload->>'crmRef' LIKE c.provider || ':%'
+     WHERE a.id = $1 AND a.status <> 'draft' AND c.provider <> 'flowfact'
+     ON CONFLICT (application_id) DO NOTHING
+     RETURNING application_id`,
+    [applicationId],
+  )
+  if (rows.length) send(applicationId)
+}
+
+export async function retryLeads() {
+  const { rows } = await query('SELECT application_id FROM public.crm_leads WHERE sent_at IS NULL AND attempts < 5')
+  for (const row of rows) await send(row.application_id)
 }
 
 export const PROVIDERS = { flowfact: { read: flowfact, needs: ['token'] }, propstack: { read: propstack, needs: ['apiKey'] }, onoffice: { read: onoffice, needs: ['token', 'secret'] } }
@@ -214,7 +310,8 @@ export async function syncAll() {
 export async function status(userId) {
   const { rows } = await query('SELECT provider, last_sync_at, last_error, total, online FROM public.crm_connections WHERE user_id = $1', [userId])
   const row = rows[0]
-  return row ? { provider: row.provider, syncedAt: row.last_sync_at, error: row.last_error, total: row.total, online: row.online, running: running.has(userId) } : null
+  const leads = row ? (await query('SELECT COUNT(sent_at)::int AS sent, COUNT(*) FILTER (WHERE sent_at IS NULL)::int AS waiting FROM public.crm_leads WHERE agent_user_id = $1', [userId])).rows[0] : null
+  return row ? { sent: leads.sent, waiting: leads.waiting, provider: row.provider, syncedAt: row.last_sync_at, error: row.last_error, total: row.total, online: row.online, running: running.has(userId) } : null
 }
 
 export async function connect(userId, provider, input) {

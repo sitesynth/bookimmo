@@ -64,7 +64,7 @@ const COPY = {
     placeholder: 'Hello, we are very interested in this property...',
     readyTitle: 'Ready to submit', missingTitle: 'Parts of the package are still missing',
     reviewLine: (a, b, c) => `Profile: ${a ? 'ok' : 'needs work'}. Cover letter: ${b ? 'ok' : 'missing'}. Documents: ${c ? 'ok' : 'not enough core documents'}.`,
-    saving: 'Saving…', submittedBtn: 'Submitted', markSubmitted: 'Send to the club', openListing: 'Open listing',
+    saving: 'Saving…', submittedBtn: 'Submitted', markSubmitted: 'Send to the club', openListing: 'Open listing', toAgency: 'This property is offered by a partner agency. Your name, email, phone, move-in date and letter are passed to it. Your documents stay with us.',
     activity: 'Application activity', history: 'History and messaging',
     messages: 'Messages', timeline: 'Timeline',
     loadingAct: 'Loading application activity…',
@@ -109,7 +109,7 @@ const COPY = {
     placeholder: 'Guten Tag, wir interessieren uns sehr für diese Wohnung...',
     readyTitle: 'Bereit zum Senden', missingTitle: 'Im Paket fehlen noch Teile',
     reviewLine: (a, b, c) => `Profil: ${a ? 'ok' : 'unvollständig'}. Anschreiben: ${b ? 'ok' : 'fehlt'}. Unterlagen: ${c ? 'ok' : 'zu wenige Kernunterlagen'}.`,
-    saving: 'Wird gespeichert…', submittedBtn: 'Gesendet', markSubmitted: 'An den Club senden', openListing: 'Angebot öffnen',
+    saving: 'Wird gespeichert…', submittedBtn: 'Gesendet', markSubmitted: 'An den Club senden', openListing: 'Angebot öffnen', toAgency: 'Dieses Objekt bietet eine Partneragentur an. Name, E-Mail, Telefon, Einzugsdatum und Anschreiben werden an sie weitergegeben. Deine Unterlagen bleiben bei uns.',
     activity: 'Aktivität zur Bewerbung', history: 'Verlauf und Nachrichten',
     messages: 'Nachrichten', timeline: 'Verlauf',
     loadingAct: 'Aktivität wird geladen…',
@@ -613,6 +613,9 @@ export default function ApplicationsShell() {
                       {t.reviewLine(stepState.profileDone, stepState.coverDone, stepState.docsDone)}
                     </p>
                   </div>
+                  {selectedApplication.providerSource === 'agency' ? (
+                    <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)', margin: 0 }}>{t.toAgency}</p>
+                  ) : null}
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                     <button
                       type="button"
