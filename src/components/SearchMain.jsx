@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useFavorites } from '../hooks/useFavorites.js'
 import { useApplications } from '../hooks/useApplications.js'
@@ -11,7 +11,6 @@ import { formatPublished, formatRooms } from '../lib/listingLabels.js'
 import ExclusiveBadge from './listings/ExclusiveBadge.jsx'
 import AuthGateModal from './AuthGateModal.jsx'
 import Is24MapView from './maps/Is24MapView.jsx'
-import MapSketch from './maps/MapSketch.jsx'
 
 const COPY = {
   en: {
@@ -34,7 +33,7 @@ const COPY = {
     sortBy: 'Sort by', sortNewest: 'Newest first', sortOldest: 'Oldest first', sortCheap: 'Price: low to high', sortExpensive: 'Price: high to low',
     shortNewest: 'Newest', shortOldest: 'Oldest', shortCheap: 'Price', shortExpensive: 'Price',
     pageOf: (a, b) => `Page ${a} of ${b}`, pages: 'Pages', prevPage: 'Previous page', nextPage: 'Next page',
-    locale: 'en-US', map: 'Map', showMap: 'Show map', hideMap: 'Hide map',
+    locale: 'en-US', map: 'Map', expandMap: 'Full-screen map', closeMap: 'Close map',
     locationOnRequest: 'Location on request', priceOnRequest: 'Price on request', recently: 'Recently published',
     details: 'Details', apply: 'Apply', favAdd: 'Save to favorites', favRemove: 'Remove from favorites',
     mySearch: 'My search', selectedAreas: 'Selected areas', roomsLabel: (n) => `${n}+ rooms`,
@@ -69,7 +68,7 @@ const COPY = {
     sortBy: 'Sortieren', sortNewest: 'Neueste zuerst', sortOldest: 'Älteste zuerst', sortCheap: 'Preis: aufsteigend', sortExpensive: 'Preis: absteigend',
     shortNewest: 'Neueste', shortOldest: 'Älteste', shortCheap: 'Preis', shortExpensive: 'Preis',
     pageOf: (a, b) => `Seite ${a} von ${b}`, pages: 'Seiten', prevPage: 'Vorherige Seite', nextPage: 'Nächste Seite',
-    locale: 'de-DE', map: 'Karte', showMap: 'Karte anzeigen', hideMap: 'Karte ausblenden',
+    locale: 'de-DE', map: 'Karte', expandMap: 'Karte im Vollbild', closeMap: 'Karte schließen',
     locationOnRequest: 'Lage auf Anfrage', priceOnRequest: 'Preis auf Anfrage', recently: 'Kürzlich veröffentlicht',
     details: 'Details', apply: 'Bewerben', favAdd: 'Zu Favoriten hinzufügen', favRemove: 'Aus Favoriten entfernen',
     mySearch: 'Meine Suche', selectedAreas: 'Gewählte Gebiete', roomsLabel: (n) => `${n}+ Zimmer`,
@@ -307,17 +306,6 @@ function normalizePropertyForApplication(property) {
 }
 
 // A folded map with an eye on it: show or hide the map.
-function MapEyeIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M10 18.5l-1-.5-5.5 2.5v-15L9 3l6 3 5.5-2.5V10" />
-      <path d="M9 3v15M15 6v4" />
-      <path d="M11.5 17.5s1.9-3.5 5.25-3.5S22 17.5 22 17.5 20.1 21 16.75 21s-5.25-3.5-5.25-3.5z" />
-      <circle cx="16.75" cy="17.5" r="1.4" />
-    </svg>
-  )
-}
-
 function SavedSearchCard({ item, active, onApply, onDelete, t }) {
   return (
     <article
@@ -551,14 +539,28 @@ export default function SearchMain() {
 
   const [gateOpen, setGateOpen] = useState(false)
   // Matches the breakpoint where the two columns stack; the map then sits above the list, collapsed.
-  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 1280px)').matches)
-  const [mapOpen, setMapOpen] = useState(false)
+  const [mapFull, setMapFull] = useState(false)
+  const [mapPassed, setMapPassed] = useState(false)
+  const mapBoxRef = useRef(null)
+
+  // once the map has scrolled away, a button brings it back
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 1280px)')
-    const update = () => setNarrow(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
+    const box = mapBoxRef.current
+    if (!box) return undefined
+    const observer = new IntersectionObserver(([entry]) => setMapPassed(!entry.isIntersecting && entry.boundingClientRect.top < 0))
+    observer.observe(box)
+    return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (!mapFull) return undefined
+    const onKey = (event) => { if (event.key === 'Escape') setMapFull(false) }
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = overflow; window.removeEventListener('keydown', onKey) }
+  }, [mapFull])
+
   const [guestHref, setGuestHref] = useState(`/${lang}/search`)
   const [uiNotice, setUiNotice] = useState('')
   const [favoriteBusyId, setFavoriteBusyId] = useState('')
@@ -905,8 +907,7 @@ export default function SearchMain() {
         <div>
         <style>{`
           @media (max-width: 1280px) {
-            .sm-top, .sm-main, .sm-split { grid-template-columns: minmax(0, 1fr) !important; }
-            .sm-mapcard { order: -1; }
+            .sm-top, .sm-main { grid-template-columns: minmax(0, 1fr) !important; }
           }
           @media (max-width: 700px) {
             .sm-filtercard { padding: 16px !important; min-width: 0; }
@@ -1159,7 +1160,34 @@ export default function SearchMain() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div className="sm-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.6fr) minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
+              {/* the map comes first, across the full width; the homes follow below it */}
+              <div ref={mapBoxRef} style={mapFull
+                ? { position: 'fixed', inset: 0, zIndex: 1000, padding: 12, backgroundColor: '#fffdf8' }
+                : { position: 'relative', scrollMarginTop: 16 }}>
+                <Is24MapView
+                  listings={enrichedMapListings}
+                  center={center}
+                  activeId={activeListing?.id}
+                  onSelect={setSelectedListing}
+                  onHover={setSelectedListing}
+                  height={mapFull ? 'calc(100dvh - 24px)' : 'clamp(240px, 36vw, 460px)'}
+                  fullscreen={mapFull}
+                />
+                <button
+                  type="button"
+                  onClick={() => setMapFull((full) => !full)}
+                  aria-pressed={mapFull}
+                  aria-label={mapFull ? t.closeMap : t.expandMap}
+                  title={mapFull ? t.closeMap : t.expandMap}
+                  style={{ position: 'absolute', top: mapFull ? 26 : 14, right: mapFull ? 26 : 14, zIndex: 3, width: 40, height: 40, display: 'grid', placeItems: 'center', padding: 0, border: '1px solid rgba(25,26,32,0.12)', borderRadius: 4, backgroundColor: '#fff', color: 'rgb(25,26,32)', boxShadow: '0 6px 18px rgba(25,26,32,0.12)', cursor: 'pointer' }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={mapFull ? 'M6 6l12 12M18 6L6 18' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'} />
+                  </svg>
+                </button>
+              </div>
+
               <SearchWorkspaceCard className="sm-results" style={{ padding: 24, minHeight: 0 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, alignSelf: 'start' }}>
                   <div style={{ marginBottom: 18 }}>
@@ -1246,64 +1274,21 @@ export default function SearchMain() {
                 </div>
               </SearchWorkspaceCard>
 
-              <div className="sm-mapcard" style={{ minWidth: 0 }}>
-              <SearchWorkspaceCard style={{ padding: 0, overflow: 'hidden' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, position: narrow ? 'static' : 'sticky', top: 24, alignSelf: 'start' }}>
-                  <div style={{ padding: narrow && !mapOpen ? '24px 24px 16px' : 24, borderBottom: narrow && !mapOpen ? 'none' : '1px solid rgba(25,26,32,0.08)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                      <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 22, color: 'rgb(25,26,32)', margin: 0 }}>
-                        {t.map}
-                      </h3>
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        {selectedLocations.map((locationOption) => (
-                          <span key={locationOption.id} style={{ borderRadius: 999, padding: '9px 12px', backgroundColor: 'rgb(248,246,241)', fontFamily: '"Lexend", sans-serif', fontSize: 12 }}>
-                            {locationOption.label}
-                          </span>
-                        ))}
-                      </div>
-                      {narrow ? (
-                        <button
-                          type="button"
-                          onClick={() => setMapOpen((open) => !open)}
-                          aria-expanded={mapOpen}
-                          aria-label={mapOpen ? t.hideMap : t.showMap}
-                          title={mapOpen ? t.hideMap : t.showMap}
-                          style={{ marginLeft: 'auto', width: 44, height: 44, display: 'grid', placeItems: 'center', flexShrink: 0, border: '1px solid rgba(25,26,32,0.16)', borderRadius: 4, padding: 0, backgroundColor: mapOpen ? 'rgb(25,26,32)' : '#fff', color: mapOpen ? '#fff' : 'rgb(25,26,32)', cursor: 'pointer' }}
-                        >
-                          <MapEyeIcon />
-                        </button>
-                      ) : null}
-                    </div>
-
-                  </div>
-
-                  {narrow && !mapOpen ? (
-                    <button type="button" onClick={() => setMapOpen(true)} aria-label={t.showMap}
-                      style={{ position: 'relative', display: 'grid', placeItems: 'center', height: 132, margin: '0 20px 20px', padding: 0, border: '1px solid rgba(25,26,32,0.08)', borderRadius: 14, overflow: 'hidden', cursor: 'pointer', background: '#eceef1' }}>
-                      <MapSketch />
-                      <span style={{ position: 'relative', padding: '9px 16px', borderRadius: 4, backgroundColor: '#fff', boxShadow: '0 2px 10px rgba(25,26,32,0.12)', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600, color: 'rgb(25,26,32)' }}>{t.showMap}</span>
-                    </button>
-                  ) : null}
-
-                  {!narrow || mapOpen ? (
-                  <div style={{ padding: 20, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 18 }}>
-                    <Is24MapView
-                      listings={enrichedMapListings}
-                      center={center}
-                      activeId={activeListing?.id}
-                      onSelect={setSelectedListing}
-                      onHover={setSelectedListing}
-                    />
-
-                  </div>
-                  ) : null}
-                </div>
-              </SearchWorkspaceCard>
-              </div>
             </div>
           </div>
         </div>
       </div>
+
+      {mapPassed && !mapFull ? (
+        <button
+          type="button"
+          onClick={() => mapBoxRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          style={{ position: 'fixed', left: '50%', bottom: 20, transform: 'translateX(-50%)', zIndex: 900, display: 'flex', alignItems: 'center', gap: 8, padding: '12px 20px', border: 'none', borderRadius: 4, backgroundColor: 'rgb(25,26,32)', color: '#fff', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600, boxShadow: '0 10px 28px rgba(25,26,32,0.28)', cursor: 'pointer' }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" /></svg>
+          {t.map}
+        </button>
+      ) : null}
 
       {gateOpen ? (
         <AuthGateModal guestHref={guestHref} onClose={() => setGateOpen(false)} />

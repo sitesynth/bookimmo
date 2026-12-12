@@ -91,7 +91,7 @@ const MAP_COPY = {
     failedTitle: 'Karte nicht verfügbar', pinned: (n) => `${n} Wohnungen`, noWebgl: 'Dieser Browser kann die interaktive Karte nicht anzeigen (WebGL ist aus).', failed: 'Die Karte wurde nicht geladen.', failedHint: 'Lade die Seite neu, um es noch einmal zu versuchen. Alle Wohnungen bleiben in der Liste.', noAddress: 'Lage auf Anfrage', all: 'Alle Wohnungen', selected: 'Auswahl', overview: 'Übersicht', unavailable: 'Die Karte ist gerade nicht verfügbar.' },
 }
 
-export default function Is24MapView({ listings = [], center, activeId, onSelect, onHover }) {
+export default function Is24MapView({ listings = [], center, activeId, onSelect, onHover, height = 420, fullscreen = false }) {
   const mapLang = typeof window !== 'undefined' && /^\/de(\/|$)/.test(window.location.pathname) ? 'de' : 'en'
   const mapText = MAP_COPY[mapLang]
   const mapElementRef = useRef(null)
@@ -120,6 +120,18 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
     onHoverRef.current = onHover
   }, [onHover, onSelect, pointsById])
 
+  // keep the canvas in step with the box (full screen, window resize)
+  useEffect(() => {
+    if (!mapElementRef.current) return undefined
+    const observer = new ResizeObserver(() => mapRef.current?.map.resize())
+    observer.observe(mapElementRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    mapRef.current?.map.setCooperativeGestures(!fullscreen)
+  }, [fullscreen])
+
   useEffect(() => {
     let mounted = true
 
@@ -144,6 +156,8 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
           zoom: FALLBACK_CENTER.zoom,
           attributionControl: true,
           pitchWithRotate: false,
+          // the page scrolls past the map: zoom with ctrl/cmd + wheel, pan with two fingers
+          cooperativeGestures: true,
           dragRotate: false,
         })
 
@@ -459,9 +473,9 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
     return (
       <div
         style={{
-          height: 420,
+          height,
           width: '100%',
-          borderRadius: 24,
+          borderRadius: 12,
           overflow: 'hidden',
           background: 'linear-gradient(180deg, #f7f2e8 0%, #efe7d8 100%)',
           border: '1px solid rgba(25,26,32,0.08)',
@@ -487,9 +501,9 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
     return (
       <div
         style={{
-          height: 420,
+          height,
           width: '100%',
-          borderRadius: 24,
+          borderRadius: 12,
           overflow: 'hidden',
           background: 'linear-gradient(180deg, #f7f2e8 0%, #efe7d8 100%)',
           border: '1px solid rgba(25,26,32,0.08)',
@@ -549,9 +563,9 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
     <div
       style={{
         position: 'relative',
-        height: 420,
+        height,
         width: '100%',
-        borderRadius: 24,
+        borderRadius: 12,
         overflow: 'hidden',
         background: 'linear-gradient(180deg, #f7f2e8 0%, #efe7d8 100%)',
       }}
