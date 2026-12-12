@@ -338,15 +338,6 @@ export default function PropertyDetailPage() {
             </div>
           </Card>
         </div>
-
-        {property.source === 'is24' ? (
-          <Card>
-            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Routing model</p>
-            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.7, color: 'rgba(25,26,32,0.72)', marginTop: 12 }}>
-              This page now opens external listings through provider-aware slugs like <code>{buildListingDetailHref(lang, property).replace(`/${lang}/Property-Details/`, '')}</code>. The same shell can later render the other monitored sources with their own adapters instead of cloning the page per provider.
-            </p>
-          </Card>
-        ) : null}
       </CabinetLayout>
     </div>
   )

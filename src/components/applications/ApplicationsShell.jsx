@@ -49,7 +49,7 @@ const COPY = {
     detailsLoading: 'Listing details are still loading', propertyFallback: 'Property',
     rooms: (n) => `${n} rooms`, roomsReq: 'Rooms on request', priceReq: 'Price on request',
     stage: 'Stage', lastAct: 'Last activity', counterparty: 'Counterparty', conversation: 'Conversation', notLinked: 'Not linked yet',
-    sync: 'Provider sync', linked: (s) => `Linked to ${s} thread`, waiting: 'Waiting for the link to the provider conversation.',
+    sync: 'Provider sync', linked: () => 'Linked to the provider conversation', waiting: 'Waiting for the link to the provider conversation.',
     s1: '1. Profile', s2: '2. Documents', s3: '3. Cover letter', s4: '4. Review',
     readiness: 'Profile completeness:',
     profileText: 'Your applicant profile comes from the profile page. Before sending, make sure household, employment and contact details are complete.',
@@ -94,7 +94,7 @@ const COPY = {
     detailsLoading: 'Angebotsdetails werden noch geladen', propertyFallback: 'Objekt',
     rooms: (n) => `${n} Zimmer`, roomsReq: 'Zimmer auf Anfrage', priceReq: 'Preis auf Anfrage',
     stage: 'Status', lastAct: 'Letzte Aktivität', counterparty: 'Gegenseite', conversation: 'Konversation', notLinked: 'Noch nicht verknüpft',
-    sync: 'Abgleich mit dem Anbieter', linked: (s) => `Mit ${s}-Konversation verknüpft`, waiting: 'Warte auf die Verknüpfung mit der Konversation des Anbieters.',
+    sync: 'Abgleich mit dem Anbieter', linked: () => 'Mit der Konversation des Anbieters verknüpft', waiting: 'Warte auf die Verknüpfung mit der Konversation des Anbieters.',
     s1: '1. Profil', s2: '2. Unterlagen', s3: '3. Anschreiben', s4: '4. Prüfen',
     readiness: 'Profil vollständig:',
     profileText: 'Dein Bewerberprofil stammt von der Profilseite. Prüfe vor dem Senden, dass Haushalt, Beschäftigung und Kontaktdaten vollständig sind.',
@@ -541,7 +541,7 @@ export default function ApplicationsShell() {
                 </div>
 
                 <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.72)' }}>
-                  <span>{selectedProperty?.listingType || selectedProperty?.source?.toUpperCase() || t.propertyFallback}</span>
+                  <span>{selectedProperty?.listingType || t.propertyFallback}</span>
                   <span>{selectedProperty?.roomsLabel || (selectedProperty?.rooms ? t.rooms(selectedProperty.rooms) : t.roomsReq)}</span>
                   <span>{selectedProperty?.priceLabel || (selectedProperty?.price ? `€ ${Number(selectedProperty.price).toLocaleString(t.locale)}` : t.priceReq)}</span>
                 </div>
@@ -560,20 +560,8 @@ export default function ApplicationsShell() {
                 <div>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t.sync}</p>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.72)', marginTop: 6 }}>
-                    {thread.providerThread?.providerSource ? t.linked(thread.providerThread.providerSource.toUpperCase()) : t.waiting}
+                    {thread.providerThread?.providerSource ? t.linked() : t.waiting}
                   </p>
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {activeApplication?.providerExposeId ? (
-                    <span style={{ display: 'inline-flex', borderRadius: 999, padding: '8px 10px', backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', fontFamily: '"Fragment Mono", monospace', fontSize: 11, color: 'rgba(25,26,32,0.78)' }}>
-                      expose {activeApplication.providerExposeId}
-                    </span>
-                  ) : null}
-                  {thread.providerThread?.providerConversationId ? (
-                    <span style={{ display: 'inline-flex', borderRadius: 999, padding: '8px 10px', backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', fontFamily: '"Fragment Mono", monospace', fontSize: 11, color: 'rgba(25,26,32,0.78)' }}>
-                      thread {thread.providerThread.providerConversationId.slice(0, 8)}…
-                    </span>
-                  ) : null}
                 </div>
               </div>
               {thread.providerThread?.providerListingAddress ? (

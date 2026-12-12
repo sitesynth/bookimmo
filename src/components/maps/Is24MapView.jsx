@@ -69,7 +69,6 @@ function buildPopupHtml(listing) {
       <div style="padding:${listing.imageUrl ? '12px 12px 2px' : '4px 4px 0'}">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
           <div style="font-size:12px;color:rgba(25,26,32,0.54);margin-bottom:6px">${escapeHtml(listing.priceLabel || 'Price on request')}</div>
-          ${listing.source ? `<div style="font-size:11px;color:#ff6625;text-transform:uppercase;letter-spacing:.04em">${escapeHtml(String(listing.source))}</div>` : ''}
         </div>
         <div style="font-size:14px;font-weight:700;line-height:1.35;color:#191a20">${escapeHtml(listing.title || 'Listing')}</div>
         ${listing.address ? `<div style="font-size:12px;line-height:1.5;color:rgba(25,26,32,0.62);margin-top:6px">${escapeHtml(listing.address)}</div>` : ''}
