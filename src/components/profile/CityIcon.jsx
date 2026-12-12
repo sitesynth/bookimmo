@@ -17,19 +17,23 @@ const ART = {
       <path d="M36 9V4M36 4h6l-2 2 2 2h-6" />
     </>
   ),
-  // Frauenkirche: two towers with onion domes
+  // Frauenkirche: the long steep roof and the two towers with their round "Welsche Haube" caps
   'München': (
     <>
-      <path d="M25 52V34l11-10 11 10v18" fill={W} />
-      {[14, 47].map((x) => (
+      <path d="M5 52V39h32v13" fill={W} />
+      <path d="M5 39l7-17h19l6 17z" fill={O} />
+      <path d="M11 52v-7a2 2 0 014 0v7m6 0v-7a2 2 0 014 0v7" />
+      {[37, 53].map((x) => (
         <g key={x}>
-          <rect x={x} y="22" width="11" height="30" fill={W} />
-          <path d={`M${x - 0.5} 22c-3-6 3-7 6-13 3 6 9 7 6 13z`} fill={O} />
-          <path d={`M${x + 5.5} 9V5`} />
-          <path d={`M${x + 5.5} 28v5m0 6v5`} />
+          <rect x={x} y="23" width="12" height="29" fill={W} />
+          <rect x={x + 1.5} y="17" width="9" height="6" fill={W} />
+          <path d={`M${x + 0.5} 17c0-4 2-5 3-6 .8-.8 1-2 1-3h3c0 1 .2 2.200 1 3 1 1 3 2 3 6z`} fill={P} />
+          <path d={`M${x + 6} 8V3`} />
+          <circle cx={x + 6} cy="29" r="2" />
+          <path d={`M${x + 6} 36v6`} />
         </g>
       ))}
-      <path d="M33 52v-8a3 3 0 016 0v8" fill={P} />
+      <path d="M49 52V40h4v12" fill={P} />
     </>
   ),
   // bank towers on the Main
