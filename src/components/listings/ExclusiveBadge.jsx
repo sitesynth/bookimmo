@@ -23,3 +23,14 @@ export default function ExclusiveBadge({ de = false, style }) {
     </span>
   )
 }
+
+// Selected agency listings. Not "exclusive": they are on the portals as well.
+export function FeaturedBadge({ de }) {
+  return (
+    <span title={de ? 'Ausgewähltes Angebot einer Agentur' : 'Selected agency listing'}
+      style={{ position: 'absolute', top: 12, left: 12, zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 999, backgroundColor: '#fff', color: 'rgb(25,26,32)', boxShadow: '0 6px 16px rgba(25,26,32,0.18)', fontFamily: '"Lexend", sans-serif', fontSize: 12, fontWeight: 600 }}>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="rgb(255,102,37)" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.500L12 17.400l-5.900 3.1 1.200-6.500L2.500 9.400l6.600-.9z" /></svg>
+      {de ? 'Empfohlen' : 'Featured'}
+    </span>
+  )
+}

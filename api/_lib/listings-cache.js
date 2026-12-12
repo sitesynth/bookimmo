@@ -386,6 +386,40 @@ const UI_SORTS = {
   price_desc: 'price DESC NULLS LAST, id DESC',
 }
 
+// Featured: a few fresh, complete agency listings lead the first page whatever is filtered or sorted.
+// Criteria: from an agency with its logo, a photo, rooms, area, price and a street with house number,
+// seen in the last two days; one per agency, the portal's large presentations first. Those that match
+// the visitor's filters come first, the remaining places are filled from all listings.
+const FEATURED_COUNT = 3
+
+async function featuredRows(sql, params) {
+  const { rows } = await query(
+    `SELECT id, raw_payload, is_exclusive, imported_at, raw_payload->>'realtorLogoUrl' AS agency
+     FROM public.listings_cache
+     WHERE ${sql}
+       AND raw_payload->>'isPrivate' = 'false'
+       AND COALESCE(raw_payload->>'realtorLogoUrl', '') <> ''
+       AND COALESCE(image_url, '') <> ''
+       AND area_sqm > 0 AND rooms > 0 AND price > 0
+       AND address ~ '[0-9]+[a-zA-Z]?, [0-9]{5}'
+       AND first_seen_at > NOW() - INTERVAL '48 hours'
+     ORDER BY (listing_type = 'XL') DESC, first_seen_at DESC
+     LIMIT 60`,
+    params,
+  )
+  return rows
+}
+
+async function pickFeatured(sql, params) {
+  const byAgency = new Map()
+  const take = (rows) => rows.forEach((row) => {
+    if (byAgency.size < FEATURED_COUNT && !byAgency.has(row.agency)) byAgency.set(row.agency, row)
+  })
+  take(await featuredRows(sql, params))
+  if (byAgency.size < FEATURED_COUNT) take(await featuredRows(VISIBLE_SQL, []))
+  return [...byAgency.values()]
+}
+
 export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLimit = 8000, sort = 'newest' } = {}) {
   const order = UI_SORTS[sort] || UI_SORTS.newest
   const size = Math.max(1, Math.min(Number(pageSize) || 50, 60))
@@ -393,14 +427,17 @@ export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLi
   const cap = Math.max(1, Math.min(Number(mapLimit) || 8000, 12000))
   const { sql, params } = buildSearchWhere(filters)
 
+  const featured = await pickFeatured(sql, params)
+  const featuredIds = featured.map((row) => String(row.id))
+
   const [cards, count, points] = await Promise.all([
     query(
-      `SELECT raw_payload, is_exclusive, imported_at
+      `SELECT id, raw_payload, is_exclusive, imported_at
        FROM public.listings_cache
-       WHERE ${sql}
+       WHERE ${sql} AND NOT (id::text = ANY($${params.length + 1}::text[]))
        ORDER BY ${order}
        LIMIT ${size} OFFSET ${(current - 1) * size}`,
-      params,
+      [...params, featuredIds],
     ),
     query(`SELECT COUNT(*)::int AS total FROM public.listings_cache WHERE ${sql}`, params),
     query(
@@ -415,7 +452,7 @@ export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLi
 
   return {
     // seenAt: when the portal label ("vor 9 Minuten") was read, so the page can keep counting from it
-    listings: cards.rows.map((row) => ({ ...(row.raw_payload || {}), exclusive: Boolean(row.is_exclusive), seenAt: row.imported_at })),
+    listings: [...(current === 1 ? featured : []), ...cards.rows].map((row) => ({ ...(row.raw_payload || {}), exclusive: Boolean(row.is_exclusive), seenAt: row.imported_at, featured: featuredIds.includes(String(row.id)) })),
     total: count.rows[0]?.total || 0,
     mapListings: points.rows.map((row) => ({
       id: row.external_id,
