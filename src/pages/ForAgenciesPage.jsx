@@ -5,6 +5,8 @@ import { useFramerAppear } from '../hooks/useFramerAppear.js'
 import SvgSprites from '../components/SvgSprites.jsx'
 import Section0 from '../components/Section0.jsx'
 import ClubFooter from '../components/ClubFooter.jsx'
+import CardArt from '../components/CardArt.jsx'
+import AgencyArt from '../components/AgencyArt.jsx'
 import Variant1 from '../components/Variant1.jsx'
 
 // Partner page for agencies. Same Framer presets as the homepage so type and colours match.
@@ -16,6 +18,8 @@ const SOFT = 'rgba(25,26,32,0.62)'
 const BORDER = '1px solid rgba(25,26,32,0.08)'
 const CREAM = 'rgb(255,248,244)'
 const FONT = '"Lexend", sans-serif'
+const STEP_ART = ['agreement', 'share', 'candidates', 'viewing', 'invoice']
+const thumb = { marginBottom: 18, borderRadius: 12, backgroundColor: 'rgb(244,239,231)' }
 
 const section = { width: '100%', alignSelf: 'stretch', padding: 'clamp(48px, 6vw, 72px) clamp(20px, 4vw, 40px)', boxSizing: 'border-box' }
 const inner = { maxWidth: 1100, margin: '0 auto' }
@@ -219,6 +223,7 @@ function Hero({ t }) {
           <Button href={langHref('agent-sign-up')} tone="orange">{t.partner}</Button>
           <Button href="mailto:hello@book.immo" tone="light">hello@book.immo</Button>
         </div>
+        <AgencyArt name="journey" style={{ marginTop: 44 }} />
       </div>
     </section>
   )
@@ -237,9 +242,9 @@ function Comparison({ t }) {
           </p>
         </div>
         <div style={{ borderRadius: 18, border: BORDER, overflow: 'hidden', backgroundColor: '#fff' }}>
-          <div className="ag-row ag-head" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr 1.2fr', backgroundColor: INK }}>
+          <div className="ag-row ag-head" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr 1.2fr', backgroundColor: CREAM, borderBottom: BORDER }}>
             {['', t.compare.portal, 'book.immo'].map((label, index) => (
-              <p key={index} className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, padding: '14px 20px', color: index === 2 ? ORANGE : 'rgb(245,245,245)' }}>{label || t.compare.corner}</p>
+              <p key={index} className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, padding: '14px 20px', color: index === 2 ? ORANGE : INK }}>{label || t.compare.corner}</p>
             ))}
           </div>
           {t.compare.rows.map(([label, portal, club], index) => (
@@ -289,16 +294,18 @@ function Steps({ t }) {
           </h2>
         </div>
         <div className="ag-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
-          {t.steps.items.map(([n, title, text]) => (
+          {t.steps.items.map(([n, title, text], index) => (
             <div key={n} style={card}>
+              <AgencyArt name={STEP_ART[index]} style={thumb} />
               <p style={{ margin: 0, fontFamily: FONT, fontSize: 13, fontWeight: 600, letterSpacing: '0.1em', color: ORANGE }}>{n}</p>
               <p style={{ margin: '12px 0 0', fontFamily: FONT, fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: INK }}>{title}</p>
               <p style={{ margin: '8px 0 0', fontFamily: FONT, fontSize: 14.5, lineHeight: 1.55, color: SOFT }}>{text}</p>
             </div>
           ))}
-          <div style={{ ...card, backgroundColor: INK, border: 'none', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div style={{ ...card, backgroundColor: CREAM, border: '1px solid rgba(255,102,37,0.25)' }}>
+            <AgencyArt name="fair" style={{ ...thumb, backgroundColor: '#fff' }} />
             <p style={{ margin: 0, fontFamily: FONT, fontSize: 13, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: ORANGE }}>{t.steps.fairLabel}</p>
-            <p style={{ margin: '12px 0 0', fontFamily: FONT, fontSize: 17, fontWeight: 500, lineHeight: 1.45, color: 'rgb(245,245,245)' }}>
+            <p style={{ margin: '12px 0 0', fontFamily: FONT, fontSize: 17, fontWeight: 500, lineHeight: 1.45, color: INK }}>
               {t.steps.fairText}
             </p>
           </div>
@@ -324,6 +331,7 @@ function Pack({ t }) {
           <p style={{ margin: '18px 0 0', fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: SOFT }}>
             {t.pack.text}
           </p>
+          <CardArt name="folder" />
         </div>
         <div style={card}>
           {t.pack.rows.map(([label, value], index) => (
@@ -373,12 +381,13 @@ function Questions({ t }) {
 
 function Closing({ t }) {
   return (
-    <section style={{ ...section, backgroundColor: INK, textAlign: 'center' }}>
+    <section style={{ ...section, backgroundColor: CREAM, textAlign: 'center' }}>
       <div style={{ ...inner, maxWidth: 720 }}>
-        <h2 className="framer-text framer-styles-preset-utqn72" style={{ '--framer-text-alignment': 'center', '--framer-text-color': 'rgb(245,245,245)' }}>
+        <AgencyArt name="keys" style={{ maxWidth: 320, margin: '0 auto 20px' }} />
+        <h2 className="framer-text framer-styles-preset-utqn72" style={{ '--framer-text-alignment': 'center' }}>
           {t.closing.title} <span className="framer-text" style={{ '--framer-text-color': ORANGE_VAR }}>{t.closing.accent}</span>
         </h2>
-        <p style={{ margin: '16px auto 0', maxWidth: 460, fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: 'rgba(245,245,245,0.72)', textWrap: 'balance' }}>
+        <p style={{ margin: '16px auto 0', maxWidth: 460, fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: SOFT, textWrap: 'balance' }}>
           {t.closing.text}
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 28 }}>
