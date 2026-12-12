@@ -32,6 +32,12 @@ const WRAP = {
   background: 'linear-gradient(180deg, #ffffff 0%, #f5f1ea 100%)',
   border: '1px solid rgba(25,26,32,0.08)',
   boxShadow: '0 24px 60px rgba(25,26,32,0.08)',
+  // stays in view while the page scrolls; its column ends where the footer begins
+  position: 'sticky',
+  top: 24,
+  maxHeight: 'calc(100vh - 48px)',
+  overflowY: 'auto',
+  boxSizing: 'border-box',
 }
 
 const BRAND = {
@@ -75,7 +81,7 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut, 
     <aside className="cab-side" style={WRAP}>
       <style>{`
         @media (max-width: 900px) {
-          .cab-side { min-width: 0 !important; max-width: none !important; width: 100%; box-sizing: border-box; padding: 14px 16px !important; gap: 14px !important; border-radius: 16px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+          .cab-side { position: static !important; max-height: none !important; overflow: visible !important; min-width: 0 !important; max-width: none !important; width: 100%; box-sizing: border-box; padding: 14px 16px !important; gap: 14px !important; border-radius: 16px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
           .cab-head { padding-top: 8px !important; }
           .cab-side .cab-brand { grid-column: 1; grid-row: 1; padding: 0 !important; border-bottom: none !important; }
           .cab-side .cab-brand svg { height: 26px; width: auto; }
