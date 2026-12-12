@@ -16,7 +16,7 @@ export default function MessagesPage() {
   const lang = /^\/de(\/|$)/.test(pathname) ? 'de' : 'en'
   const t = COPY[lang]
   const { user, loading, isAuthenticated } = useAuthUser()
-  const inbox = isAuthenticated ? <Inbox lang={lang} initial={new URLSearchParams(search).get('thread') || ''} /> : null
+  const inbox = isAuthenticated ? <Inbox lang={lang} agent={user?.role === 'agent'} initial={new URLSearchParams(search).get('thread') || ''} /> : null
 
   if (user?.role === 'agent') {
     return (
