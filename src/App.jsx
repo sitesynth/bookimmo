@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Routes, Route, Navigate, Outlet, useNavigate, useParams } from 'react-router-dom'
 import ArtDefs from './components/ArtDefs.jsx'
+import CookieNotice from './components/CookieNotice.jsx'
 import { detectPreferredLanguage } from './lib/language.js'
 
 function RedirectWithSlug({ base }) {
@@ -65,6 +66,7 @@ export default function App() {
   return (
     <>
     <ArtDefs />
+    <CookieNotice />
     <Routes>
       <Route path="/" element={<GeoLanguageRedirect />} />
       <Route path="/dashboard-home" element={<GeoLanguageRedirect path="/dashboard-home" />} />
