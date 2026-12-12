@@ -84,8 +84,10 @@ function buildBounds(mapboxgl, listings) {
 }
 
 const MAP_COPY = {
-  en: { all: 'All homes', selected: 'Selected', overview: 'Overview', unavailable: 'The map is not available right now.' },
-  de: { all: 'Alle Wohnungen', selected: 'Auswahl', overview: 'Übersicht', unavailable: 'Die Karte ist gerade nicht verfügbar.' },
+  en: {
+    failedTitle: 'Map unavailable', pinned: (n) => `${n} homes`, noWebgl: 'This browser cannot show the interactive map (WebGL is off).', failed: 'The map did not load.', failedHint: 'Reload the page to try again. All homes stay in the list.', noAddress: 'Location on request', all: 'All homes', selected: 'Selected', overview: 'Overview', unavailable: 'The map is not available right now.' },
+  de: {
+    failedTitle: 'Karte nicht verfügbar', pinned: (n) => `${n} Wohnungen`, noWebgl: 'Dieser Browser kann die interaktive Karte nicht anzeigen (WebGL ist aus).', failed: 'Die Karte wurde nicht geladen.', failedHint: 'Lade die Seite neu, um es noch einmal zu versuchen. Alle Wohnungen bleiben in der Liste.', noAddress: 'Lage auf Anfrage', all: 'Alle Wohnungen', selected: 'Auswahl', overview: 'Übersicht', unavailable: 'Die Karte ist gerade nicht verfügbar.' },
 }
 
 export default function Is24MapView({ listings = [], center, activeId, onSelect, onHover }) {
@@ -324,8 +326,8 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
       } catch (error) {
         if (!mounted) return
         setMapError(error?.message === 'webgl_not_supported'
-          ? 'This browser cannot initialize WebGL, so the interactive map is unavailable here.'
-          : 'The interactive map could not start on this device right now.')
+          ? 'noWebgl'
+          : 'failed')
       }
     }
 
@@ -495,19 +497,19 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
       >
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ borderRadius: 999, padding: '9px 12px', backgroundColor: 'rgba(255,255,255,0.92)', fontFamily: '"Lexend", sans-serif', fontSize: 12, fontWeight: 600 }}>
-            Map unavailable
+            {mapText.failedTitle}
           </span>
           <span style={{ borderRadius: 999, padding: '9px 12px', backgroundColor: 'rgba(255,255,255,0.72)', fontFamily: '"Lexend", sans-serif', fontSize: 12 }}>
-            {validPoints.length} pinned results
+            {mapText.pinned(validPoints.length)}
           </span>
         </div>
 
         <div style={{ fontFamily: '"Lexend", sans-serif', color: 'rgb(25,26,32)' }}>
           <p style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.5 }}>
-            {mapError}
+            {mapText[mapError]}
           </p>
           <p style={{ fontSize: 13, lineHeight: 1.65, color: 'rgba(25,26,32,0.62)', marginTop: 8 }}>
-            Search results are still available below, and you can continue through the active listing card or provider detail page.
+            {mapText.failedHint}
           </p>
         </div>
 
@@ -530,7 +532,7 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
                 {listing.title}
               </div>
               <div style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.62)', marginTop: 4, lineHeight: 1.5 }}>
-                {listing.address || 'Location on request'}
+                {listing.address || mapText.noAddress}
               </div>
             </button>
           ))}

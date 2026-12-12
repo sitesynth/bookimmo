@@ -934,13 +934,15 @@ export default function SearchMain() {
                   </button>
                 </div>
 
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {visibleLocationChips.map((item) => (
-                    <FilterChip key={item.id} active={filters.geocodes.includes(item.id)} onClick={() => toggleLocation(item)}>
-                      {item.label}
-                    </FilterChip>
-                  ))}
-                </div>
+                {visibleLocationChips.length ? (
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {visibleLocationChips.map((item) => (
+                      <FilterChip key={item.id} active={filters.geocodes.includes(item.id)} onClick={() => toggleLocation(item)}>
+                        {item.label}
+                      </FilterChip>
+                    ))}
+                  </div>
+                ) : null}
 
               </div>
 
@@ -1035,18 +1037,18 @@ export default function SearchMain() {
                   </div>
                 </div>
 
-                <button className="btn-shine on-light sm-reset"
+                <button className="sm-reset"
                   type="button"
                   onClick={resetFilters}
                   style={{
-                    border: '1px solid rgba(25,26,32,0.12)',
-                    borderRadius: 4,
-                    padding: '12px 22px',
-                    backgroundColor: 'rgb(248,246,241)',
-                    color: 'rgb(25,26,32)',
+                    border: 'none',
+                    padding: '10px 4px',
+                    background: 'none',
+                    color: 'rgba(25,26,32,0.62)',
                     fontFamily: '"Lexend", sans-serif',
                     fontSize: 14,
-                    fontWeight: 600,
+                    textDecoration: 'underline',
+                    textUnderlineOffset: 3,
                     cursor: 'pointer',
                   }}
                 >

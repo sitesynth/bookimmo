@@ -1,7 +1,7 @@
 {
   "buildCommand": "npm run build:ssg",
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/" }
+    { "source": "/((?!api/|assets/).*)", "destination": "/" }
   ],
   "headers": [
     {
