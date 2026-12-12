@@ -48,3 +48,10 @@ body,
 
 /* a headline never breaks in the middle of a sentence when the whole sentence can move down */
 h1 > span.framer-text, h2 > span.framer-text, .sentence { display: inline-block; }
+
+/* agency sign-up: the form sits in the middle of its panel, not against its left edge */
+.agent-column > * { width: 100% !important; max-width: 560px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+.agent-column { margin-left: auto !important; margin-right: auto !important; }
+.agent-column { padding-top: 64px !important; padding-bottom: 96px !important; }
+/* negative margin, not less padding: the logo slides in from below and must stay inside its box */
+.agent-column > [name="Logo"] { margin-bottom: -40px !important; }

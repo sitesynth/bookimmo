@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 
 const COPY = {
   en: {
-    updated: 'Last update: 2 December 2026',
+    updated: 'Last update: 13 December 2026',
     title: 'Privacy Policy',
     body: [
       { h: 'Who is responsible' },
@@ -29,7 +29,7 @@ const COPY = {
       'You are not obliged to give us data. Without the data needed for an application, we cannot apply for you.',
       '',
       { h: 'Who receives your data' },
-      { b: 'Agencies and landlords', t: 'When we apply for a flat on your behalf, we send them your application: your profile, cover letter and the documents needed for that flat. They then decide on their own responsibility how to use it.' },
+      { b: 'Agencies and landlords', t: 'When we apply for a flat on your behalf, we send them your application: your profile, cover letter and the documents needed for that flat. They then decide on their own responsibility how to use it. If a partner agency has connected its broker software (for example Propstack or onOffice) to the club, your name, email address, phone number, move-in date and cover letter are entered there automatically when you send an application for one of its properties. Documents are not transferred this way.' },
       { b: 'Property portals', t: 'Where a listing can only be answered through its portal, your message and contact details go through that portal.' },
       { b: 'Service providers', t: 'Vercel (website hosting), Supabase (database and accounts), our application servers, Resend (emails), Mapbox (maps), OpenRouter and the model providers behind it (machine translation of listing descriptions, without your data), Komoot Photon (street suggestions from OpenStreetMap: the letters you type and your city, sent by our server) and Google (Gemini, to draft cover letters from your profile and the listing).' },
       { b: 'External content', t: 'Fonts and some images are loaded from Google Fonts and Framer. Your browser sends them your IP address when it loads them.' },
@@ -67,7 +67,7 @@ const COPY = {
     ],
   },
   de: {
-    updated: 'Letzte Aktualisierung: 02.12.2026',
+    updated: 'Letzte Aktualisierung: 13.12.2026',
     title: 'Datenschutz\u00ADerklärung',
     body: [
       { h: 'Verantwortlicher' },
@@ -93,7 +93,7 @@ const COPY = {
       'Sie sind nicht verpflichtet, uns Daten bereitzustellen. Ohne die für eine Bewerbung nötigen Daten können wir uns nicht für Sie bewerben.',
       '',
       { h: 'Empfänger Ihrer Daten' },
-      { b: 'Agenturen und Vermieter', t: 'Wenn wir uns in Ihrem Namen auf eine Wohnung bewerben, übermitteln wir ihnen Ihre Bewerbung: Profil, Anschreiben und die für diese Wohnung nötigen Unterlagen. Über die weitere Verwendung entscheiden sie in eigener Verantwortung.' },
+      { b: 'Agenturen und Vermieter', t: 'Wenn wir uns in Ihrem Namen auf eine Wohnung bewerben, übermitteln wir ihnen Ihre Bewerbung: Profil, Anschreiben und die für diese Wohnung nötigen Unterlagen. Über die weitere Verwendung entscheiden sie in eigener Verantwortung. Hat eine Partneragentur ihre Maklersoftware (zum Beispiel Propstack oder onOffice) mit dem Club verbunden, werden Name, E-Mail-Adresse, Telefonnummer, Einzugsdatum und Anschreiben dort automatisch eingetragen, sobald Sie sich auf eines ihrer Objekte bewerben. Unterlagen werden auf diesem Weg nicht übertragen.' },
       { b: 'Immobilienportale', t: 'Wenn ein Inserat nur über das jeweilige Portal beantwortet werden kann, werden Ihre Nachricht und Kontaktdaten über dieses Portal übermittelt.' },
       { b: 'Dienstleister', t: 'Vercel (Hosting der Website), Supabase (Datenbank und Konten), unsere Anwendungsserver, Resend (E-Mails), Mapbox (Karten), OpenRouter und die dahinter stehenden Modellanbieter (maschinelle Übersetzung von Angebotstexten, ohne Ihre Daten), Komoot Photon (Straßenvorschläge aus OpenStreetMap: die eingegebenen Buchstaben und Ihre Stadt, gesendet von unserem Server) und Google (Gemini, zum Entwurf von Anschreiben aus Ihrem Profil und dem Inserat).' },
       { b: 'Externe Inhalte', t: 'Schriftarten und einige Bilder werden von Google Fonts und Framer geladen. Beim Laden übermittelt Ihr Browser diesen Anbietern Ihre IP-Adresse.' },
