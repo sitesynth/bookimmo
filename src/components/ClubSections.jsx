@@ -31,17 +31,17 @@ const COPY = {
       ['Follow the conversation', 'E-mail, portal messengers, phone', 'One inbox with statuses'],
       ['See a flat before the crowd', 'Only what is already on the portals', 'Partner exclusives before they go public'],
     ],
-    memTitle: 'Free for the first month.',
-    memAccent: 'No success fee, ever.',
-    memText: 'Your free month starts once your documents are verified, no card required. After that the club runs on a flat monthly membership that ends the day you sign a lease. We never take a cut of your rent or a fee for finding you a flat.',
+    memTitle: 'First month free.',
+    memAccent: 'No success fee.',
+    memText: 'The month starts once your documents are verified. No card needed.',
     verify: 'Start verification',
     founding: 'Founding members',
-    foundingText: 'The first 25 verified members lock in the founding price for as long as they stay.',
-    rows: [
-      ['Month 1', 'Free, starts after verification'],
-      ['Then', 'Flat monthly membership, cancel any time'],
-      ['Success fee', 'None. Nothing depends on signing'],
-      ['Ends', 'Automatically when you sign a lease'],
+    foundingText: 'The first 25 members keep the founding price for as long as they stay.',
+    plan: [
+      ['0 €', 'First month', 'Starts after verification.'],
+      ['Flat fee', 'Then every month', 'Cancel any time.'],
+      ['0 €', 'Success fee', 'No cut of your rent, ever.'],
+      ['It ends', 'When you sign a lease', 'By itself, nothing to cancel.'],
     ],
     agencies: 'For agencies and brokers',
     agTitle: '0 € to list.',
@@ -70,16 +70,16 @@ const COPY = {
       ['Eine Wohnung vor allen anderen sehen', 'Nur, was schon auf den Portalen steht', 'Partner-Exklusivangebote, bevor sie öffentlich sind'],
     ],
     memTitle: 'Erster Monat gratis.',
-    memAccent: 'Nie eine Erfolgsprovision.',
-    memText: 'Dein Gratismonat beginnt, sobald deine Unterlagen verifiziert sind, ohne Karte. Danach läuft der Club als monatliche Mitgliedschaft zum Festpreis, die an dem Tag endet, an dem du einen Mietvertrag unterschreibst. Wir nehmen nie einen Anteil an deiner Miete oder eine Gebühr dafür, dass wir dir eine Wohnung finden.',
+    memAccent: 'Keine Erfolgsprovision.',
+    memText: 'Der Monat beginnt, sobald deine Unterlagen geprüft sind. Ohne Karte.',
     verify: 'Verifizierung starten',
     founding: 'Gründungsmitglieder',
-    foundingText: 'Die ersten 25 verifizierten Mitglieder sichern sich den Gründungspreis, solange sie dabeibleiben.',
-    rows: [
-      ['Monat 1', 'Gratis, ab der Verifizierung'],
-      ['Danach', 'Monatlicher Festpreis, jederzeit kündbar'],
-      ['Erfolgsprovision', 'Keine. Nichts hängt am Vertrag'],
-      ['Ende', 'Automatisch mit deinem Mietvertrag'],
+    foundingText: 'Die ersten 25 Mitglieder behalten den Gründungspreis, solange sie dabeibleiben.',
+    plan: [
+      ['0 €', 'Erster Monat', 'Ab der Verifizierung.'],
+      ['Festpreis', 'Danach monatlich', 'Jederzeit kündbar.'],
+      ['0 €', 'Erfolgsprovision', 'Nie ein Anteil an deiner Miete.'],
+      ['Schluss', 'Mit deinem Mietvertrag', 'Endet von selbst, keine Kündigung.'],
     ],
     agencies: 'Für Agenturen und Makler',
     agTitle: '0 € fürs Inserat.',
@@ -164,32 +164,40 @@ function Comparison({ t }) {
 function Membership({ t }) {
   return (
     <section id="membership" style={{ ...section, backgroundColor: 'rgb(255,248,244)' }}>
-      <div className="club-two" style={{ ...inner, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 48, alignItems: 'center' }}>
-        <div>
-          <h2 className="framer-text framer-styles-preset-utqn72">
+      <div className="club-mem" style={inner}>
+        <div style={{ textAlign: 'center' }}>
+          <h2 className="framer-text framer-styles-preset-utqn72" style={{ '--framer-text-alignment': 'center' }}>
             {t.memTitle} <span className="framer-text" style={{ '--framer-text-color': ORANGE_VAR }}>{t.memAccent}</span>
           </h2>
-          <p className="framer-text framer-styles-preset-14npl34" style={{ marginTop: 20 }}>
-            {t.memText}
-          </p>
-          <div style={{ marginTop: 28 }}>
-            <Button href={langHref('sign-up')}>{t.verify}</Button>
-          </div>
+          <p className="framer-text framer-styles-preset-14npl34" style={{ '--framer-text-alignment': 'center', marginTop: 16 }}>{t.memText}</p>
         </div>
-        <div style={{ borderRadius: 16, border: BORDER, backgroundColor: '#fff', padding: 28 }}>
-          <p className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, color: 'rgb(255,102,37)' }}>{t.founding}</p>
-          <p className="framer-text framer-styles-preset-14npl34" style={{ marginTop: 12, fontWeight: 500 }}>
-            {t.foundingText}
-          </p>
-          {t.rows.map(([label, value]) => (
-            <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, borderTop: BORDER, marginTop: 16, paddingTop: 16 }}>
-              <span className="framer-text framer-styles-preset-ia5eoh" style={{ color: 'rgba(25,26,32,0.55)' }}>{label}</span>
-              <span className="framer-text framer-styles-preset-ia5eoh" style={{ fontWeight: 600, textAlign: 'right' }}>{value}</span>
-            </div>
+        <ol className="club-mem-plan">
+          {t.plan.map(([value, label, note]) => (
+            <li key={label}>
+              <strong>{value}</strong>
+              <p className="framer-text framer-styles-preset-ia5eoh" style={{ fontWeight: 600 }}>{label}</p>
+              <p className="framer-text framer-styles-preset-ia5eoh" style={{ color: 'rgba(25,26,32,0.62)' }}>{note}</p>
+            </li>
           ))}
+        </ol>
+        <div className="club-mem-founding">
+          <div>
+            <p className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, color: 'rgb(255,102,37)' }}>{t.founding}</p>
+            <p className="framer-text framer-styles-preset-14npl34" style={{ marginTop: 6 }}>{t.foundingText}</p>
+          </div>
+          <Button href={langHref('sign-up')}>{t.verify}</Button>
         </div>
       </div>
-      <style>{`@media (max-width: 809px) { .club-two { grid-template-columns: minmax(0, 1fr) !important; } }`}</style>
+      <style>{`
+        .club-mem-plan { list-style: none; margin: 36px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .club-mem-plan li { background: #fff; border: ${BORDER}; border-radius: 16px; padding: 24px 20px; display: flex; flex-direction: column; gap: 6px; }
+        .club-mem-plan strong { font: 600 clamp(28px, 3.2vw, 40px)/1.1 "Lexend", sans-serif; letter-spacing: -0.02em; color: rgb(255,102,37); margin-bottom: 10px; }
+        .club-mem-plan p { margin: 0; }
+        .club-mem-founding { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; background: #fff; border: ${BORDER}; border-radius: 16px; padding: 20px; }
+        .club-mem-founding p { margin: 0; }
+        @media (max-width: 900px) { .club-mem-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 420px) { .club-mem-plan { grid-template-columns: minmax(0, 1fr); } }
+      `}</style>
     </section>
   )
 }
