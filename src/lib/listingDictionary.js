@@ -38,7 +38,8 @@ const RULES = [
 export function toEnglish(text) {
   const value = String(text ?? '').trim()
   const colon = value.endsWith(':')
-  const key = (colon ? value.slice(0, -1) : value).replace(/ /g, ' ')
+  // portals use non-breaking spaces and hyphenate long words inside labels
+  const key = (colon ? value.slice(0, -1) : value).replace(/ /g, ' ').replace(/­|(?<=verbrauchs|bedarfs)-(?=kennwert)/g, '')
   if (Object.hasOwn(WORDS, key)) return WORDS[key] + (colon ? ':' : '')
   const rule = RULES.find(([pattern]) => pattern.test(key))
   return rule ? key.replace(rule[0], rule[1]) : text
