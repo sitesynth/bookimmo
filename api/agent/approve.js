@@ -22,7 +22,7 @@ export default async function handler(req, res) {
 
   const userId = approvalUser(req.query?.token)
   const agent = userId ? (await query(
-    `SELECT u.email, u.email_verified, ap.display_name, ap.phone, ap.base_city, ap.account_type, ap.is_active, o.name AS company
+    `SELECT u.email, u.email_verified, ap.display_name, ap.phone, ap.base_city, ap.account_type, ap.is_active, ap.license_number, o.name AS company
      FROM public.agent_profiles ap
      JOIN public.app_users u ON u.id = ap.user_id
      LEFT JOIN public.organizations o ON o.id = ap.organization_id
@@ -32,6 +32,7 @@ export default async function handler(req, res) {
   if (!agent) return page(res, 404, 'This link is not valid', '<p>It may have expired, or the account no longer exists.</p>')
 
   const facts = [agent.email, agent.phone, agent.company || (agent.account_type === 'company' ? '' : 'Independent'), agent.base_city,
+    `Licence: ${agent.license_number || 'not given'}`,
     agent.email_verified ? 'E-mail confirmed' : 'E-mail not confirmed yet'].filter(Boolean).map((fact) => `<p>${escape(fact)}</p>`).join('')
 
   if (agent.is_active) return page(res, 200, `${agent.display_name} is approved`, facts)

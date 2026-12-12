@@ -199,6 +199,9 @@ const COPY = {
     companyPlaceholder: 'Company or agency name',
     website: 'Website',
     websitePlaceholder: 'Company website (optional)',
+    licenceLabel: 'Licence number',
+    licencePlaceholder: 'Permit number or file reference',
+    licenceHint: 'In Germany: your broker permit under §34c GewO. We check it before approving you.',
     phoneLabel: 'Phone number',
     phonePlaceholder: 'Phone number',
     countryLabel: 'Operating country',
@@ -244,6 +247,9 @@ const COPY = {
     companyPlaceholder: 'Name der Firma oder Agentur',
     website: 'Website',
     websitePlaceholder: 'Website der Firma (optional)',
+    licenceLabel: 'Erlaubnisnummer',
+    licencePlaceholder: 'Nummer oder Aktenzeichen der Erlaubnis',
+    licenceHint: 'In Deutschland: Ihre Maklererlaubnis nach §34c GewO. Wir prüfen sie vor der Freigabe.',
     phoneLabel: 'Telefonnummer',
     phonePlaceholder: 'Telefonnummer',
     countryLabel: 'Tätigkeitsland',
@@ -293,6 +299,7 @@ const MESSAGES_DE = {
   'Passwords do not match.': 'Die Passwörter stimmen nicht überein.',
   'Enter the agent full name.': 'Gib den vollständigen Namen ein.',
   'Enter the agent phone number.': 'Gib die Telefonnummer ein.',
+  'Enter your licence number.': 'Gib deine Erlaubnisnummer ein.',
   'This email is already registered.': 'Diese E-Mail-Adresse ist bereits registriert.',
   'The selected base city is no longer available. Please choose it again.': 'Die ausgewählte Stadt ist nicht mehr verfügbar. Bitte wähle sie erneut.',
   'Could not create the account.': 'Das Konto konnte nicht erstellt werden.',
@@ -335,6 +342,7 @@ const MESSAGES_DE_AGENCY = {
   'Enter a valid company website URL.': 'Geben Sie eine gültige Website-Adresse ein.',
   'Enter the agent full name.': 'Geben Sie den vollständigen Namen ein.',
   'Enter the agent phone number.': 'Geben Sie die Telefonnummer ein.',
+  'Enter your licence number.': 'Geben Sie Ihre Erlaubnisnummer ein.',
   'The selected base city is no longer available. Please choose it again.': 'Die ausgewählte Stadt ist nicht mehr verfügbar. Bitte wählen Sie sie erneut.',
   'Please confirm your email before signing in.': 'Bitte bestätigen Sie vor der Anmeldung Ihre E-Mail-Adresse.',
   'This email link has expired. Request a fresh one and try again.': 'Dieser E-Mail-Link ist abgelaufen. Fordern Sie einen neuen an und versuchen Sie es erneut.',
@@ -360,6 +368,7 @@ const agentSignupSchema = z.object({
   accountType: z.enum(['independent', 'company']),
   name: z.string().trim().min(2, 'Enter your full name.'),
   phone: z.string().trim().min(1, 'Enter your phone number.'),
+  licenseNumber: z.string().trim().min(3, 'Enter your licence number.').max(80),
   countryCode: z.string().trim().min(2, 'Choose the operating country.'),
   baseCityId: z.string().trim().min(1, 'Choose the base city from the directory.'),
   baseCity: z.string().trim().min(1, 'Choose the base city from the directory.'),
@@ -586,6 +595,7 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
       accountType: 'independent',
       name: '',
       phone: '',
+      licenseNumber: '',
       countryCode: 'DE',
       baseCityId: '',
       baseCity: '',
@@ -607,6 +617,7 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
     'accountType',
     'name',
     'phone',
+    'licenseNumber',
     'countryCode',
     'baseCityId',
     'baseCity',
@@ -799,6 +810,7 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
           name: values.name,
           portal,
           phone: values.phone,
+          licenseNumber: values.licenseNumber,
           accountType: values.accountType,
           countryCode: values.countryCode,
           baseCityId: values.baseCityId,
@@ -816,6 +828,7 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
         accountType: 'independent',
         name: '',
         phone: '',
+        licenseNumber: '',
         countryCode: values.countryCode,
         baseCityId: '',
         baseCity: '',
@@ -976,6 +989,23 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                 )}
               />
               <FieldError message={tr(agentForm.formState.errors.phone?.message)} />
+            </div>
+
+            <div>
+              <label style={LABEL_STYLE} htmlFor="agent-licence">{t.licenceLabel}</label>
+              <input
+                id="agent-licence"
+                type="text"
+                placeholder={t.licencePlaceholder}
+                autoComplete="off"
+                style={{
+                  ...INPUT_STYLE,
+                  borderColor: agentForm.formState.errors.licenseNumber ? 'rgba(192,57,43,0.42)' : INPUT_STYLE.border,
+                }}
+                {...agentForm.register('licenseNumber')}
+              />
+              <p style={{ ...HELP_STYLE, margin: '4px 0 0' }}>{t.licenceHint}</p>
+              <FieldError message={tr(agentForm.formState.errors.licenseNumber?.message)} />
             </div>
 
             <DirectoryCombobox

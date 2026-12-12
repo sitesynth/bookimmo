@@ -203,7 +203,8 @@ async function createSchema() {
       ADD COLUMN IF NOT EXISTS account_type TEXT NOT NULL DEFAULT 'independent',
       ADD COLUMN IF NOT EXISTS organization_id TEXT,
       ADD COLUMN IF NOT EXISTS country_code TEXT,
-      ADD COLUMN IF NOT EXISTS base_city_id TEXT;
+      ADD COLUMN IF NOT EXISTS base_city_id TEXT,
+      ADD COLUMN IF NOT EXISTS license_number TEXT;
 
     CREATE INDEX IF NOT EXISTS agent_profiles_active_idx
       ON public.agent_profiles (is_active, base_city);

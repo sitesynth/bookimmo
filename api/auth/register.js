@@ -16,6 +16,7 @@ export default async function handler(req, res) {
     name = '',
     portal = 'client',
     phone = '',
+    licenseNumber = '',
     accountType = 'independent',
     countryCode = 'DE',
     baseCity = '',
@@ -31,6 +32,7 @@ export default async function handler(req, res) {
   const normalizedName = String(name || normalizedEmail.split('@')[0]).trim()
   const normalizedCountryCode = String(countryCode || 'DE').trim().toUpperCase()
   const normalizedPhone = normalizePhoneToE164(String(phone || '').trim(), normalizedCountryCode)
+  const normalizedLicense = String(licenseNumber || '').trim().slice(0, 80)
   const normalizedBaseCity = String(baseCity || '').trim()
   const normalizedBaseCityId = String(baseCityId || '').trim()
   const normalizedBio = String(bio || '').trim()
@@ -58,6 +60,9 @@ export default async function handler(req, res) {
     }
     if (!isReasonablePhoneNumber(normalizedPhone, normalizedCountryCode)) {
       return res.status(400).json({ error: 'Enter a valid phone number.' })
+    }
+    if (normalizedLicense.length < 3) {
+      return res.status(400).json({ error: 'Enter your licence number.' })
     }
     if (!normalizedCountryCode) {
       return res.status(400).json({ error: 'Choose the operating country.' })
@@ -128,8 +133,8 @@ export default async function handler(req, res) {
         await client.query(
           `INSERT INTO public.agent_profiles (
              id, user_id, display_name, phone, account_type, organization_id,
-             country_code, base_city_id, base_city, service_regions, bio, is_active
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, FALSE)`,
+             country_code, base_city_id, base_city, service_regions, bio, is_active, license_number
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, FALSE, $12)`,
           [
             agentProfileId,
             userId,
@@ -142,6 +147,7 @@ export default async function handler(req, res) {
             resolvedCity.name,
             JSON.stringify(normalizedRegions),
             normalizedBio,
+            normalizedLicense,
           ],
         )
       }
