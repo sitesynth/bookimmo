@@ -163,6 +163,7 @@ const COPY = {
 // agencies that already work with the club and may be named
 const WORKING_AGENCIES = [
   { name: 'Berolinum Immobilien', url: 'https://berolinum-immobilien.de' },
+  { name: 'Berlin Home Stories', url: 'https://berlinhomestories.de' },
 ]
 
 function readLang(pathname) {
