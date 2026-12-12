@@ -5,6 +5,7 @@ import { useApplicationThread } from '../../hooks/useApplicationThread.js'
 import { usePropertiesByIds } from '../../hooks/usePropertiesByIds.js'
 import { useProfile } from '../../hooks/useProfile.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
+import { hasImpossiblePrice } from '../../lib/listingLabels.js'
 
 const STOCK_IMGS = [
   '/assets/images/YB8HvCRaMzDFv3gr1oraLARMV10.jpg',
@@ -543,7 +544,7 @@ export default function ApplicationsShell() {
                 <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.72)' }}>
                   <span>{selectedProperty?.listingType || t.propertyFallback}</span>
                   <span>{selectedProperty?.roomsLabel || (selectedProperty?.rooms ? t.rooms(selectedProperty.rooms) : t.roomsReq)}</span>
-                  <span>{selectedProperty?.priceLabel || (selectedProperty?.price ? `€ ${Number(selectedProperty.price).toLocaleString(t.locale)}` : t.priceReq)}</span>
+                  <span>{hasImpossiblePrice(selectedProperty) ? t.priceReq : selectedProperty?.priceLabel || (selectedProperty?.price ? `€ ${Number(selectedProperty.price).toLocaleString(t.locale)}` : t.priceReq)}</span>
                 </div>
               </div>
             </article>

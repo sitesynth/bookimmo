@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useFavorites } from '../../hooks/useFavorites.js'
 import { usePropertiesByIds } from '../../hooks/usePropertiesByIds.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
+import { hasImpossiblePrice } from '../../lib/listingLabels.js'
 
 const COPY = {
   en: {
@@ -144,7 +145,7 @@ export default function FavoritesShell() {
                   </div>
 
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 24, fontWeight: 700, color: 'rgb(25,26,32)', marginTop: 'auto' }}>
-                    {property.priceLabel || (property.price ? `€ ${Number(property.price).toLocaleString()}` : t.priceOnRequest)}
+                    {hasImpossiblePrice(property) ? t.priceOnRequest : property.priceLabel || (property.price ? `€ ${Number(property.price).toLocaleString()}` : t.priceOnRequest)}
                   </p>
 
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

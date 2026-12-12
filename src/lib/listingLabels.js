@@ -18,3 +18,9 @@ export function formatRooms(listing, lang) {
   if (lang === 'de') return `${rooms.toLocaleString('de-DE')} Zimmer`
   return `${rooms.toLocaleString('en-US')} ${rooms === 1 ? 'room' : 'rooms'}`
 }
+
+// Same bounds as the search filter: a saved home stays, only its impossible rent is not shown.
+export function hasImpossiblePrice(listing) {
+  const price = Number(listing?.price)
+  return !listing?.exclusive && price > 0 && (price < 100 || price > 30000)
+}
