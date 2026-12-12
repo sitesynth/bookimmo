@@ -4,6 +4,7 @@ import { useFavorites } from '../../hooks/useFavorites.js'
 import { usePropertiesByIds } from '../../hooks/usePropertiesByIds.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
 import PropertyFacts from '../PropertyFacts.jsx'
+import { shortAddress } from '../../lib/listingLabels.js'
 
 const COPY = {
   en: {
@@ -132,7 +133,7 @@ export default function FavoritesShell() {
                       {property.title}
                     </Link>
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.54)', marginTop: 8 }}>
-                      {property.address || property.district || property.postcode || t.location}
+                      {shortAddress(property) || property.district || property.postcode || t.location}
                     </p>
                   </div>
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { hasImpossiblePrice } from '../lib/listingLabels.js'
+import { hasImpossiblePrice, listingCity } from '../lib/listingLabels.js'
 import { buildListingDetailHref } from '../lib/listingRouting.js'
 
 const COPY = {
@@ -30,8 +30,8 @@ export default function PropertyFacts({ property, lang }) {
   const hidden = hasImpossiblePrice(property)
   const perSqm = !hidden && price > 0 && area > 0 ? `€ ${(price / area).toLocaleString(t.locale, { maximumFractionDigits: 1 })}` : '—'
   const address = property?.address || property?.district
-  // "65931 Frankfurt am Main, Sindlingen": the city follows the postcode
-  const city = property?.city || /\b\d{5}\s+([^,]+)/.exec(property?.address || '')?.[1]?.trim()
+  const city = listingCity(property)
+  const district = property?.district && property.district !== city ? property.district : ''
 
   return (
     <div style={{ containerType: 'inline-size' }}>
@@ -52,7 +52,7 @@ export default function PropertyFacts({ property, lang }) {
           icon={<><rect x="3.5" y="3.5" width="17" height="17" rx="2" /><path d="M8 16l8-8M8.5 9h.01M15.5 15h.01" /></>} />
         <Fact label={t.rooms} value={Number(property?.rooms) ? Number(property.rooms).toLocaleString(t.locale) : '—'}
           icon={<><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5" /><circle cx="7" cy="11" r="1.6" /></>} />
-        <Fact label={city || t.map} value={property?.district || city || t.open}
+        <Fact label={district && city ? city : t.map} value={district || city || t.open}
           href={address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : undefined}
           icon={<><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>} />
         <Fact label={t.listing} value={t.open} to={property ? buildListingDetailHref(lang, property) : undefined}

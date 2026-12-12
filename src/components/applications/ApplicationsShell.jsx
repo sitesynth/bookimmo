@@ -5,6 +5,7 @@ import { useApplicationThread } from '../../hooks/useApplicationThread.js'
 import { usePropertiesByIds } from '../../hooks/usePropertiesByIds.js'
 import { useProfile } from '../../hooks/useProfile.js'
 import PropertyFacts from '../PropertyFacts.jsx'
+import { shortAddress } from '../../lib/listingLabels.js'
 
 const STOCK_IMGS = [
   '/assets/images/YB8HvCRaMzDFv3gr1oraLARMV10.jpg',
@@ -553,7 +554,7 @@ export default function ApplicationsShell() {
                     {selectedProperty?.title || selectedApplication.title || t.property(selectedApplication.propertyId)}
                   </p>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.56)', marginTop: 8 }}>
-                    {selectedProperty?.address || selectedProperty?.district || selectedProperty?.postcode || t.detailsLoading}
+                    {shortAddress(selectedProperty) || selectedProperty?.district || selectedProperty?.postcode || t.detailsLoading}
                   </p>
                 </div>
 

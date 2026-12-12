@@ -24,3 +24,15 @@ export function hasImpossiblePrice(listing) {
   const price = Number(listing?.price)
   return !listing?.exclusive && price > 0 && (price < 100 || price > 30000)
 }
+
+// Portal addresses repeat the district ("81373 München - Westpark, Westpark"): the fact tiles
+// already name it, so the address line keeps the street and the city.
+export function shortAddress(listing) {
+  const district = String(listing?.district || '').trim()
+  const parts = String(listing?.address || '').split(/,|\s[-–]\s/).map((part) => part.trim()).filter(Boolean)
+  return [...new Set(parts)].filter((part) => part !== district).join(', ')
+}
+
+export function listingCity(listing) {
+  return listing?.city || /\b\d{5}\s+([^,]+?)(?:\s[-–]\s|,|$)/.exec(listing?.address || '')?.[1]?.trim() || ''
+}
