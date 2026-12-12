@@ -32,6 +32,7 @@ const COPY = {
       title: 'Portals charge for every listing.', accent: 'With us listing is free.',
       text: 'Put a flat on book.immo first. It is marked exclusive and shown on top, and club members apply with a complete document pack. Listing and leads cost you nothing; a success fee applies only when a lease is signed.',
       chips: ['Free listing', 'Free leads', 'Exclusives on top'],
+      working: '3 agencies in Berlin already work with us',
     },
     partner: 'List a flat for free',
     compare: {
@@ -54,7 +55,7 @@ const COPY = {
       title: 'Five steps,', accent: 'nothing up front.',
       items: [
         ['01', 'Register for free', 'As an agency or a self-employed broker. No sign-up fee, no subscription, no fixed term.'],
-        ['02', 'Your flat goes to us first', 'Send us the exposé or a link. It goes live on book.immo before any portal.'],
+        ['02', 'Your flat goes to us first', 'Paste the exposé or upload the PDF in your workspace. We fill in the listing, you check it, add photos and publish.'],
         ['03', 'Marked exclusive, shown on top', 'Members see it first in search, on the map and in their alerts, and apply with a complete pack.'],
         ['04', 'Viewing and contract stay with you', 'You run them exactly as today. We keep the candidate informed and on time.'],
         ['05', 'Let? Then no portal is needed', 'If a lease comes from the club, the flat never reaches a portal. If not, list it there afterwards as usual.'],
@@ -83,7 +84,7 @@ const COPY = {
         ['Can self-employed brokers join?', 'Yes. Agencies and self-employed brokers register the same way.'],
         ['Who runs the viewing and the contract?', 'You do, exactly as now. We prepare the candidate, confirm the slot and keep them on time.'],
         ['What about data protection?', 'Members consent to sharing their pack with the agency they apply to.'],
-        ['How do we send you a flat?', 'Send the exposé or a link to hello@book.immo. We set up the first one with you in a short call.'],
+        ['How do we send you a flat?', 'In your workspace: paste the exposé text or a link, or upload the PDF. We read it into a listing, you check it, add photos and publish.'],
       ],
     },
     closing: {
@@ -97,6 +98,7 @@ const COPY = {
       title: 'Portale kosten pro Inserat.', accent: 'Bei uns ist das Inserat kostenlos.',
       text: 'Stellen Sie eine Wohnung zuerst bei book.immo ein. Sie steht mit Exklusiv-Zeichen ganz oben, Clubmitglieder bewerben sich mit vollständiger Mappe. Inserat und Leads kosten Sie nichts, eine Erfolgsvergütung fällt nur bei unterschriebenem Mietvertrag an.',
       chips: ['Kostenlos inserieren', 'Kostenlose Leads', 'Exklusiv ganz oben'],
+      working: '3 Agenturen aus Berlin arbeiten bereits mit uns',
     },
     partner: 'Kostenlos inserieren',
     compare: {
@@ -119,7 +121,7 @@ const COPY = {
       title: 'Fünf Schritte,', accent: 'nichts im Voraus.',
       items: [
         ['01', 'Kostenlos registrieren', 'Als Agentur oder selbstständiger Makler. Keine Anmeldegebühr, kein Abonnement, keine Laufzeit.'],
-        ['02', 'Die Wohnung zuerst bei uns', 'Schicken Sie uns das Exposé oder einen Link. Sie erscheint bei book.immo vor jedem Portal.'],
+        ['02', 'Die Wohnung zuerst bei uns', 'Fügen Sie das Exposé ein oder laden Sie das PDF hoch. Wir füllen das Inserat aus, Sie prüfen es, fügen Fotos hinzu und veröffentlichen.'],
         ['03', 'Exklusiv markiert, ganz oben', 'Mitglieder sehen sie zuerst in der Suche, auf der Karte und in ihren Alerts und bewerben sich mit vollständiger Mappe.'],
         ['04', 'Besichtigung und Vertrag bleiben bei Ihnen', 'Sie führen beides genau wie heute durch. Wir halten den Bewerber informiert und sorgen für Pünktlichkeit.'],
         ['05', 'Vermietet? Dann braucht es kein Portal', 'Kommt der Mietvertrag über den Club zustande, geht die Wohnung nie auf ein Portal. Sonst inserieren Sie sie danach wie gewohnt.'],
@@ -148,7 +150,7 @@ const COPY = {
         ['Können auch selbstständige Makler mitmachen?', 'Ja. Agenturen und selbstständige Makler registrieren sich auf dieselbe Weise.'],
         ['Wer führt die Besichtigung durch und schließt den Vertrag?', 'Sie, genau wie bisher. Wir bereiten den Bewerber vor, bestätigen den Termin und sorgen für Pünktlichkeit.'],
         ['Wie steht es um den Datenschutz?', 'Mitglieder willigen ein, dass ihre Mappe an die Agentur weitergegeben wird, bei der sie sich bewerben.'],
-        ['Wie schicken wir Ihnen eine Wohnung?', 'Schicken Sie das Exposé oder einen Link an hello@book.immo. Die erste Wohnung richten wir in einem kurzen Gespräch mit Ihnen ein.'],
+        ['Wie schicken wir Ihnen eine Wohnung?', 'In Ihrem Arbeitsbereich: Exposé-Text oder Link einfügen oder das PDF hochladen. Wir machen daraus ein Inserat, Sie prüfen es, fügen Fotos hinzu und veröffentlichen.'],
       ],
     },
     closing: {
@@ -222,6 +224,17 @@ function Hero({ t }) {
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 30 }}>
           <Button href={langHref('agent-sign-up')} tone="orange">{t.partner}</Button>
           <Button href="mailto:hello@book.immo" tone="light">hello@book.immo</Button>
+        </div>
+        {/* the three agencies that already work with the club; their names go in once they agree */}
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', justifyContent: 'center', marginTop: 32, padding: '12px 20px', borderRadius: 16, backgroundColor: '#fff', border: '1px solid rgba(25,26,32,0.1)', boxShadow: '0 10px 26px rgba(25,26,32,0.07)' }}>
+          <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+            {[0, 1, 2].map((index) => (
+              <span key={index} style={{ width: 40, height: 40, marginLeft: index ? -10 : 0, borderRadius: '50%', backgroundColor: CREAM, border: `2px solid ${ORANGE}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 21V5l8-2v18M12 9l8 2v10M2 21h20M7.5 8h1M7.5 12h1M7.5 16h1M15.5 14h1M15.5 17h1" /></svg>
+              </span>
+            ))}
+          </span>
+          <b style={{ fontFamily: FONT, fontSize: 15, color: INK }}>{t.hero.working}</b>
         </div>
         <AgencyArt name="journey" style={{ marginTop: 44 }} />
       </div>
