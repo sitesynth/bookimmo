@@ -103,6 +103,8 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
   const onHoverRef = useRef(onHover)
   const lastListingKeyRef = useRef('')
   const [mapError, setMapError] = useState('')
+  // true once the sources and layers exist; data that arrived earlier is applied then
+  const [ready, setReady] = useState(false)
 
   const validPoints = useMemo(
     () => listings.filter((listing) => Number.isFinite(listing.lat) && Number.isFinite(listing.lon)),
@@ -333,6 +335,7 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
             map.getCanvas().style.cursor = ''
             popup.remove()
           })
+          setReady(true)
         })
 
         mapRef.current = { map, mapboxgl }
@@ -361,7 +364,7 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
   }, [])
 
   useEffect(() => {
-    if (!mapRef.current?.map) return
+    if (!ready || !mapRef.current?.map) return
     const { map } = mapRef.current
 
     const syncMapData = () => {
@@ -382,7 +385,7 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
         const bounds = new mapRef.current.mapboxgl.LngLatBounds()
         validPoints.forEach((listing) => bounds.extend([listing.lon, listing.lat]))
         map.fitBounds(bounds, {
-          padding: { top: 36, right: 36, bottom: 36, left: 36 },
+          padding: { top: 64, right: 48, bottom: 48, left: 48 },
           maxZoom: validPoints.length === 1 ? 13.5 : 12.8,
           duration: fittedRef.current ? 550 : 0,
         })
@@ -404,14 +407,9 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
       }
     }
 
-    if (!map.isStyleLoaded()) {
-      map.once('load', syncMapData)
-      return undefined
-    }
-
     syncMapData()
     return undefined
-  }, [activeId, center, pointsById, validPoints])
+  }, [activeId, center, pointsById, ready, validPoints])
 
   useEffect(() => {
     if (!mapRef.current?.map || !activeId) return
