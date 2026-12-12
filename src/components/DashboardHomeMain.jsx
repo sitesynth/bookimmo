@@ -236,6 +236,7 @@ export default function DashboardHomeMain() {
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, lineHeight: 1.65, opacity: 0.82, marginTop: 10 }}>
             {t.readinessText}
           </p>
+          <CardArt name="readiness" style={{ marginTop: 18, marginBottom: 0 }} />
         </div>
       </section>
 

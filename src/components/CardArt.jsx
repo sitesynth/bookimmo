@@ -36,6 +36,20 @@ const ART = {
       <path d="M243 30l6 6 12-13" fill="none" stroke="#fff" strokeWidth="4" />
     </>
   ),
+  // what makes matches better: the place, the budget, the documents
+  readiness: (
+    <>
+      <path d="M26 118h268" stroke={LINE} strokeWidth="3" />
+      <path d="M70 110S42 82 42 62a28 28 0 0156 0c0 20-28 48-28 48z" fill={ORANGE} stroke={INK} strokeWidth="2.5" />
+      <circle cx="70" cy="62" r="10" fill="#fff" stroke={INK} strokeWidth="2.5" />
+      <circle cx="160" cy="76" r="34" fill="#fff" stroke={INK} strokeWidth="2.5" />
+      <circle cx="160" cy="76" r="25" fill={SOFT} />
+      <path d="M172 65c-10-9-24-3-24 11s14 20 24 11M142 72h20M142 81h18" fill="none" stroke={INK} strokeWidth="3.5" />
+      <path d="M222 28h38l20 20v62h-58z" fill="#fff" stroke={INK} strokeWidth="2.5" />
+      <path d="M260 28v20h20" fill="none" stroke={INK} strokeWidth="2.5" />
+      <path d="M234 62h34M234 76h34M234 90h20" stroke={LINE} strokeWidth="6" />
+    </>
+  ),
   // a letter on its way
   applications: (
     <>
@@ -48,10 +62,10 @@ const ART = {
   ),
 }
 
-export default function CardArt({ name }) {
+export default function CardArt({ name, style }) {
   return (
     <svg viewBox="0 0 320 140" aria-hidden="true" preserveAspectRatio="xMidYMid slice" strokeLinecap="round" strokeLinejoin="round"
-      style={{ display: 'block', width: '100%', height: 140, marginBottom: 20, borderRadius: 14, backgroundColor: 'rgb(244,239,231)' }}>
+      style={{ display: 'block', width: '100%', height: 140, marginBottom: 20, borderRadius: 14, backgroundColor: 'rgb(244,239,231)', ...style }}>
       {ART[name]}
     </svg>
   )
