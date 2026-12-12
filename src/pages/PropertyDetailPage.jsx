@@ -5,6 +5,7 @@ import CabinetLayout from '../components/cabinet/CabinetLayout.jsx'
 import Is24MapView from '../components/maps/Is24MapView.jsx'
 import { useListingDetail } from '../hooks/useListingDetail.js'
 import { useTranslation } from '../hooks/useTranslation.js'
+import { toEnglish } from '../lib/listingDictionary.js'
 import { useApplications } from '../hooks/useApplications.js'
 import { buildListingDetailHref, parseListingDetailSlug } from '../lib/listingRouting.js'
 
@@ -65,7 +66,8 @@ export default function PropertyDetailPage() {
   const parsed = useMemo(() => parseListingDetailSlug(slug), [slug])
   const { property, loading, error } = useListingDetail(parsed)
   const { strings, busy } = useTranslation(property, lang)
-  const tr = (value) => strings[value] || t.labels[value] || value
+  // the fixed words come from a dictionary at once, title and description from the translator
+  const tr = (value) => strings[value] || (lang === 'de' ? t.labels[value] || value : toEnglish(value))
   const { createDraftApplication } = useApplications()
   const [photo, setPhoto] = useState(0)
 

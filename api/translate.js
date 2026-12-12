@@ -48,13 +48,10 @@ export default async function handler(req, res) {
   try {
     const detail = source === 'immowelt' ? await fetchImmoweltExpose(id) : await fetchIs24Expose(id)
     if (!detail) return res.status(404).json({ error: 'Nothing to translate' })
-    // every German string the page shows, each once: the page swaps them by their original
+    // only the free text: criteria and costs are fixed words, translated in the browser by a dictionary
     const wanted = [
       detail.title,
       ...(detail.textSections || []).flatMap((section) => (section.text ? [section.title, section.text] : [])),
-      ...(detail.topAttributes || []).flatMap((item) => [item.label, item.value]),
-      ...(detail.attributeGroups || []).flatMap((group) => [group.title, ...(group.items || []).flatMap((item) => [item.label, item.text])]),
-      ...(detail.priceInfo?.items || []).flatMap((item) => [item.label, item.value]),
     ]
     const originals = [...new Set(wanted.filter((text) => typeof text === 'string' && /\p{L}{2}/u.test(text)))].slice(0, 150)
     if (!originals.length) return res.status(404).json({ error: 'Nothing to translate' })
