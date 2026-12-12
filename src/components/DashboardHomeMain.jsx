@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import CabinetLayout from './cabinet/CabinetLayout.jsx'
-import CardArt from './CardArt.jsx'
+import CardArt, { ReadinessArt } from './CardArt.jsx'
 import LiveListingFeed from './listings/LiveListingFeed.jsx'
 import { useAuthUser } from '../hooks/useAuthUser.js'
 import { useProfile } from '../hooks/useProfile.js'
@@ -230,13 +230,10 @@ export default function DashboardHomeMain() {
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.7 }}>
             {t.readiness}
           </p>
-          <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 56, fontWeight: 700, marginTop: 10 }}>
-            {completionPercent}%
-          </p>
+          <ReadinessArt percent={completionPercent} />
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, lineHeight: 1.65, opacity: 0.82, marginTop: 10 }}>
             {t.readinessText}
           </p>
-          <CardArt name="readiness" style={{ marginTop: 18, marginBottom: 0 }} />
         </div>
       </section>
 

@@ -36,20 +36,6 @@ const ART = {
       <path d="M243 30l6 6 12-13" fill="none" stroke="#fff" strokeWidth="4" />
     </>
   ),
-  // what makes matches better: the place, the budget, the documents
-  readiness: (
-    <>
-      <path d="M26 118h268" stroke={LINE} strokeWidth="3" />
-      <path d="M70 110S42 82 42 62a28 28 0 0156 0c0 20-28 48-28 48z" fill={ORANGE} stroke={INK} strokeWidth="2.5" />
-      <circle cx="70" cy="62" r="10" fill="#fff" stroke={INK} strokeWidth="2.5" />
-      <circle cx="160" cy="76" r="34" fill="#fff" stroke={INK} strokeWidth="2.5" />
-      <circle cx="160" cy="76" r="25" fill={SOFT} />
-      <path d="M172 65c-10-9-24-3-24 11s14 20 24 11M142 72h20M142 81h18" fill="none" stroke={INK} strokeWidth="3.5" />
-      <path d="M222 28h38l20 20v62h-58z" fill="#fff" stroke={INK} strokeWidth="2.5" />
-      <path d="M260 28v20h20" fill="none" stroke={INK} strokeWidth="2.5" />
-      <path d="M234 62h34M234 76h34M234 90h20" stroke={LINE} strokeWidth="6" />
-    </>
-  ),
   // a letter on its way
   applications: (
     <>
@@ -62,11 +48,37 @@ const ART = {
   ),
 }
 
-export default function CardArt({ name, style }) {
+export default function CardArt({ name }) {
   return (
     <svg viewBox="0 0 320 140" aria-hidden="true" preserveAspectRatio="xMidYMid slice" strokeLinecap="round" strokeLinejoin="round"
-      style={{ display: 'block', width: '100%', height: 140, marginBottom: 20, borderRadius: 14, backgroundColor: 'rgb(244,239,231)', ...style }}>
+      style={{ display: 'block', width: '100%', height: 140, marginBottom: 20, borderRadius: 14, backgroundColor: 'rgb(244,239,231)' }}>
       {ART[name]}
+    </svg>
+  )
+}
+
+const HOUSE = 'M112 162V82L180 26l68 56v80z'
+
+// Line drawing for the dark panel: the home gets traced in orange as the profile fills up.
+export function ReadinessArt({ percent }) {
+  const value = Math.max(0, Math.min(100, Number(percent) || 0))
+  return (
+    <svg viewBox="0 0 360 176" role="img" aria-label={`${value}%`} fill="none" strokeLinecap="round" strokeLinejoin="round"
+      style={{ display: 'block', width: '100%', maxHeight: 220, marginTop: 10 }}>
+      <g stroke="rgba(255,255,255,0.22)" strokeWidth="1.5">
+        <path d="M8 162h344" />
+        <path d="M30 162v-36l28-22 28 22v36M46 162v-18h14v18" />
+        <path d="M284 162v-48h46v48M294 126h8M312 126h8M294 142h8M312 142h8" />
+        <path d="M266 162v-14M266 148c-9 0-12-8-9-14 2-6 6-12 9-12s7 6 9 12c3 6 0 14-9 14z" />
+        <circle cx="306" cy="40" r="14" />
+        <path d="M306 14v6M306 60v6M280 40h6M326 40h6M36 44c2-9 16-10 20-2 6-4 16 0 14 8H34c-6 0-5-7 2-6z" />
+      </g>
+      <path d={HOUSE} stroke="rgba(255,255,255,0.45)" strokeWidth="3" strokeDasharray="3 9" />
+      {value > 0 ? <path d={HOUSE} pathLength="100" stroke={ORANGE} strokeWidth="5" strokeDasharray={`${value} 100`} /> : null}
+      <circle cx="112" cy="162" r="5" fill={ORANGE} />
+      <text x="180" y="128" textAnchor="middle" fill="#fff" style={{ fontFamily: '"Lexend", sans-serif', fontSize: 38, fontWeight: 700 }}>
+        {value}%
+      </text>
     </svg>
   )
 }
