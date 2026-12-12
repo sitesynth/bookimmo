@@ -24,6 +24,7 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx'
 import TermsOfServicePage from './pages/TermsOfServicePage.jsx'
 import ImprintPage from './pages/ImprintPage.jsx'
 import BookmarkPage from './pages/BookmarkPage.jsx'
+import MessagesPage from './pages/MessagesPage.jsx'
 import AccountPage from './pages/AccountPage.jsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import UpdatePasswordPage from './pages/UpdatePasswordPage.jsx'
@@ -83,6 +84,7 @@ export default function App() {
       <Route path="/terms-of-service" element={<GeoLanguageRedirect path="/terms-of-service" />} />
       <Route path="/imprint" element={<GeoLanguageRedirect path="/imprint" />} />
       <Route path="/Bookmark" element={<GeoLanguageRedirect path="/Bookmark" />} />
+      <Route path="/messages" element={<GeoLanguageRedirect path="/messages" />} />
       <Route path="/account" element={<GeoLanguageRedirect path="/account" />} />
       <Route path="/forgot-password" element={<GeoLanguageRedirect path="/forgot-password" />} />
       <Route path="/update-password" element={<GeoLanguageRedirect path="/update-password" />} />
@@ -105,6 +107,7 @@ export default function App() {
         <Route path="terms-of-service" element={<TermsOfServicePage />} />
         <Route path="imprint" element={<ImprintPage />} />
         <Route path="Bookmark" element={<BookmarkPage />} />
+        <Route path="messages" element={<MessagesPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="update-password" element={<UpdatePasswordPage />} />
@@ -129,6 +132,7 @@ export default function App() {
         <Route path="terms-of-service" element={<TermsOfServicePage />} />
         <Route path="imprint" element={<ImprintPage />} />
         <Route path="Bookmark" element={<BookmarkPage />} />
+        <Route path="messages" element={<MessagesPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="update-password" element={<UpdatePasswordPage />} />
@@ -153,6 +157,7 @@ export default function App() {
         <Route path="terms-of-service" element={<TermsOfServicePage />} />
         <Route path="imprint" element={<ImprintPage />} />
         <Route path="Bookmark" element={<BookmarkPage />} />
+        <Route path="messages" element={<MessagesPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="update-password" element={<UpdatePasswordPage />} />
@@ -177,6 +182,7 @@ export default function App() {
         <Route path="terms-of-service" element={<TermsOfServicePage />} />
         <Route path="imprint" element={<ImprintPage />} />
         <Route path="Bookmark" element={<BookmarkPage />} />
+        <Route path="messages" element={<MessagesPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="update-password" element={<UpdatePasswordPage />} />
@@ -201,6 +207,7 @@ export default function App() {
         <Route path="terms-of-service" element={<TermsOfServicePage />} />
         <Route path="imprint" element={<ImprintPage />} />
         <Route path="Bookmark" element={<BookmarkPage />} />
+        <Route path="messages" element={<MessagesPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="update-password" element={<UpdatePasswordPage />} />

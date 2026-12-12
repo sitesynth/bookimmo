@@ -15,6 +15,7 @@ function normalizeItem(item = {}) {
     assignedAgentId: item.assigned_agent_id || '',
     stage: item.stage || 'draft',
     stageUpdatedAt: item.stage_updated_at || '',
+    viewingAt: item.viewing_at || '',
     lastMessageAt: item.last_message_at || '',
     lastMessagePreview: item.last_message_preview || '',
     unreadCount: Number(item.unread_count || 0),
@@ -126,6 +127,7 @@ export function useAgentWorkspace(filters) {
           conversationState: updates.conversationState,
           unreadCount: updates.unreadCount,
           agentNote: updates.agentNote,
+          viewingAt: updates.viewingAt,
         }),
       })
 
@@ -134,6 +136,7 @@ export function useAgentWorkspace(filters) {
           ? {
               ...item,
               ...(updates.stage !== undefined ? { stage: updates.stage } : {}),
+              ...(updates.viewingAt !== undefined ? { viewingAt: updates.viewingAt } : {}),
               ...(updates.status !== undefined ? { status: updates.status } : {}),
               ...(updates.conversationState !== undefined ? { conversationState: updates.conversationState } : {}),
               ...(updates.unreadCount !== undefined ? { unreadCount: updates.unreadCount } : {}),

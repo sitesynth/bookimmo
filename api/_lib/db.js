@@ -377,6 +377,13 @@ async function createSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    -- chat inside the site: messages to the club have no application, only the member
+    ALTER TABLE public.application_messages ALTER COLUMN application_id DROP NOT NULL;
+    ALTER TABLE public.application_messages
+      ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES public.app_users(id) ON DELETE CASCADE,
+      ADD COLUMN IF NOT EXISTS is_unread_for_staff BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE public.applications ADD COLUMN IF NOT EXISTS viewing_at TIMESTAMPTZ;
+
     CREATE INDEX IF NOT EXISTS application_messages_application_id_idx
       ON public.application_messages (application_id, message_timestamp DESC);
 

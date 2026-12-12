@@ -6,6 +6,7 @@ import { usePropertiesByIds } from '../../hooks/usePropertiesByIds.js'
 import { useProfile } from '../../hooks/useProfile.js'
 import PropertyFacts from '../PropertyFacts.jsx'
 import { shortAddress } from '../../lib/listingLabels.js'
+import { Conversation } from '../messages/Inbox.jsx'
 
 const STOCK_IMGS = [
   '/assets/images/YB8HvCRaMzDFv3gr1oraLARMV10.jpg',
@@ -37,7 +38,6 @@ const COPY = {
     draft: 'Draft',
     stages: { submitted: 'Sent to the club', queued_for_agent: 'With your agent' },
     provider: 'Provider', agent: 'Bookimmo agent', inbound: 'Inbound', outbound: 'Outbound',
-    noText: 'No message text.', attachment: (n) => `Attachment ${n}`,
     emptyEyebrow: 'Applications', emptyTitle: 'No applications yet',
     emptyBody: 'Click Apply on a listing in search. This page then shows its status, messages, timeline, cover letter and documents.',
     browse: 'Browse properties',
@@ -68,7 +68,7 @@ const COPY = {
     activity: 'Application activity', history: 'History and messaging',
     messages: 'Messages', timeline: 'Timeline',
     loadingAct: 'Loading application activity…',
-    noMessages: 'No messages yet. Replies will appear here as soon as they arrive.',
+    noMessages: 'Send the application to the club first, then you can write to your agent here.',
     noEvents: 'No timeline events yet. Sent applications and replies will show up here.',
     letterSaved: 'Application letter saved.', letterFail: 'Could not generate a cover letter.',
     letterFallback: 'Cover letter generated from the standard template.', letterDone: (l) => `Cover letter generated in ${l}.`,
@@ -83,7 +83,6 @@ const COPY = {
       documents_requested: 'Unterlagen angefragt', accepted: 'Zugesagt', rejected: 'Abgelehnt',
     },
     provider: 'Anbieter', agent: 'Bookimmo-Agent', inbound: 'Eingehend', outbound: 'Ausgehend',
-    noText: 'Kein Nachrichtentext.', attachment: (n) => `Anhang ${n}`,
     emptyEyebrow: 'Bewerbungen', emptyTitle: 'Noch keine Bewerbungen',
     emptyBody: 'Klicke in der Suche bei einer Wohnung auf Bewerben. Hier siehst du dann Status, Nachrichten, Verlauf, Anschreiben und Unterlagen.',
     browse: 'Wohnungen ansehen',
@@ -114,7 +113,7 @@ const COPY = {
     activity: 'Aktivität zur Bewerbung', history: 'Verlauf und Nachrichten',
     messages: 'Nachrichten', timeline: 'Verlauf',
     loadingAct: 'Aktivität wird geladen…',
-    noMessages: 'Noch keine Nachrichten. Antworten erscheinen hier, sobald sie eintreffen.',
+    noMessages: 'Sende die Bewerbung zuerst an den Club, dann kannst du hier deinem Agenten schreiben.',
     noEvents: 'Noch keine Verlaufseinträge. Gesendete Bewerbungen und Antworten erscheinen hier.',
     letterSaved: 'Anschreiben gespeichert.', letterFail: 'Anschreiben konnte nicht erstellt werden.',
     letterFallback: 'Anschreiben aus der Standardvorlage erstellt.', letterDone: (l) => `Anschreiben auf ${l} erstellt.`,
@@ -244,58 +243,6 @@ function ThreadMetaCard({ label, value, accent = 'rgb(248,246,241)' }) {
     <div style={{ padding: 16, borderRadius: 18, backgroundColor: accent, border: '1px solid rgba(25,26,32,0.06)' }}>
       <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.5)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</p>
       <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600, color: 'rgb(25,26,32)', marginTop: 8, lineHeight: 1.5 }}>{value || '—'}</p>
-    </div>
-  )
-}
-
-function MessageCard({ message }) {
-  const t = useT()
-  const inbound = message.direction === 'inbound'
-  return (
-    <div
-      style={{
-        padding: 16,
-        borderRadius: 18,
-        backgroundColor: inbound ? 'rgb(248,246,241)' : 'rgba(25,26,32,0.04)',
-        border: `1px solid ${inbound ? 'rgba(25,26,32,0.08)' : 'rgba(25,26,32,0.06)'}`,
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
-        <div>
-          <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 700, color: 'rgb(25,26,32)' }}>
-            {message.senderName || (inbound ? t.provider : t.agent)}
-          </p>
-          <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.54)', marginTop: 4 }}>
-            {inbound ? t.inbound : t.outbound} · {formatDateTime(message.messageTimestamp, t.locale)}
-          </p>
-        </div>
-        {message.isUnreadForClient && inbound ? <UnreadPill count={1} /> : null}
-      </div>
-      <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.7, color: 'rgba(25,26,32,0.76)', marginTop: 12, whiteSpace: 'pre-wrap' }}>
-        {message.bodyText || t.noText}
-      </p>
-      {message.attachments?.length ? (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-          {message.attachments.map((attachment, index) => (
-            <span
-              key={`${attachment.name || attachment.url || index}`}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                borderRadius: 999,
-                padding: '8px 10px',
-                backgroundColor: 'white',
-                border: '1px solid rgba(25,26,32,0.08)',
-                fontFamily: '"Lexend", sans-serif',
-                fontSize: 12,
-                color: 'rgb(25,26,32)',
-              }}
-            >
-              {attachment.name || attachment.url || t.attachment(index + 1)}
-            </span>
-          ))}
-        </div>
-      ) : null}
     </div>
   )
 }
@@ -697,7 +644,7 @@ export default function ApplicationsShell() {
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <StepPill active={threadTab === 'messages'} done={Boolean(thread.messages.length)} onClick={() => setThreadTab('messages')}>
-                    {t.messages} {thread.messages.length ? `(${thread.messages.length})` : ''}
+                    {t.messages}
                   </StepPill>
                   <StepPill active={threadTab === 'timeline'} done={Boolean(thread.events.length)} onClick={() => setThreadTab('timeline')}>
                     {t.timeline} {thread.events.length ? `(${thread.events.length})` : ''}
@@ -717,17 +664,11 @@ export default function ApplicationsShell() {
                 </div>
               ) : null}
 
-              {!threadLoading && threadTab === 'messages' ? (
-                <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {thread.messages.length ? thread.messages.map((message) => (
-                    <MessageCard key={message.id} message={message} />
-                  )) : (
-                    <div style={{ padding: 18, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
-                      <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>
-                        {t.noMessages}
-                      </p>
-                    </div>
-                  )}
+              {threadTab === 'messages' ? (
+                <div style={{ marginTop: 18 }}>
+                  {(activeApplication?.status || 'draft') === 'draft'
+                    ? <p style={{ padding: 18, borderRadius: 18, backgroundColor: 'rgb(248,246,241)', fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>{t.noMessages}</p>
+                    : <Conversation key={selectedApplication.id} thread={String(selectedApplication.id)} lang={lang === 'de' ? 'de' : 'en'} />}
                 </div>
               ) : null}
 

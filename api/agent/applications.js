@@ -79,7 +79,7 @@ export default async function handler(req, res) {
       `SELECT a.id, a.user_id, a.property_id, a.status, a.cover_message, a.source_channel,
               a.provider_source, a.provider_expose_id, a.provider_conversation_id,
               a.assigned_agent_id, a.stage, a.stage_updated_at, a.last_message_at,
-              a.last_message_preview, a.unread_count, a.conversation_state,
+              a.last_message_preview, a.unread_count, a.conversation_state, a.viewing_at,
               a.created_at, a.updated_at,
               u.email AS client_email,
               COALESCE(NULLIF(TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')), ''), u.name, u.email) AS client_name,
@@ -158,7 +158,11 @@ export default async function handler(req, res) {
       conversationState = null,
       unreadCount = null,
       agentNote = null,
+      viewingAt = null,
     } = req.body || {}
+
+    const viewing = viewingAt ? new Date(viewingAt) : null
+    if (viewing && !(viewing.getTime() > Date.now())) return res.status(400).json({ error: 'viewingAt must be in the future' })
 
     if (!id) return res.status(400).json({ error: 'id is required' })
 
@@ -173,6 +177,7 @@ export default async function handler(req, res) {
            status = COALESCE($4, status),
            conversation_state = COALESCE($5, conversation_state),
            unread_count = COALESCE($6, unread_count),
+           viewing_at = COALESCE($7, viewing_at),
            updated_at = NOW()
        WHERE id = $1 AND assigned_agent_id = $2
        RETURNING id`,
@@ -182,7 +187,8 @@ export default async function handler(req, res) {
         normalizeStage(stage),
         status ? String(status).trim().toLowerCase() : null,
         conversationState ? String(conversationState).trim().toLowerCase() : null,
-        Number.isFinite(Number(unreadCount)) ? Number(unreadCount) : null,
+        unreadCount !== null && Number.isFinite(Number(unreadCount)) ? Number(unreadCount) : null,
+        viewing ? viewing.toISOString() : null,
       ],
     )
 
@@ -207,7 +213,17 @@ export default async function handler(req, res) {
       )
     }
 
-    if (normalizeStage(stage) && normalizeStage(stage) !== before) await notifyStage(String(id), normalizeStage(stage))
+    if (viewing) {
+      const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Berlin' }).format(viewing)
+      await query(
+        `INSERT INTO public.application_events (id, application_id, event_type, event_source, actor_role, title, body, payload, occurred_at, created_at)
+         VALUES ($1, $2, 'viewing', 'agent_workspace', 'bookimmo_agent', 'Viewing', $3, '{}'::jsonb, NOW(), NOW())`,
+        [newId(), String(id), `${when} (Berlin time)`],
+      )
+    }
+
+    // a new date is news even when the stage was already "confirmed"
+    if (normalizeStage(stage) && (viewing || normalizeStage(stage) !== before)) await notifyStage(String(id), normalizeStage(stage))
 
     return res.status(200).json({ ok: true })
   }

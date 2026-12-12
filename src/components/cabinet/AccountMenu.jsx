@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import AccountSettingsModal from './AccountSettingsModal.jsx'
+import NotificationBell from '../messages/NotificationBell.jsx'
 
 const FONT = '"Lexend", sans-serif'
 const INK = 'rgb(25,26,32)'
@@ -49,11 +50,14 @@ export default function AccountMenu({ lang, email, name, onSignOut }) {
   }, [open])
 
   return (
+    // one capsule: the bell on the left, the account menu on the right
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, padding: 4, borderRadius: 999, border: '1px solid rgba(25,26,32,0.1)', background: '#fff' }}>
+    <NotificationBell lang={lang === 'de' ? 'de' : 'en'} />
     <div ref={ref} style={{ position: 'relative', flexShrink: 0 }}>
       <style>{`.acc-item:hover { background: rgb(248,246,241) !important; }`}</style>
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-haspopup="menu" aria-label={t.menu}
-        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px 4px 4px', borderRadius: 999, border: '1px solid rgba(25,26,32,0.1)', background: '#fff', color: INK, cursor: 'pointer' }}>
-        <Avatar initial={initial} size={36} />
+        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 8px 0 0', borderRadius: 999, border: 'none', background: 'none', color: INK, cursor: 'pointer' }}>
+        <Avatar initial={initial} size={40} />
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d={open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} /></svg>
       </button>
 
@@ -82,6 +86,7 @@ export default function AccountMenu({ lang, email, name, onSignOut }) {
       {settings ? (
         <AccountSettingsModal lang={lang} email={email} onClose={closeSettings} onDeleted={() => { setSettings(false); onSignOut() }} />
       ) : null}
+    </div>
     </div>
   )
 }

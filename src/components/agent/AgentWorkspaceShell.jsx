@@ -6,6 +6,9 @@ import { apiRequest } from '../../lib/api.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
 import { DocumentList } from '../profile/DocumentsPanel.jsx'
 import { CSS, Heading, Icon, ui } from '../profile/ui.jsx'
+import Select from '../profile/Select.jsx'
+import { Conversation } from '../messages/Inbox.jsx'
+import { refreshInbox } from '../../hooks/useInbox.js'
 
 const STAGES = ['queued_for_agent', 'contact_sent', 'reply_received', 'documents_requested', 'viewing_requested', 'viewing_confirmed', 'accepted', 'rejected']
 
@@ -40,6 +43,46 @@ const COPY = {
     cat: { schufa: 'SCHUFA', income: 'Einkommen', identity: 'Ausweis', rent_proof: 'Mietzahlungen', recommendation: 'Empfehlung' },
     stages: { submitted: 'Neu', queued_for_agent: 'Neu', contact_sent: 'Anfrage gesendet', reply_received: 'Antwort erhalten', documents_requested: 'Unterlagen angefragt', viewing_requested: 'Besichtigung angefragt', viewing_confirmed: 'Besichtigung bestätigt', accepted: 'Zusage', rejected: 'Absage' },
   },
+}
+
+const VIEWING = {
+  en: { title: 'Viewing', day: 'Day', time: 'Time', set: 'Fix the viewing', done: 'Sent to the client', chat: 'Messages with the client' },
+  de: { title: 'Besichtigung', day: 'Tag', time: 'Uhrzeit', set: 'Termin festlegen', done: 'An den Kunden gesendet', chat: 'Nachrichten mit dem Kunden' },
+}
+const TIMES = Array.from({ length: 25 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).map((value) => ({ value, label: value }))
+
+// the next 45 days, as the agent's own calendar day
+const days = (lang) => Array.from({ length: 45 }, (_, i) => {
+  const date = new Date()
+  date.setDate(date.getDate() + i + 1)
+  const pad = (n) => String(n).padStart(2, '0')
+  return { value: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`, label: date.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long' }) }
+})
+
+function Viewing({ application, lang, saving, onSet }) {
+  const t = VIEWING[lang]
+  const [day, setDay] = useState('')
+  const [time, setTime] = useState('')
+  const [done, setDone] = useState(false)
+  const current = application.viewingAt ? new Date(application.viewingAt).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'full', timeStyle: 'short' }) : ''
+
+  async function submit() {
+    const result = await onSet(new Date(`${day}T${time}`).toISOString())
+    if (result.ok) { setDone(true); refreshInbox() }
+  }
+
+  return (
+    <section className="ag-card">
+      <Heading icon="calendar">{t.title}</Heading>
+      {current ? <p style={{ fontSize: 15, fontWeight: 600, marginBottom: 12 }}>{current}</p> : null}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+        <div style={{ flex: '1 1 200px' }}><Select label={t.day} value={day} options={days(lang)} onChange={(value) => { setDay(value); setDone(false) }} placeholder={t.day} /></div>
+        <div style={{ flex: '0 1 140px' }}><Select label={t.time} value={time} options={TIMES} onChange={(value) => { setTime(value); setDone(false) }} placeholder={t.time} /></div>
+        <button type="button" className="pk-primary" disabled={saving || !day || !time} onClick={submit}>{t.set}</button>
+      </div>
+      {done ? <p style={{ fontSize: 13, color: ui.muted, marginTop: 10 }}>{t.done}</p> : null}
+    </section>
+  )
 }
 
 const langOf = (pathname) => (/^\/de(\/|$)/.test(pathname) ? 'de' : 'en')
@@ -179,6 +222,13 @@ export default function AgentWorkspaceShell() {
                 <button key={stage} type="button" className="pk-chip" disabled={saving} aria-pressed={selected.stage === stage} onClick={() => updateApplication(selected.id, { stage })}>{t.stages[stage]}</button>
               ))}
             </div>
+          </section>
+
+          <Viewing key={selected.id} application={selected} lang={lang} saving={saving} onSet={(viewingAt) => updateApplication(selected.id, { stage: 'viewing_confirmed', viewingAt })} />
+
+          <section className="ag-card">
+            <Heading icon="letter">{VIEWING[lang].chat}</Heading>
+            <Conversation thread={String(selected.id)} lang={lang} height={300} />
           </section>
 
           <section className="ag-card">

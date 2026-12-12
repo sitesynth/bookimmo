@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import CabinetLayout from './cabinet/CabinetLayout.jsx'
 import CardArt, { ReadinessArt } from './CardArt.jsx'
 import LiveListingFeed from './listings/LiveListingFeed.jsx'
+import DashboardInbox from './messages/DashboardInbox.jsx'
 import { useAuthUser } from '../hooks/useAuthUser.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useFavorites } from '../hooks/useFavorites.js'
@@ -247,6 +248,8 @@ export default function DashboardHomeMain() {
         <StatCard label={t.applications} value={String(applicationCount)} hint={t.drafts(draftCount)} />
         <StatCard label={t.focus} value={profile?.currentCity?.trim() || '–'} accent="rgb(244,239,231)" hint={t.focusHint} />
       </section>
+
+      {isAuthenticated ? <DashboardInbox lang={lang === 'de' ? 'de' : 'en'} /> : null}
 
       <section style={{
         display: 'grid',
