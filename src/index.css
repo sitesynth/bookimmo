@@ -45,3 +45,6 @@ body,
 
 /* Anchored sections stop below the fixed header instead of under it. */
 #how-it-works, #membership, #agencies { scroll-margin-top: 110px; }
+
+/* a headline never breaks in the middle of a sentence when the whole sentence can move down */
+h1 > span.framer-text, h2 > span.framer-text, .sentence { display: inline-block; }

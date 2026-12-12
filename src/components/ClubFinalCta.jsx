@@ -43,7 +43,7 @@ export default function ClubFinalCta() {
       >
         <HolidayDecor panel={panel} />
         <h3 style={{ margin: 0, fontFamily: FONT, fontSize: 'clamp(30px, 4.6vw, 52px)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.025em', textWrap: 'balance' }}>
-          {t.title}
+          {t.title.split(/(?<=[.?!])\s+/).map((part) => <React.Fragment key={part}><span className="sentence">{part}</span>{' '}</React.Fragment>)}
         </h3>
         <p style={{ margin: '16px auto 0', maxWidth: 480, fontFamily: FONT, fontSize: 'clamp(16px, 1.8vw, 18px)', lineHeight: 1.5, color: 'rgba(255,255,255,0.86)', textWrap: 'balance' }}>
           {t.text}
