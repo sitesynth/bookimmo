@@ -26,7 +26,7 @@ const COPY = {
     apply: 'Bewerben', applyNote: 'Der Club sendet deine Bewerbung an die Agentur.',
     address: 'Adresse auf Anfrage', description: 'Beschreibung', details: 'Details', price: 'Preisdetails',
     contact: 'Agentur', map: 'Auf der Karte', photo: (n) => `Foto ${n}`, yes: 'Ja',
-    labels: { Price: 'Preis', Rooms: 'Zimmer', Area: 'Fläche', Availability: 'Verfügbar ab', 'On request': 'Auf Anfrage', 'Price on request': 'Preis auf Anfrage', 'Listing facts': 'Eckdaten', Description: 'Beschreibung' },
+    labels: { Price: 'Preis', Rooms: 'Zimmer', Area: 'Fläche', Availability: 'Verfügbar ab', 'On request': 'Auf Anfrage', 'Price on request': 'Preis auf Anfrage', 'Cold rent': 'Kaltmiete', 'Warm rent': 'Warmmiete', Deposit: 'Kaution', 'Listing facts': 'Eckdaten', Description: 'Beschreibung' },
   },
 }
 

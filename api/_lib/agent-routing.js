@@ -24,7 +24,7 @@ export async function pickAssignedAgent({ providerSource = '', providerExposeId 
   if (!resolvedExternalId) return null
 
   const listingResult = await query(
-    `SELECT source, external_id, address, postcode, district
+    `SELECT source, external_id, address, postcode, district, agent_user_id
      FROM public.listings_cache
      WHERE (
        $1 <> '' AND lower(source) = $1 AND external_id = $2
@@ -37,6 +37,8 @@ export async function pickAssignedAgent({ providerSource = '', providerExposeId 
   )
 
   const listing = listingResult.rows[0] || {}
+  // an application for an agency's own flat goes to the agent who added it
+  if (listing.agent_user_id) return { userId: listing.agent_user_id }
   const { districtSlug, citySlug } = deriveCityHint(listing)
 
   const candidates = await query(

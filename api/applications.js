@@ -38,7 +38,7 @@ export default async function handler(req, res) {
     const normalizedProviderSource = providerSource ? String(providerSource).trim().toLowerCase() : null
     const normalizedProviderExposeId = providerExposeId
       ? String(providerExposeId).trim()
-      : (normalizedProviderSource === 'is24' || normalizedProviderSource === 'immowelt' ? normalizedPropertyId : null)
+      : (['is24', 'immowelt', 'agency'].includes(normalizedProviderSource) ? normalizedPropertyId : null)
 
     // pressing "Apply" again must not turn a sent application back into a draft
     await query(

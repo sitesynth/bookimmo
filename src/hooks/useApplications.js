@@ -49,7 +49,7 @@ function inferProviderExposeId(property = {}) {
   const source = String(property.source || '').trim().toLowerCase()
   const rawId = String(property.id || property.externalId || '').trim()
   if (!source || !rawId) return ''
-  if (source === 'is24' || source === 'immowelt') return rawId
+  if (source === 'is24' || source === 'immowelt' || source === 'agency') return rawId
   return ''
 }
 

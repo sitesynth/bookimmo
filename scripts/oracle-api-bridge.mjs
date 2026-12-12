@@ -12,6 +12,8 @@ import applicationsHandler from '../api/applications.js'
 import messagesHandler from '../api/messages.js'
 import translateHandler from '../api/translate.js'
 import agentApproveHandler from '../api/agent/approve.js'
+import agentListingHandler from '../api/agent/listing.js'
+import listingDetailHandler from '../api/listing-detail.js'
 import favoritesHandler from '../api/favorites.js'
 import formsSubmitHandler from '../api/forms/submit.js'
 import listingLookupHandler from '../api/listings/by-ids.js'
@@ -36,6 +38,8 @@ const app = express()
 const port = Number(process.env.BOOKIMMO_BRIDGE_PORT || 8789)
 
 app.set('trust proxy', true)
+// an exposé as PDF is bigger than anything else sent here
+app.use('/api/agent/listing', express.json({ limit: '6mb' }))
 app.use(express.json({ limit: '2mb' }))
 
 app.use((req, _res, next) => {
@@ -80,6 +84,8 @@ app.all('/api/applications', wrap(applicationsHandler))
 app.all('/api/messages', wrap(messagesHandler))
 app.all('/api/translate', wrap(translateHandler))
 app.all('/api/agent/approve', wrap(agentApproveHandler))
+app.all('/api/agent/listing', wrap(agentListingHandler))
+app.all('/api/listing-detail', wrap(listingDetailHandler))
 app.all('/api/applications-thread', wrap(applicationsThreadHandler))
 app.all('/api/applications-link-thread', wrap(applicationsLinkThreadHandler))
 app.all('/api/applications-sync', wrap(applicationsSyncHandler))

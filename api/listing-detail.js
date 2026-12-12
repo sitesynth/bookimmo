@@ -1,4 +1,6 @@
 import { fetchIs24Expose } from './_lib/is24.js'
+import { agencyDetail } from './_lib/agency-listings.js'
+import { proxyToBridge } from './_lib/bridge.js'
 import { fetchImmoweltExpose } from './_lib/immowelt.js'
 
 export default async function handler(req, res) {
@@ -10,6 +12,13 @@ export default async function handler(req, res) {
   }
 
   try {
+    // an agency's own flat lives in our database, behind the bridge
+    if (source === 'agency') {
+      if (await proxyToBridge(req, res)) return
+      const detail = await agencyDetail(id)
+      return detail ? res.status(200).json(detail) : res.status(404).json({ error: 'not_found' })
+    }
+
     if (source === 'is24') {
       const detail = await fetchIs24Expose(id)
       res.setHeader('Access-Control-Allow-Origin', '*')

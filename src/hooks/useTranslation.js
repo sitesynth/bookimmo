@@ -10,10 +10,12 @@ export function useTranslation(property, lang) {
   const [busy, setBusy] = useState(false)
   const id = property?.id || ''
   const source = property?.source || ''
+  // an agency's flat comes with its English already written
+  const own = property?.translations
 
   useEffect(() => {
     setBusy(false)
-    if (!id || lang === 'de') return undefined
+    if (!id || own || lang === 'de') return undefined
     let alive = true
     async function load() {
       const { available } = await apiRequest('/api/translate')
@@ -24,7 +26,8 @@ export function useTranslation(property, lang) {
     }
     load().catch(() => {}).finally(() => { if (alive) setBusy(false) })
     return () => { alive = false }
-  }, [id, source, lang])
+  }, [id, source, lang, own])
 
+  if (own) return { strings: lang === 'de' ? NONE : own, busy: false }
   return { strings: lang !== 'de' && done.id === id ? done.strings : NONE, busy }
 }
