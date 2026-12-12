@@ -8,6 +8,7 @@ import DocumentsPanel from './DocumentsPanel.jsx'
 import Select from './Select.jsx'
 import { countries } from './countries.js'
 import { citiesOf } from './cities.js'
+import StreetInput from './StreetInput.jsx'
 import { Budget, CSS, Chips, Heading, Icon, Label, MoveInDate, Stepper, ui } from './ui.jsx'
 
 const COPY = {
@@ -336,7 +337,7 @@ export default function ProfileShell() {
                     <PickField label={t.nationality}><Select label={t.nationality} value={profile.nationality} options={countries(lang)} onChange={(value) => updateField('nationality', value)} placeholder={t.select} search={t.search} /></PickField>
                     <PickField label={t.country}><Select label={t.country} value={profile.currentCountry} options={countries(lang).map((item) => ({ value: item.code, label: item.label }))} onChange={(value) => { updateField('currentCountry', value); if (value !== profile.currentCountry) updateField('currentCity', '') }} placeholder={t.select} search={t.search} /></PickField>
                     <PickField label={t.city}><Select label={t.city} value={profile.currentCity} options={citiesOf(profile.currentCountry)} onChange={(value) => updateField('currentCity', value)} placeholder={t.select} search={t.searchCity} custom={t.ownCity} /></PickField>
-                    <div style={{ gridColumn: '1 / -1' }}><Label label={t.address}><input className="pk-input" autoComplete="street-address" value={profile.currentAddress} onChange={(e) => updateField('currentAddress', e.target.value)} /></Label></div>
+                    <div style={{ gridColumn: '1 / -1' }}><PickField label={t.address}><StreetInput label={t.address} value={profile.currentAddress} onChange={(value) => updateField('currentAddress', value)} city={profile.currentCity} country={profile.currentCountry || 'DE'} /></PickField></div>
                     <PickField label={t.occupation}><Select label={t.occupation} value={profile.occupation} options={JOBS[lang === 'de' ? 'de' : 'en'].map((name) => ({ value: name, label: name }))} onChange={(value) => updateField('occupation', value)} placeholder={t.select} search={t.searchJob} custom={t.ownCity} /></PickField>
                     <Label label={t.income}><input className="pk-input" inputMode="numeric" value={profile.monthlyNetIncome} onChange={(e) => updateField('monthlyNetIncome', e.target.value.replace(/\D/g, ''))} /></Label>
                   </div>
