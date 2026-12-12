@@ -63,7 +63,7 @@ export default function ClubFooter() {
   const home = `/${lang}`
 
   return (
-    <footer style={{ width: '100%', alignSelf: 'stretch', boxSizing: 'border-box', backgroundColor: 'rgb(236,230,219)', color: INK, padding: '32px clamp(20px, 4vw, 40px) 24px' }}>
+    <footer style={{ width: '100%', alignSelf: 'stretch', boxSizing: 'border-box', background: 'linear-gradient(180deg, rgba(255,253,248,0) 0%, rgba(245,241,234,0.72) 100%), #fff', color: INK, padding: '32px clamp(20px, 4vw, 40px) 24px' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         <Street />
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: '32px 0', borderBottom: '1px solid rgba(25,26,32,0.12)' }}>
