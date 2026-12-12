@@ -9,6 +9,7 @@ import { useSavedSearches } from '../hooks/useSavedSearches.js'
 import { buildListingDetailHref } from '../lib/listingRouting.js'
 import { formatPublished, formatRooms } from '../lib/listingLabels.js'
 import ExclusiveBadge from './listings/ExclusiveBadge.jsx'
+import OnlineTimer, { publishedAt } from './listings/OnlineTimer.jsx'
 import AuthGateModal from './AuthGateModal.jsx'
 import Is24MapView from './maps/Is24MapView.jsx'
 
@@ -235,12 +236,28 @@ function PagerCompact({ current, last, onPage, t }) {
   )
 }
 
+const PILL_ICONS = {
+  time: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+  rooms: <><path d="M3 18v-7.5h14a4 4 0 014 4V18M3 18h18M3 6v12" /><path d="M7 10.5V9h5v1.5" /></>,
+  area: <><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" /></>,
+  district: <><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.2" /></>,
+}
+
 function buildListingPreviewBadges(property, lang) {
   return [
-    formatRooms(property, lang),
-    property.areaLabel,
-    property.district || property.postcode,
-  ].filter(Boolean)
+    ['rooms', formatRooms(property, lang)],
+    ['area', property.areaLabel],
+    ['district', property.district || property.postcode],
+  ].filter(([, text]) => text)
+}
+
+function Pill({ icon, children }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', borderRadius: 999, padding: '6px 11px 6px 9px', border: '1px solid rgba(25,26,32,0.1)', backgroundColor: '#fff', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 12, whiteSpace: 'nowrap' }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgb(255,102,37)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>{PILL_ICONS[icon]}</svg>
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{children}</span>
+    </span>
+  )
 }
 
 function findMatchingLocationOption(query, options = [], fallbackOptions = []) {
@@ -269,6 +286,37 @@ function SearchWorkspaceCard({ children, style, className }) {
     >
       {children}
     </section>
+  )
+}
+
+// Rooms and budget in the search bar: a button in the site's style with its own list.
+function FilterMenu({ label, value, options }) {
+  const [open, setOpen] = useState(false)
+  const text = { fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgb(25,26,32)', cursor: 'pointer' }
+
+  return (
+    <div className="sm-menu" style={{ position: 'relative', flexShrink: 0 }}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
+      onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}>
+      <button type="button" aria-haspopup="true" aria-expanded={open}
+        // Safari does not focus buttons on click, and without focus the menu could not close on blur
+        onClick={(event) => { event.currentTarget.focus(); setOpen((current) => !current) }}
+        style={{ ...text, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%', height: 56, padding: '0 14px', borderRadius: 4, border: value ? '1px solid rgb(25,26,32)' : '1px solid rgba(25,26,32,0.12)', background: '#fff', fontWeight: value ? 600 : 400, whiteSpace: 'nowrap' }}>
+        {value || label}
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d={open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} /></svg>
+      </button>
+      {open ? (
+        <div style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 20, minWidth: '100%', padding: 6, borderRadius: 8, border: '1px solid rgba(25,26,32,0.1)', background: '#fff', boxShadow: '0 18px 42px rgba(25,26,32,0.14)' }}>
+          {options.map((option) => (
+            <button key={option.label} type="button" aria-pressed={option.active}
+              onClick={(event) => { event.currentTarget.focus(); option.onSelect(); setOpen(false) }}
+              style={{ ...text, display: 'block', width: '100%', textAlign: 'left', whiteSpace: 'nowrap', padding: '11px 12px', border: 'none', borderRadius: 4, background: option.active ? 'rgba(255,102,37,0.1)' : 'transparent', color: option.active ? 'rgb(255,102,37)' : text.color, fontWeight: option.active ? 600 : 400 }}>
+              {option.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -456,30 +504,16 @@ function ListingCard({
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {badges.map((badge) => (
-            <span
-              key={badge}
-              style={{
-                borderRadius: 999,
-                padding: '7px 10px',
-                backgroundColor: 'rgb(248,246,241)',
-                color: 'rgba(25,26,32,0.72)',
-                fontFamily: '"Lexend", sans-serif',
-                fontSize: 12,
-              }}
-            >
-              {badge}
-            </span>
-          ))}
+          {publishedAt(property.published, property.seenAt)
+            ? <OnlineTimer since={publishedAt(property.published, property.seenAt)} lang={lang} />
+            : <Pill icon="time">{formatPublished(property.published, lang) || t.recently}</Pill>}
+          {badges.map(([icon, text]) => <Pill key={icon} icon={icon}>{text}</Pill>)}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 'auto' }}>
           <div>
             <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: compact ? 20 : 22, fontWeight: 700, color: 'rgb(25,26,32)', whiteSpace: 'nowrap' }}>
               {property.priceLabel || t.priceOnRequest}
-            </p>
-            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', marginTop: 4 }}>
-              {formatPublished(property.published, lang) || t.recently}
             </p>
           </div>
           <div className="sm-cardactions" style={{ display: 'flex', gap: 10 }}>
@@ -901,6 +935,43 @@ export default function SearchMain() {
     setTimeout(() => navigate(`/${lang}/applications?application=${encodeURIComponent(result.id || '')}`), 500)
   }
 
+  // the club offer sits in the list, after the first row of homes
+  const promo = (
+    <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', padding: '18px 22px', borderRadius: 12, backgroundColor: 'rgba(255,102,37,0.07)', border: '1px solid rgba(255,102,37,0.18)' }}>
+      {isAuthenticated ? (
+        <>
+          <div>
+            <p style={{ margin: 0, fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>
+              {t.yourProfile}: {completionPercent}%
+            </p>
+            <p style={{ margin: '4px 0 0', fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>
+              {completionPercent >= 100 ? t.profileDone : t.profileTodo}
+            </p>
+          </div>
+          {completionPercent < 100 ? (
+            <Link to={`/${lang}/account`} className="btn-shine" style={{ display: 'inline-flex', alignItems: 'center', padding: '12px 22px', borderRadius: 4, backgroundColor: 'rgb(255,102,37)', color: '#fff', textDecoration: 'none', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600 }}>
+              {t.completeProfile}
+            </Link>
+          ) : null}
+        </>
+      ) : (
+        <>
+          <div>
+            <p style={{ margin: 0, fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>
+              {t.promoTitle}
+            </p>
+            <p style={{ margin: '4px 0 0', fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>
+              {t.promoText}
+            </p>
+          </div>
+          <Link to={`/${lang}/sign-up`} className="btn-shine" style={{ display: 'inline-flex', alignItems: 'center', padding: '12px 22px', borderRadius: 4, backgroundColor: 'rgb(255,102,37)', color: '#fff', textDecoration: 'none', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600 }}>
+            {t.join}
+          </Link>
+        </>
+      )}
+    </div>
+  )
+
   return (
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -910,14 +981,10 @@ export default function SearchMain() {
             .sm-top, .sm-main { grid-template-columns: minmax(0, 1fr) !important; }
           }
           @media (max-width: 700px) {
-            .sm-filtercard { padding: 16px !important; min-width: 0; }
-            .sm-filters { flex-direction: column; flex-wrap: nowrap !important; align-items: stretch !important; gap: 12px !important; }
-            .sm-filters > div { flex: 0 0 auto !important; min-width: 0; }
-            .sm-filters > div > p { margin-bottom: 6px !important; }
-            .sm-chips { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px !important; }
-            .sm-chips:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            .sm-chips > button { padding: 9px 4px !important; white-space: nowrap; }
-            .sm-reset { padding: 10px 16px !important; }
+            .sm-searchrow { flex-wrap: wrap; }
+            .sm-searchinput { flex: 1 1 calc(100% - 132px) !important; }
+            .sm-menu { order: 1; min-width: 0; flex: 1 1 calc(50% - 5px) !important; }
+            .sm-menu > button { padding: 0 10px !important; font-size: 13px !important; gap: 4px !important; }
             .sm-results { padding: 16px !important; }
             .sm-card .sm-cardimg { aspect-ratio: 1.8 / 1 !important; min-height: 0 !important; }
             .sm-card .sm-cardbody { padding: 16px !important; gap: 10px !important; }
@@ -941,8 +1008,9 @@ export default function SearchMain() {
                   gap: 12,
                 }}
               >
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <div className="sm-searchrow" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <div
+                    className="sm-searchinput"
                     style={{
                       flex: '1 1 0',
                       minWidth: 0,
@@ -981,6 +1049,17 @@ export default function SearchMain() {
                       }}
                     />
                   </div>
+
+                  <FilterMenu
+                    label={t.rooms}
+                    value={filters.roomsMin ? `${filters.roomsMin}+ ${t.rooms}` : ''}
+                    options={BEDROOM_OPTIONS.map((option) => ({ label: option.label, active: filters.roomsMin === option.min && filters.roomsMax === option.max, onSelect: () => setBedroom(option) }))}
+                  />
+                  <FilterMenu
+                    label={t.budget}
+                    value={filters.priceMin != null || filters.priceMax != null ? filters.priceLabel || t.budget : ''}
+                    options={PRICE_OPTIONS.map((option) => ({ label: option.label, active: filters.priceLabel === option.label || (!filters.priceLabel && option.label === t.anyBudget), onSelect: () => setPrice(option) }))}
+                  />
 
                   <button className="btn-shine"
                     type="button"
@@ -1043,101 +1122,20 @@ export default function SearchMain() {
                   </div>
                 ) : null}
 
+                {filters.text || filters.roomsMin || filters.priceMin != null || filters.priceMax != null ? (
+                  <button type="button" onClick={resetFilters}
+                    style={{ alignSelf: 'flex-start', border: 'none', padding: 0, background: 'none', color: 'rgba(25,26,32,0.62)', fontFamily: '"Lexend", sans-serif', fontSize: 13, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
+                    {t.reset}
+                  </button>
+                ) : null}
               </div>
 
 
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', padding: '18px 22px', borderRadius: 12, backgroundColor: 'rgba(255,102,37,0.07)', border: '1px solid rgba(255,102,37,0.18)' }}>
-              {isAuthenticated ? (
-                <>
-                  <div>
-                    <p style={{ margin: 0, fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>
-                      {t.yourProfile}: {completionPercent}%
-                    </p>
-                    <p style={{ margin: '4px 0 0', fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>
-                      {completionPercent >= 100 ? t.profileDone : t.profileTodo}
-                    </p>
-                  </div>
-                  {completionPercent < 100 ? (
-                    <Link to={`/${lang}/account`} className="btn-shine" style={{ display: 'inline-flex', alignItems: 'center', padding: '12px 22px', borderRadius: 4, backgroundColor: 'rgb(255,102,37)', color: '#fff', textDecoration: 'none', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600 }}>
-                      {t.completeProfile}
-                    </Link>
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <div>
-                    <p style={{ margin: 0, fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>
-                      {t.promoTitle}
-                    </p>
-                    <p style={{ margin: '4px 0 0', fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>
-                      {t.promoText}
-                    </p>
-                  </div>
-                  <Link to={`/${lang}/sign-up`} className="btn-shine" style={{ display: 'inline-flex', alignItems: 'center', padding: '12px 22px', borderRadius: 4, backgroundColor: 'rgb(255,102,37)', color: '#fff', textDecoration: 'none', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600 }}>
-                    {t.join}
-                  </Link>
-                </>
-              )}
             </div>
           </div>
         </div>
 
         <div className="sm-main" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <SearchWorkspaceCard className="sm-filtercard" style={{ padding: 20 }}>
-              <div className="sm-filters" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 28px', alignItems: 'flex-end' }}>
-                <div>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.62)', marginBottom: 8 }}>{t.rooms}</p>
-                  <div className="sm-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {BEDROOM_OPTIONS.map((option) => (
-                      <FilterChip
-                        key={option.label}
-                        active={filters.roomsMin === option.min && filters.roomsMax === option.max}
-                        onClick={() => setBedroom(option)}
-                      >
-                        {option.label}
-                      </FilterChip>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.62)', marginBottom: 8 }}>{t.budget}</p>
-                  <div className="sm-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {PRICE_OPTIONS.map((option) => (
-                      <FilterChip
-                        key={option.label}
-                        active={filters.priceLabel === option.label || (!filters.priceLabel && option.label === t.anyBudget)}
-                        onClick={() => setPrice(option)}
-                      >
-                        {option.label}
-                      </FilterChip>
-                    ))}
-                  </div>
-                </div>
-
-                <button className="sm-reset"
-                  type="button"
-                  onClick={resetFilters}
-                  style={{
-                    border: 'none',
-                    padding: '10px 4px',
-                    background: 'none',
-                    color: 'rgba(25,26,32,0.62)',
-                    fontFamily: '"Lexend", sans-serif',
-                    fontSize: 14,
-                    textDecoration: 'underline',
-                    textUnderlineOffset: 3,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {t.reset}
-                </button>
-              </div>
-            </SearchWorkspaceCard>
-
             {savedSearches.length ? (
               <SearchWorkspaceCard style={{ padding: 20 }}>
                 <p style={{ margin: '0 0 12px', fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.62)' }}>
@@ -1157,7 +1155,6 @@ export default function SearchMain() {
                 </div>
               </SearchWorkspaceCard>
             ) : null}
-          </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
@@ -1246,9 +1243,10 @@ export default function SearchMain() {
                         {t.empty}
                       </div>
                     ) : (
-                      enrichedListings.map((property) => (
+                      enrichedListings.map((property, index) => (
+                        <React.Fragment key={property.id}>
+                        {index === Math.min(3, enrichedListings.length - 1) ? promo : null}
                         <ListingCard
-                          key={property.id}
                           property={property}
                           onApply={handleApply}
                           onFavorite={handleFavorite}
@@ -1259,6 +1257,7 @@ export default function SearchMain() {
                           t={t}
                           active={String(property.id) === String(activeListing?.id)}
                         />
+                        </React.Fragment>
                       ))
                     )}
                   </div>

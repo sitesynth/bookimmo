@@ -395,7 +395,7 @@ export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLi
 
   const [cards, count, points] = await Promise.all([
     query(
-      `SELECT raw_payload, is_exclusive
+      `SELECT raw_payload, is_exclusive, imported_at
        FROM public.listings_cache
        WHERE ${sql}
        ORDER BY ${order}
@@ -414,7 +414,8 @@ export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLi
   ])
 
   return {
-    listings: cards.rows.map((row) => ({ ...(row.raw_payload || {}), exclusive: Boolean(row.is_exclusive) })),
+    // seenAt: when the portal label ("vor 9 Minuten") was read, so the page can keep counting from it
+    listings: cards.rows.map((row) => ({ ...(row.raw_payload || {}), exclusive: Boolean(row.is_exclusive), seenAt: row.imported_at })),
     total: count.rows[0]?.total || 0,
     mapListings: points.rows.map((row) => ({
       id: row.external_id,
