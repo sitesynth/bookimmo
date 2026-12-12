@@ -30,19 +30,114 @@ function readLang(pathname) {
   return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'de'
 }
 
+const COPY = {
+  en: {
+    locale: 'en-GB',
+    draft: 'Draft',
+    stages: {},
+    provider: 'Provider', agent: 'Bookimmo agent', inbound: 'Inbound', outbound: 'Outbound',
+    noText: 'No message text.', attachment: (n) => `Attachment ${n}`,
+    emptyEyebrow: 'Applications', emptyTitle: 'No applications yet',
+    emptyBody: 'Click Apply on a listing in search. This page then shows its status, messages, timeline, cover letter and documents.',
+    browse: 'Browse properties',
+    total: 'Total', totalHint: 'All applications and drafts.',
+    drafts: 'Drafts', draftsHint: 'Applications still being prepared.',
+    submitted: 'Submitted', submittedHint: 'Applications already marked as sent.',
+    list: 'Your applications', property: (id) => `Property #${id}`,
+    lastActivity: (d) => `Last activity ${d}`, updated: (d) => `Updated ${d}`,
+    syncing: 'Syncing messages…', loadingSel: 'Loading selected application…',
+    detailsLoading: 'Listing details are still loading', propertyFallback: 'Property',
+    rooms: (n) => `${n} rooms`, roomsReq: 'Rooms on request', priceReq: 'Price on request',
+    stage: 'Stage', lastAct: 'Last activity', counterparty: 'Counterparty', conversation: 'Conversation', notLinked: 'Not linked yet',
+    sync: 'Provider sync', linked: (s) => `Linked to ${s} thread`, waiting: 'Waiting for the link to the provider conversation.',
+    s1: '1. Profile', s2: '2. Documents', s3: '3. Cover letter', s4: '4. Review',
+    readiness: 'Profile completeness:',
+    profileText: 'Your applicant profile comes from the profile page. Before sending, make sure household, employment and contact details are complete.',
+    openProfile: 'Open profile',
+    docsText: 'This application reuses the documents from your profile. Complete them first so the cover letter can reflect the full package.',
+    missing: 'Missing', ready: 'Ready', manageDocs: 'Manage documents',
+    letterTitle: 'Application letter',
+    letterText: 'The AI drafts a tailored message from the property, your profile, household, income, preferred language and uploaded documents.',
+    generating: 'Generating…', generate: (l) => `Generate with AI (${l})`, useBase: 'Use profile base',
+    placeholder: 'Hello, we are very interested in this property...',
+    readyTitle: 'Ready to submit', missingTitle: 'Parts of the package are still missing',
+    reviewLine: (a, b, c) => `Profile: ${a ? 'ok' : 'needs work'}. Cover letter: ${b ? 'ok' : 'missing'}. Documents: ${c ? 'ok' : 'not enough core documents'}.`,
+    saving: 'Saving…', submittedBtn: 'Submitted', markSubmitted: 'Mark as submitted', openListing: 'Open listing',
+    activity: 'Application activity', history: 'History and messaging',
+    messages: 'Messages', timeline: 'Timeline',
+    loadingAct: 'Loading application activity…',
+    noMessages: 'No messages yet. Replies will appear here as soon as they arrive.',
+    noEvents: 'No timeline events yet. Sent applications and replies will show up here.',
+    letterSaved: 'Application letter saved.', letterFail: 'Could not generate a cover letter.',
+    letterFallback: 'Cover letter generated from the standard template.', letterDone: (l) => `Cover letter generated in ${l}.`,
+    marked: 'Application marked as submitted.',
+  },
+  de: {
+    locale: 'de-DE',
+    draft: 'Entwurf',
+    stages: {
+      draft: 'Entwurf', submitted: 'Gesendet', contact_sent: 'Anfrage gesendet', reply_received: 'Antwort erhalten',
+      viewing_requested: 'Besichtigung angefragt', viewing_confirmed: 'Besichtigung bestätigt',
+      documents_requested: 'Unterlagen angefragt', accepted: 'Zugesagt', rejected: 'Abgelehnt',
+    },
+    provider: 'Anbieter', agent: 'Bookimmo-Agent', inbound: 'Eingehend', outbound: 'Ausgehend',
+    noText: 'Kein Nachrichtentext.', attachment: (n) => `Anhang ${n}`,
+    emptyEyebrow: 'Bewerbungen', emptyTitle: 'Noch keine Bewerbungen',
+    emptyBody: 'Klicke in der Suche bei einer Wohnung auf Bewerben. Hier siehst du dann Status, Nachrichten, Verlauf, Anschreiben und Unterlagen.',
+    browse: 'Wohnungen ansehen',
+    total: 'Gesamt', totalHint: 'Alle Bewerbungen und Entwürfe.',
+    drafts: 'Entwürfe', draftsHint: 'Bewerbungen in Vorbereitung.',
+    submitted: 'Gesendet', submittedHint: 'Bewerbungen, die als gesendet markiert sind.',
+    list: 'Deine Bewerbungen', property: (id) => `Objekt #${id}`,
+    lastActivity: (d) => `Letzte Aktivität ${d}`, updated: (d) => `Aktualisiert ${d}`,
+    syncing: 'Nachrichten werden abgeglichen…', loadingSel: 'Bewerbung wird geladen…',
+    detailsLoading: 'Angebotsdetails werden noch geladen', propertyFallback: 'Objekt',
+    rooms: (n) => `${n} Zimmer`, roomsReq: 'Zimmer auf Anfrage', priceReq: 'Preis auf Anfrage',
+    stage: 'Status', lastAct: 'Letzte Aktivität', counterparty: 'Gegenseite', conversation: 'Konversation', notLinked: 'Noch nicht verknüpft',
+    sync: 'Abgleich mit dem Anbieter', linked: (s) => `Mit ${s}-Konversation verknüpft`, waiting: 'Warte auf die Verknüpfung mit der Konversation des Anbieters.',
+    s1: '1. Profil', s2: '2. Unterlagen', s3: '3. Anschreiben', s4: '4. Prüfen',
+    readiness: 'Profil vollständig:',
+    profileText: 'Dein Bewerberprofil stammt von der Profilseite. Prüfe vor dem Senden, dass Haushalt, Beschäftigung und Kontaktdaten vollständig sind.',
+    openProfile: 'Profil öffnen',
+    docsText: 'Diese Bewerbung nutzt die Unterlagen aus deinem Profil. Vervollständige sie zuerst, damit das Anschreiben das ganze Paket berücksichtigt.',
+    missing: 'Fehlt', ready: 'Vorhanden', manageDocs: 'Unterlagen verwalten',
+    letterTitle: 'Anschreiben',
+    letterText: 'Die KI verfasst eine passende Nachricht aus Wohnung, Profil, Haushalt, Einkommen, bevorzugter Sprache und hochgeladenen Unterlagen.',
+    generating: 'Wird erstellt…', generate: (l) => `Mit KI erstellen (${l})`, useBase: 'Profilvorlage verwenden',
+    placeholder: 'Guten Tag, wir interessieren uns sehr für diese Wohnung...',
+    readyTitle: 'Bereit zum Senden', missingTitle: 'Im Paket fehlen noch Teile',
+    reviewLine: (a, b, c) => `Profil: ${a ? 'ok' : 'unvollständig'}. Anschreiben: ${b ? 'ok' : 'fehlt'}. Unterlagen: ${c ? 'ok' : 'zu wenige Kernunterlagen'}.`,
+    saving: 'Wird gespeichert…', submittedBtn: 'Gesendet', markSubmitted: 'Als gesendet markieren', openListing: 'Angebot öffnen',
+    activity: 'Aktivität zur Bewerbung', history: 'Verlauf und Nachrichten',
+    messages: 'Nachrichten', timeline: 'Verlauf',
+    loadingAct: 'Aktivität wird geladen…',
+    noMessages: 'Noch keine Nachrichten. Antworten erscheinen hier, sobald sie eintreffen.',
+    noEvents: 'Noch keine Verlaufseinträge. Gesendete Bewerbungen und Antworten erscheinen hier.',
+    letterSaved: 'Anschreiben gespeichert.', letterFail: 'Anschreiben konnte nicht erstellt werden.',
+    letterFallback: 'Anschreiben aus der Standardvorlage erstellt.', letterDone: (l) => `Anschreiben auf ${l} erstellt.`,
+    marked: 'Bewerbung als gesendet markiert.',
+  },
+}
+
+function useT() {
+  const { pathname } = useLocation()
+  return COPY[readLang(pathname) === 'de' ? 'de' : 'en']
+}
+
 function propertyImage(property, index) {
   return property?.imageUrl
     ? property.imageUrl
     : STOCK_IMGS[index % STOCK_IMGS.length]
 }
 
-function formatStatus(status) {
-  if (!status) return 'Draft'
-  return status.charAt(0).toUpperCase() + status.slice(1)
+function formatStatus(status, t) {
+  if (!status) return t.draft
+  return t.stages[status] || status.charAt(0).toUpperCase() + status.slice(1)
 }
 
-function formatStage(stage) {
-  if (!stage) return 'Draft'
+function formatStage(stage, t) {
+  if (!stage) return t.draft
+  if (t.stages[stage]) return t.stages[stage]
   return String(stage)
     .split('_')
     .filter(Boolean)
@@ -50,11 +145,11 @@ function formatStage(stage) {
     .join(' ')
 }
 
-function formatDateTime(value) {
+function formatDateTime(value, locale) {
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString()
+  return date.toLocaleString(locale)
 }
 
 function stageTone(stage) {
@@ -96,6 +191,7 @@ function StepPill({ active, done, children, onClick }) {
 }
 
 function StatusBadge({ stage }) {
+  const t = useT()
   const tone = stageTone(stage)
   return (
     <span
@@ -111,7 +207,7 @@ function StatusBadge({ stage }) {
         fontWeight: 600,
       }}
     >
-      {formatStage(stage)}
+      {formatStage(stage, t)}
     </span>
   )
 }
@@ -150,6 +246,7 @@ function ThreadMetaCard({ label, value, accent = 'rgb(248,246,241)' }) {
 }
 
 function MessageCard({ message }) {
+  const t = useT()
   const inbound = message.direction === 'inbound'
   return (
     <div
@@ -163,16 +260,16 @@ function MessageCard({ message }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
         <div>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 700, color: 'rgb(25,26,32)' }}>
-            {message.senderName || (inbound ? 'Provider' : 'Bookimmo agent')}
+            {message.senderName || (inbound ? t.provider : t.agent)}
           </p>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.54)', marginTop: 4 }}>
-            {inbound ? 'Inbound' : 'Outbound'} · {formatDateTime(message.messageTimestamp)}
+            {inbound ? t.inbound : t.outbound} · {formatDateTime(message.messageTimestamp, t.locale)}
           </p>
         </div>
         {message.isUnreadForClient && inbound ? <UnreadPill count={1} /> : null}
       </div>
       <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.7, color: 'rgba(25,26,32,0.76)', marginTop: 12, whiteSpace: 'pre-wrap' }}>
-        {message.bodyText || 'No message text.'}
+        {message.bodyText || t.noText}
       </p>
       {message.attachments?.length ? (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
@@ -191,7 +288,7 @@ function MessageCard({ message }) {
                 color: 'rgb(25,26,32)',
               }}
             >
-              {attachment.name || attachment.url || `Attachment ${index + 1}`}
+              {attachment.name || attachment.url || t.attachment(index + 1)}
             </span>
           ))}
         </div>
@@ -201,14 +298,15 @@ function MessageCard({ message }) {
 }
 
 function EventRow({ event }) {
+  const t = useT()
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '140px minmax(0, 1fr)', gap: 14, alignItems: 'start' }}>
       <p style={{ fontFamily: '"Fragment Mono", monospace', fontSize: 11, color: 'rgba(25,26,32,0.5)', marginTop: 2 }}>
-        {formatDateTime(event.occurredAt)}
+        {formatDateTime(event.occurredAt, t.locale)}
       </p>
       <div style={{ padding: 14, borderRadius: 16, border: '1px solid rgba(25,26,32,0.08)', backgroundColor: 'white' }}>
         <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 700, color: 'rgb(25,26,32)' }}>
-          {event.title || formatStage(event.eventType)}
+          {event.title || formatStage(event.eventType, t)}
         </p>
         {event.body ? (
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)', marginTop: 8 }}>
@@ -234,6 +332,7 @@ function MagicWandIcon() {
 export default function ApplicationsShell() {
   const location = useLocation()
   const lang = readLang(location.pathname)
+  const t = useT()
   const query = new URLSearchParams(location.search)
   const {
     applications,
@@ -298,7 +397,7 @@ export default function ApplicationsShell() {
   async function saveCoverMessage(value) {
     if (!selectedApplication) return
     const result = await updateApplication(selectedApplication.id, { coverMessage: value })
-    if (result.ok) setNotice('Application letter saved.')
+    if (result.ok) setNotice(t.letterSaved)
   }
 
   async function generateCoverLetter() {
@@ -319,15 +418,15 @@ export default function ApplicationsShell() {
       const json = await response.json()
       const text = json?.text || ''
       if (!text.trim()) {
-        setNotice('Could not generate a cover letter.')
+        setNotice(t.letterFail)
         setGeneratingLetter(false)
         return
       }
       setCoverDraft(text)
       await saveCoverMessage(text)
-      setNotice(json?.fallback ? 'Cover letter generated from the language-aware fallback template.' : `Cover letter generated in ${profile.preferredLanguage || lang}.`)
+      setNotice(json?.fallback ? t.letterFallback : t.letterDone(profile.preferredLanguage || lang))
     } catch {
-      setNotice('Could not generate a cover letter.')
+      setNotice(t.letterFail)
     }
     setGeneratingLetter(false)
   }
@@ -335,19 +434,19 @@ export default function ApplicationsShell() {
   async function submitApplication() {
     if (!selectedApplication) return
     const result = await updateApplication(selectedApplication.id, { status: 'submitted' })
-    if (result.ok) setNotice('Application marked as submitted.')
+    if (result.ok) setNotice(t.marked)
   }
 
   if (!applications.length && !loading) {
     return (
       <section style={{ padding: 28, borderRadius: 28, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', boxShadow: '0 18px 48px rgba(25,26,32,0.06)' }}>
-        <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Applications</p>
-        <h2 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 30, color: 'rgb(25,26,32)', marginTop: 8 }}>No application drafts yet</h2>
+        <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t.emptyEyebrow}</p>
+        <h2 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 30, color: 'rgb(25,26,32)', marginTop: 8 }}>{t.emptyTitle}</h2>
         <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, lineHeight: 1.65, color: 'rgba(25,26,32,0.68)', marginTop: 12, maxWidth: 760 }}>
-          Start from search, click Apply on a listing and this page becomes the case file for status, messages, timeline, cover letter and documents.
+          {t.emptyBody}
         </p>
         <Link to={`/${lang}/search`} style={{ display: 'inline-flex', marginTop: 18, textDecoration: 'none', borderRadius: 14, padding: '11px 14px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}>
-          Browse properties
+          {t.browse}
         </Link>
       </section>
     )
@@ -357,9 +456,9 @@ export default function ApplicationsShell() {
     <>
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
         {[
-          { label: 'Total', value: applicationCount, hint: 'All tracked applications and drafts.' },
-          { label: 'Drafts', value: draftCount, hint: 'Applications still being prepared.' },
-          { label: 'Submitted', value: submittedCount, hint: 'Drafts already marked as sent.' },
+          { label: t.total, value: applicationCount, hint: t.totalHint },
+          { label: t.drafts, value: draftCount, hint: t.draftsHint },
+          { label: t.submitted, value: submittedCount, hint: t.submittedHint },
         ].map((item) => (
           <div key={item.label} style={{ padding: 22, borderRadius: 24, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', boxShadow: '0 18px 48px rgba(25,26,32,0.06)' }}>
             <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{item.label}</p>
@@ -371,7 +470,7 @@ export default function ApplicationsShell() {
 
       <section style={{ display: 'grid', gridTemplateColumns: '340px minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
         <div style={{ padding: 22, borderRadius: 24, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', boxShadow: '0 18px 48px rgba(25,26,32,0.06)' }}>
-          <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Draft list</p>
+          <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t.list}</p>
           <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {applications.map((application) => {
               const property = propertiesById.get(String(application.propertyId))
@@ -391,14 +490,14 @@ export default function ApplicationsShell() {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)', flex: 1 }}>
-                      {property?.title || application.title || `Property #${application.propertyId}`}
+                      {property?.title || application.title || t.property(application.propertyId)}
                     </p>
                     <UnreadPill count={Number(application.unreadCount || 0)} />
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
                     <StatusBadge stage={application.stage || application.status} />
                     <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.54)' }}>
-                      {application.lastMessageAt ? `Last activity ${new Date(application.lastMessageAt).toLocaleDateString()}` : formatStatus(application.status)}
+                      {application.lastMessageAt ? t.lastActivity(new Date(application.lastMessageAt).toLocaleDateString(t.locale)) : formatStatus(application.status, t)}
                     </span>
                   </div>
                   {application.lastMessagePreview ? (
@@ -414,54 +513,54 @@ export default function ApplicationsShell() {
 
         {loading || propertiesLoading || !selectedApplication ? (
           <section style={{ padding: 24, borderRadius: 24, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)' }}>
-            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>Loading selected application…</p>
+            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>{t.loadingSel}</p>
           </section>
         ) : (
           <section style={{ padding: 24, borderRadius: 24, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', boxShadow: '0 18px 48px rgba(25,26,32,0.06)' }}>
             <article style={{ display: 'flex', flexWrap: 'wrap', gap: 18, borderRadius: 24, overflow: 'hidden', backgroundColor: 'rgb(248,246,241)', border: '1px solid rgba(25,26,32,0.06)' }}>
               <div style={{ position: 'relative', minHeight: 220, flex: '0 0 260px', minWidth: 220 }}>
-                <img src={propertyImage(selectedProperty, 0)} alt={selectedProperty?.title || selectedApplication.title || 'Property'} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src={propertyImage(selectedProperty, 0)} alt={selectedProperty?.title || selectedApplication.title || t.propertyFallback} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
               </div>
               <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12, flex: '1 1 320px', minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                   <StatusBadge stage={activeApplication?.stage || activeApplication?.status} />
                   <UnreadPill count={Number(activeApplication?.unreadCount || 0)} />
                   <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.54)' }}>
-                    Updated {new Date(activeApplication?.updatedAt || activeApplication?.createdAt || Date.now()).toLocaleDateString()}
+                    {t.updated(new Date(activeApplication?.updatedAt || activeApplication?.createdAt || Date.now()).toLocaleDateString(t.locale))}
                   </span>
-                  {threadSyncing ? <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.54)' }}>Syncing IS24 thread…</span> : null}
+                  {threadSyncing ? <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.54)' }}>{t.syncing}</span> : null}
                 </div>
 
                 <div>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 24, fontWeight: 700, color: 'rgb(25,26,32)' }}>
-                    {selectedProperty?.title || selectedApplication.title || `Property #${selectedApplication.propertyId}`}
+                    {selectedProperty?.title || selectedApplication.title || t.property(selectedApplication.propertyId)}
                   </p>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.56)', marginTop: 8 }}>
-                    {selectedProperty?.address || selectedProperty?.district || selectedProperty?.postcode || 'Listing details are still loading'}
+                    {selectedProperty?.address || selectedProperty?.district || selectedProperty?.postcode || t.detailsLoading}
                   </p>
                 </div>
 
                 <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.72)' }}>
-                  <span>{selectedProperty?.listingType || selectedProperty?.source?.toUpperCase() || 'Property'}</span>
-                  <span>{selectedProperty?.roomsLabel || (selectedProperty?.rooms ? `${selectedProperty.rooms} rooms` : 'Rooms on request')}</span>
-                  <span>{selectedProperty?.priceLabel || (selectedProperty?.price ? `€ ${Number(selectedProperty.price).toLocaleString()}` : 'Price on request')}</span>
+                  <span>{selectedProperty?.listingType || selectedProperty?.source?.toUpperCase() || t.propertyFallback}</span>
+                  <span>{selectedProperty?.roomsLabel || (selectedProperty?.rooms ? t.rooms(selectedProperty.rooms) : t.roomsReq)}</span>
+                  <span>{selectedProperty?.priceLabel || (selectedProperty?.price ? `€ ${Number(selectedProperty.price).toLocaleString(t.locale)}` : t.priceReq)}</span>
                 </div>
               </div>
             </article>
 
             <div style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
-              <ThreadMetaCard label="Stage" value={formatStage(activeApplication?.stage || activeApplication?.status)} />
-              <ThreadMetaCard label="Last activity" value={formatDateTime(activeApplication?.lastMessageAt)} />
-              <ThreadMetaCard label="Counterparty" value={thread.providerThread?.counterpartyName || 'Not linked yet'} />
-              <ThreadMetaCard label="Conversation" value={thread.providerThread?.providerConversationId || activeApplication?.providerConversationId || 'Not linked yet'} />
+              <ThreadMetaCard label={t.stage} value={formatStage(activeApplication?.stage || activeApplication?.status, t)} />
+              <ThreadMetaCard label={t.lastAct} value={formatDateTime(activeApplication?.lastMessageAt, t.locale)} />
+              <ThreadMetaCard label={t.counterparty} value={thread.providerThread?.counterpartyName || t.notLinked} />
+              <ThreadMetaCard label={t.conversation} value={thread.providerThread?.providerConversationId || activeApplication?.providerConversationId || t.notLinked} />
             </div>
 
             <div style={{ marginTop: 22, padding: 18, borderRadius: 20, border: '1px solid rgba(25,26,32,0.08)', backgroundColor: 'rgb(248,246,241)' }}>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Provider sync</p>
+                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t.sync}</p>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.72)', marginTop: 6 }}>
-                    {thread.providerThread?.providerSource ? `Linked to ${thread.providerThread.providerSource.toUpperCase()} thread` : 'Waiting for live thread link from the agent runtime.'}
+                    {thread.providerThread?.providerSource ? t.linked(thread.providerThread.providerSource.toUpperCase()) : t.waiting}
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -485,21 +584,21 @@ export default function ApplicationsShell() {
             </div>
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 22 }}>
-              <StepPill active={currentStep === 'profile'} done={stepState.profileDone} onClick={() => setCurrentStep('profile')}>1. Profile</StepPill>
-              <StepPill active={currentStep === 'documents'} done={stepState.docsDone} onClick={() => setCurrentStep('documents')}>2. Documents</StepPill>
-              <StepPill active={currentStep === 'letter'} done={stepState.coverDone} onClick={() => setCurrentStep('letter')}>3. Cover letter</StepPill>
-              <StepPill active={currentStep === 'review'} done={stepState.reviewDone} onClick={() => setCurrentStep('review')}>4. Review</StepPill>
+              <StepPill active={currentStep === 'profile'} done={stepState.profileDone} onClick={() => setCurrentStep('profile')}>{t.s1}</StepPill>
+              <StepPill active={currentStep === 'documents'} done={stepState.docsDone} onClick={() => setCurrentStep('documents')}>{t.s2}</StepPill>
+              <StepPill active={currentStep === 'letter'} done={stepState.coverDone} onClick={() => setCurrentStep('letter')}>{t.s3}</StepPill>
+              <StepPill active={currentStep === 'review'} done={stepState.reviewDone} onClick={() => setCurrentStep('review')}>{t.s4}</StepPill>
             </div>
 
             <div style={{ marginTop: 20 }}>
               {currentStep === 'profile' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 16, color: 'rgb(25,26,32)' }}>Profile readiness: <strong>{completionPercent}%</strong></p>
+                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 16, color: 'rgb(25,26,32)' }}>{t.readiness} <strong>{completionPercent}%</strong></p>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)' }}>
-                    Your applicant dossier comes from the profile page. Before sending this application, make sure your household details, employment and contact information are complete.
+                    {t.profileText}
                   </p>
                   <Link to={`/${lang}/account`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 14, padding: '11px 14px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, width: 'fit-content' }}>
-                    Open dossier
+                    {t.openProfile}
                   </Link>
                 </div>
               ) : null}
@@ -507,20 +606,20 @@ export default function ApplicationsShell() {
               {currentStep === 'documents' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)' }}>
-                    This application reuses the document package from your profile. Finish this step first so the final cover letter can reflect the full trust package.
+                    {t.docsText}
                   </p>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
                     {documentStats.requiredCategories.map((item) => (
                       <div key={item} style={{ padding: 16, borderRadius: 18, backgroundColor: documentStats.missingCategories.includes(item) ? 'rgba(255,184,0,0.12)' : 'rgba(39,174,96,0.08)', border: '1px solid rgba(25,26,32,0.06)' }}>
                         <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600, color: 'rgb(25,26,32)', textTransform: 'capitalize' }}>{item.replace('_', ' ')}</p>
                         <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.58)', marginTop: 8 }}>
-                          {documentStats.missingCategories.includes(item) ? 'Missing' : 'Ready'}
+                          {documentStats.missingCategories.includes(item) ? t.missing : t.ready}
                         </p>
                       </div>
                     ))}
                   </div>
                   <Link to={`/${lang}/account`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 14, padding: '11px 14px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, width: 'fit-content' }}>
-                    Manage documents
+                    {t.manageDocs}
                   </Link>
                 </div>
               ) : null}
@@ -528,9 +627,9 @@ export default function ApplicationsShell() {
               {currentStep === 'letter' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div style={{ padding: 18, borderRadius: 18, backgroundColor: 'rgb(248,246,241)', border: '1px solid rgba(25,26,32,0.06)' }}>
-                    <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>Final application letter</p>
+                    <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>{t.letterTitle}</p>
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)', marginTop: 8 }}>
-                      The AI uses the property, your filled profile, household details, income data, preferred language and uploaded document context to draft a tailored message.
+                      {t.letterText}
                     </p>
                   </div>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -541,17 +640,17 @@ export default function ApplicationsShell() {
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 8, border: 'none', borderRadius: 14, padding: '11px 14px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: generatingLetter ? 'default' : 'pointer', opacity: generatingLetter ? 0.7 : 1 }}
                     >
                       <MagicWandIcon />
-                      <span>{generatingLetter ? 'Generating…' : `Generate with AI (${profile.preferredLanguage || lang})`}</span>
+                      <span>{generatingLetter ? t.generating : t.generate(profile.preferredLanguage || lang)}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setCoverDraft(profile.coverLetterTemplate || '')}
                       style={{ border: '1px solid rgba(25,26,32,0.12)', borderRadius: 14, padding: '11px 14px', backgroundColor: 'white', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                     >
-                      Use profile base
+                      {t.useBase}
                     </button>
                   </div>
-                  <textarea value={coverDraft} onChange={(e) => setCoverDraft(e.target.value)} onBlur={(e) => saveCoverMessage(e.target.value)} style={{ ...INPUT, minHeight: 220, resize: 'vertical' }} placeholder="Hello, we are very interested in this property..." />
+                  <textarea value={coverDraft} onChange={(e) => setCoverDraft(e.target.value)} onBlur={(e) => saveCoverMessage(e.target.value)} style={{ ...INPUT, minHeight: 220, resize: 'vertical' }} placeholder={t.placeholder} />
                 </div>
               ) : null}
 
@@ -559,10 +658,10 @@ export default function ApplicationsShell() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div style={{ padding: 18, borderRadius: 18, backgroundColor: stepState.reviewDone ? 'rgba(39,174,96,0.08)' : 'rgba(255,184,0,0.12)', border: '1px solid rgba(25,26,32,0.06)' }}>
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>
-                      {stepState.reviewDone ? 'Ready to submit' : 'Still missing parts of the package'}
+                      {stepState.reviewDone ? t.readyTitle : t.missingTitle}
                     </p>
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)', marginTop: 8 }}>
-                      Profile readiness: {stepState.profileDone ? 'ok' : 'needs work'}. Cover letter: {stepState.coverDone ? 'ok' : 'missing'}. Documents: {stepState.docsDone ? 'ok' : 'not enough core docs'}.
+                      {t.reviewLine(stepState.profileDone, stepState.coverDone, stepState.docsDone)}
                     </p>
                   </div>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -572,10 +671,10 @@ export default function ApplicationsShell() {
                       disabled={saving || !stepState.reviewDone}
                       style={{ border: 'none', borderRadius: 14, padding: '12px 16px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: saving || !stepState.reviewDone ? 'default' : 'pointer', opacity: saving || !stepState.reviewDone ? 0.65 : 1 }}
                     >
-                      {saving ? 'Saving…' : selectedApplication.status === 'submitted' ? 'Submitted' : 'Mark as submitted'}
+                      {saving ? t.saving : selectedApplication.status === 'submitted' ? t.submittedBtn : t.markSubmitted}
                     </button>
                     <Link to={selectedProperty ? buildListingDetailHref(lang, selectedProperty) : `/${lang}/search`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 14, padding: '12px 16px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}>
-                      Open listing
+                      {t.openListing}
                     </Link>
                   </div>
                 </div>
@@ -591,15 +690,15 @@ export default function ApplicationsShell() {
             <div style={{ marginTop: 22, padding: 20, borderRadius: 24, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
                 <div>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Application activity</p>
-                  <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 24, color: 'rgb(25,26,32)', marginTop: 8 }}>History and messaging</h3>
+                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t.activity}</p>
+                  <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 24, color: 'rgb(25,26,32)', marginTop: 8 }}>{t.history}</h3>
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <StepPill active={threadTab === 'messages'} done={Boolean(thread.messages.length)} onClick={() => setThreadTab('messages')}>
-                    Messages {thread.messages.length ? `(${thread.messages.length})` : ''}
+                    {t.messages} {thread.messages.length ? `(${thread.messages.length})` : ''}
                   </StepPill>
                   <StepPill active={threadTab === 'timeline'} done={Boolean(thread.events.length)} onClick={() => setThreadTab('timeline')}>
-                    Timeline {thread.events.length ? `(${thread.events.length})` : ''}
+                    {t.timeline} {thread.events.length ? `(${thread.events.length})` : ''}
                   </StepPill>
                 </div>
               </div>
@@ -612,7 +711,7 @@ export default function ApplicationsShell() {
 
               {threadLoading ? (
                 <div style={{ marginTop: 18, padding: 18, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>Loading live application activity…</p>
+                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>{t.loadingAct}</p>
                 </div>
               ) : null}
 
@@ -623,7 +722,7 @@ export default function ApplicationsShell() {
                   )) : (
                     <div style={{ padding: 18, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
                       <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>
-                        No normalized provider messages yet. As soon as the IS24 sync sees replies, they will appear here.
+                        {t.noMessages}
                       </p>
                     </div>
                   )}
@@ -637,7 +736,7 @@ export default function ApplicationsShell() {
                   )) : (
                     <div style={{ padding: 18, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
                       <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgba(25,26,32,0.64)' }}>
-                        No application timeline events yet. Contact-sent and reply-received events will show up here.
+                        {t.noEvents}
                       </p>
                     </div>
                   )}
