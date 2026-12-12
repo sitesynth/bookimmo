@@ -1,5 +1,5 @@
 import React from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthUser } from '../../hooks/useAuthUser.js'
 import CabinetSidebar from './CabinetSidebar.jsx'
 import { apiRequest } from '../../lib/api.js'
@@ -94,6 +94,19 @@ export default function CabinetLayout({ title, subtitle, children, aside = null 
               </div>
             ) : null}
           </div>
+
+          <nav aria-label="Language" style={{ display: 'flex', gap: 14, justifyContent: 'center', padding: '24px 0 8px', fontFamily: '"Lexend", sans-serif', fontSize: 13 }}>
+            {[['de', 'Deutsch'], ['en', 'English']].map(([code, label]) => (
+              <Link
+                key={code}
+                to={`${location.pathname.replace(/^\/(de|en|fr|it|nl)(?=\/|$)/, `/${code}`)}${location.search}`}
+                aria-current={lang === code ? 'true' : undefined}
+                style={{ color: lang === code ? 'rgb(25,26,32)' : 'rgba(25,26,32,0.5)', fontWeight: lang === code ? 600 : 400, textDecoration: 'none' }}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
         </main>
       </div>
     </div>

@@ -95,32 +95,9 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
         }
       `}</style>
       <div className="cab-brand" style={BRAND}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <Link to={`/${lang}`} aria-label="BookImmo" style={{ display: 'inline-block', lineHeight: 0 }}>
-            <BookImmoLogo height={32} />
-          </Link>
-          <div role="group" aria-label="Language" style={{ display: 'inline-flex', border: '1px solid rgba(25,26,32,0.12)', borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
-            {['de', 'en'].map((code) => (
-              <Link
-                key={code}
-                to={`${location.pathname.replace(/^\/(de|en|fr|it|nl)(?=\/|$)/, `/${code}`)}${location.search}`}
-                aria-current={lang === code ? 'true' : undefined}
-                style={{
-                  padding: '6px 9px',
-                  textDecoration: 'none',
-                  fontFamily: '"Lexend", sans-serif',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  backgroundColor: lang === code ? 'rgb(25,26,32)' : 'transparent',
-                  color: lang === code ? 'rgb(245,245,245)' : 'rgba(25,26,32,0.6)',
-                }}
-              >
-                {code}
-              </Link>
-            ))}
-          </div>
-        </div>
+        <Link to={`/${lang}`} aria-label="BookImmo" style={{ display: 'inline-block', lineHeight: 0 }}>
+          <BookImmoLogo height={32} />
+        </Link>
       </div>
 
       <nav className="cab-nav" style={NAV}>
