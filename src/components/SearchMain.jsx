@@ -232,6 +232,18 @@ function normalizePropertyForApplication(property) {
   }
 }
 
+// A folded map with an eye on it: show or hide the map.
+function MapEyeIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 18.5l-1-.5-5.5 2.5v-15L9 3l6 3 5.5-2.5V10" />
+      <path d="M9 3v15M15 6v4" />
+      <path d="M11.5 17.5s1.9-3.5 5.25-3.5S22 17.5 22 17.5 20.1 21 16.75 21s-5.25-3.5-5.25-3.5z" />
+      <circle cx="16.75" cy="17.5" r="1.4" />
+    </svg>
+  )
+}
+
 function SavedSearchCard({ item, active, onApply, onDelete, t }) {
   return (
     <article
@@ -1158,11 +1170,6 @@ export default function SearchMain() {
                       <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 22, color: 'rgb(25,26,32)', margin: 0 }}>
                         {t.map}
                       </h3>
-                      {narrow ? (
-                        <button type="button" onClick={() => setMapOpen((open) => !open)} aria-expanded={mapOpen} style={{ border: '1px solid rgba(25,26,32,0.16)', borderRadius: 4, padding: '12px 22px', backgroundColor: 'white', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-                          {mapOpen ? t.hideMap : t.showMap}
-                        </button>
-                      ) : null}
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         {selectedLocations.map((locationOption) => (
                           <span key={locationOption.id} style={{ borderRadius: 999, padding: '9px 12px', backgroundColor: 'rgb(248,246,241)', fontFamily: '"Lexend", sans-serif', fontSize: 12 }}>
@@ -1170,6 +1177,18 @@ export default function SearchMain() {
                           </span>
                         ))}
                       </div>
+                      {narrow ? (
+                        <button
+                          type="button"
+                          onClick={() => setMapOpen((open) => !open)}
+                          aria-expanded={mapOpen}
+                          aria-label={mapOpen ? t.hideMap : t.showMap}
+                          title={mapOpen ? t.hideMap : t.showMap}
+                          style={{ marginLeft: 'auto', width: 44, height: 44, display: 'grid', placeItems: 'center', flexShrink: 0, border: '1px solid rgba(25,26,32,0.16)', borderRadius: 4, padding: 0, backgroundColor: mapOpen ? 'rgb(25,26,32)' : '#fff', color: mapOpen ? '#fff' : 'rgb(25,26,32)', cursor: 'pointer' }}
+                        >
+                          <MapEyeIcon />
+                        </button>
+                      ) : null}
                     </div>
 
                   </div>
