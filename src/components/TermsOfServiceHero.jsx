@@ -31,7 +31,7 @@ const COPY = {
       'We may update these terms periodically. It is your responsibility to review the terms regularly to ensure you are aware of any changes.',
       '',
       { h: 'Contact Us' },
-      'If you have any questions or concerns regarding these terms, please contact us at BookImmosupport@gmail.com',
+      'If you have any questions or concerns regarding these terms, please contact us at hello@book.immo',
     ],
   },
   de: {
@@ -65,7 +65,7 @@ const COPY = {
       'Wir können diese Bedingungen von Zeit zu Zeit aktualisieren. Es liegt in Ihrer Verantwortung, die Bedingungen regelmäßig zu prüfen, um sicherzustellen, dass Ihnen etwaige Änderungen bekannt sind.',
       '',
       { h: 'Kontakt' },
-      'Wenn Sie Fragen oder Anliegen zu diesen Bedingungen haben, kontaktieren Sie uns bitte unter BookImmosupport@gmail.com',
+      'Wenn Sie Fragen oder Anliegen zu diesen Bedingungen haben, kontaktieren Sie uns bitte unter hello@book.immo',
     ],
   },
 }

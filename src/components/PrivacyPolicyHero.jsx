@@ -38,7 +38,7 @@ const COPY = {
       'We may update this privacy policy periodically. Any changes will be posted here, and the date of the last update will be indicated.',
       '',
       { h: 'Contact Us' },
-      'For any privacy concerns or questions, feel free to reach out at BookImmosupport@gmail.com',
+      'For any privacy concerns or questions, feel free to reach out at hello@book.immo',
     ],
   },
   de: {
@@ -79,7 +79,7 @@ const COPY = {
       'Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren. Alle Änderungen werden hier veröffentlicht, und das Datum der letzten Aktualisierung wird angegeben.',
       '',
       { h: 'Kontakt' },
-      'Bei Anliegen oder Fragen zum Datenschutz erreichen Sie uns unter BookImmosupport@gmail.com',
+      'Bei Anliegen oder Fragen zum Datenschutz erreichen Sie uns unter hello@book.immo',
     ],
   },
 }
