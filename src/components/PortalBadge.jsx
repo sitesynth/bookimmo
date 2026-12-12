@@ -8,7 +8,9 @@ const SOFT = 'rgb(255,214,194)'
 export default function PortalBadge({ portal = 'client' }) {
   const agent = portal === 'agent'
   return (
-    <span style={{ display: 'inline-flex', width: 64, height: 64, borderRadius: 16, background: 'rgb(255,248,244)', border: '1px solid rgba(255,102,37,0.18)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
+    <>
+    <style>{`.portal-badge + h4 { margin-top: 0 !important; }`}</style>
+    <span className="portal-badge" style={{ display: 'flex', width: 64, height: 64, borderRadius: 16, background: 'rgb(255,248,244)', border: '1px solid rgba(255,102,37,0.18)', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
       <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="20" cy="15" r="7" fill={SOFT} />
         <path d="M7 40c1-8 6-12 13-12s12 4 13 12" fill="#fff" />
@@ -28,5 +30,6 @@ export default function PortalBadge({ portal = 'client' }) {
         )}
       </svg>
     </span>
+    </>
   )
 }
