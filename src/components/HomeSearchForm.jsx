@@ -351,7 +351,7 @@ export default function HomeSearchForm() {
   /* ── MOBILE LAYOUT ── */
   if (isMobile) {
     return (
-      <div style={{ position:'relative', width:'100%', boxSizing:'border-box' }}>
+      <div style={{ position:'relative', width:'100%', boxSizing:'border-box', padding:'0 16px' }}>
         <style>{ANIM_STYLE + `.home-search-input::placeholder{color:rgba(25,26,32,0.55);opacity:1}`}</style>
         <div style={BORDER_WRAP}>
           <div style={{ backgroundColor:'white', borderRadius:16 }}>
