@@ -1,20 +1,22 @@
 import React from 'react'
 import { useFramerAppear } from '../hooks/useFramerAppear.js'
 import SvgSprites from '../components/SvgSprites.jsx'
-import PrivacyPolicySection0 from '../components/PrivacyPolicySection0.jsx'
+import Section0 from '../components/Section0.jsx'
 import PrivacyPolicyHero from '../components/PrivacyPolicyHero.jsx'
-import PrivacyPolicyFooter from '../components/PrivacyPolicyFooter.jsx'
-import PrivacyPolicyVariant1 from '../components/PrivacyPolicyVariant1.jsx'
+import ClubFooter from '../components/ClubFooter.jsx'
+import Variant1 from '../components/Variant1.jsx'
 
 export default function PrivacyPolicyPage() {
   useFramerAppear()
   return (
-    <div className="framer-v7ToU framer-77SxD framer-Sscx1 framer-YPkpu framer-uohivb" style={{minHeight:'100vh',width:'auto'}}>
+    <div className="framer-v7ToU framer-77SxD framer-Sscx1 framer-YPkpu framer-uohivb framer-f8vvx framer-HOibb framer-43ZH4 framer-KnW9u framer-rEghC framer-72rtr7" style={{minHeight:'100vh',width:'auto'}}>
       <SvgSprites />
-      <PrivacyPolicySection0 />
+      {/* Long German headings must wrap on phones */}
+      <style>{`@media (max-width: 809px) { div:has(> h2.framer-styles-preset-utqn72) { width: 100% !important; padding: 0 16px; box-sizing: border-box; } h2.framer-styles-preset-utqn72 { white-space: pre-wrap !important; overflow-wrap: break-word; } }`}</style>
+      <Section0 />
       <PrivacyPolicyHero />
-      <PrivacyPolicyFooter />
-      <PrivacyPolicyVariant1 />
+      <ClubFooter />
+      <Variant1 />
     </div>
   )
 }

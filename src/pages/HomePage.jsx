@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react'
+import { langHref } from '../lib/langHref.js'
 import { useFramerAppear } from '../hooks/useFramerAppear.js'
 import SvgSprites from '../components/SvgSprites.jsx'
 import AnnouncementBar from '../components/AnnouncementBar.jsx'
@@ -17,7 +18,7 @@ import AuthGateModal from '../components/AuthGateModal.jsx'
 export default function HomePage() {
   useFramerAppear()
   const [gateOpen, setGateOpen]     = useState(false)
-  const [guestHref, setGuestHref]   = useState('./search')
+  const [guestHref, setGuestHref]   = useState(langHref('search'))
 
   // Intercept clicks on property cards inside New Listing / Featured Properties
   const handleClick = useCallback((e) => {
@@ -27,7 +28,7 @@ export default function HomePage() {
     if (!inSection) return
     e.preventDefault()
     const propLink = card.querySelector('a[href*="Property-Details"]')
-    setGuestHref(propLink?.getAttribute('href') || './search')
+    setGuestHref(propLink?.getAttribute('href') || langHref('search'))
     setGateOpen(true)
   }, [])
 

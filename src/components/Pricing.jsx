@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { langHref } from '../lib/langHref.js'
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768)
@@ -116,7 +117,7 @@ const DetailPanel = ({ step, selected }) => (
           {step.price}
         </p>
       </div>
-      <a href="./sign-up" style={{
+      <a href={langHref('sign-up')} style={{
         padding: '13px 24px', borderRadius: 10, border: 'none',
         backgroundColor: 'rgb(255,102,37)', color: 'white',
         fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600,

@@ -1,19 +1,44 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 // One short line under the headline plus club facts on a slowly turning 3D ring:
 // the phrase in front is sharp and dark, phrases on the sides shrink, blur and fade.
-const PHRASES = [
-  'One document pack for every agency',
-  'AI writes to agencies in their language',
-  'Applications sent within minutes',
-  'Viewings lined up for you',
-  'Partner exclusives before the portals',
-  'No success fee, ever',
-  'First month free',
-]
+
+function readLang(pathname) {
+  return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
+}
+
+const COPY = {
+  en: {
+    lead: 'The housing club for expats.',
+    rentBuy: 'Rent or buy.',
+    phrases: [
+      'One document pack for every agency',
+      'AI writes to agencies in their language',
+      'Applications sent within minutes',
+      'Viewings lined up for you',
+      'Partner exclusives before the portals',
+      'No success fee, ever',
+      'First month free',
+    ],
+  },
+  de: {
+    lead: 'Der Wohnungsclub für Expats.',
+    rentBuy: 'Mieten oder kaufen.',
+    phrases: [
+      'Eine Unterlagenmappe für jede Agentur',
+      'KI schreibt Agenturen in ihrer Sprache',
+      'Bewerbungen in wenigen Minuten raus',
+      'Besichtigungen für dich organisiert',
+      'Partner-Exklusivangebote vor den Portalen',
+      'Nie eine Erfolgsprovision',
+      'Erster Monat gratis',
+    ],
+  },
+}
 
 const TURN_SECONDS = 44
-const STEP = (Math.PI * 2) / PHRASES.length
+const STEP = (Math.PI * 2) / COPY.en.phrases.length
 
 function useNarrow() {
   const [narrow, setNarrow] = useState(false)
@@ -27,8 +52,8 @@ function useNarrow() {
   return narrow
 }
 
-function LinearTicker() {
-  const items = [...PHRASES, ...PHRASES]
+function LinearTicker({ phrases }) {
+  const items = [...phrases, ...phrases]
   return (
     <div
       className="hero-ticker"
@@ -42,7 +67,7 @@ function LinearTicker() {
         {items.map((phrase, index) => (
           <span
             key={`${phrase}-${index}`}
-            aria-hidden={index >= PHRASES.length}
+            aria-hidden={index >= phrases.length}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 16, paddingRight: 16, fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 500, whiteSpace: 'nowrap', color: 'rgb(25,26,32)' }}
           >
             {phrase}
@@ -70,7 +95,7 @@ function useReducedMotion() {
   return reduced
 }
 
-function Ring() {
+function Ring({ phrases }) {
   const itemsRef = useRef([])
   const frameRef = useRef(0)
   const pausedRef = useRef(false)
@@ -131,7 +156,7 @@ function Ring() {
       }}
     >
       <div style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d' }}>
-        {PHRASES.map((phrase, index) => (
+        {phrases.map((phrase, index) => (
           <span
             key={phrase}
             ref={(el) => { itemsRef.current[index] = el }}
@@ -175,10 +200,10 @@ function Measured({ children }) {
   return <span ref={ref} style={{ display: 'inline-block' }}>{children}</span>
 }
 
-function StaticList() {
+function StaticList({ phrases }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 22px' }}>
-      {PHRASES.map((phrase) => (
+      {phrases.map((phrase) => (
         <span key={phrase} style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 500, color: 'rgb(25,26,32)' }}>{phrase}</span>
       ))}
     </div>
@@ -188,6 +213,8 @@ function StaticList() {
 export default function HeroTicker() {
   const reduced = useReducedMotion()
   const narrow = useNarrow()
+  const { pathname } = useLocation()
+  const t = readLang(pathname) === 'de' ? COPY.de : COPY.en
   return (
     <div style={{ width: '100%', margin: '0 auto' }}>
       <p
@@ -203,10 +230,10 @@ export default function HeroTicker() {
           textWrap: 'balance',
         }}
       >
-        <span style={{ fontWeight: 600 }}>The housing club for expats.</span> <span style={{ color: 'rgba(25,26,32,0.62)' }}>Rent or buy.</span>
+        <span style={{ fontWeight: 600 }}>{t.lead}</span> <span style={{ color: 'rgba(25,26,32,0.62)' }}>{t.rentBuy}</span>
       </p>
-      <div style={{ marginTop: 34 }} aria-label={PHRASES.join('. ')}>
-        {reduced ? <StaticList /> : narrow ? <LinearTicker /> : <Ring />}
+      <div style={{ marginTop: 34 }} aria-label={t.phrases.join('. ')}>
+        {reduced ? <StaticList phrases={t.phrases} /> : narrow ? <LinearTicker phrases={t.phrases} /> : <Ring phrases={t.phrases} />}
       </div>
     </div>
   )

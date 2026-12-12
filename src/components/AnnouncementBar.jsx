@@ -1,9 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { langHref } from '../lib/langHref.js'
+import { useLocation } from 'react-router-dom'
+
+function readLang(pathname) {
+  return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
+}
+
+const COPY = {
+  en: { tag: 'Founding members', long: 'First month free, no card needed', short: 'First month free', join: 'Join the club', close: 'Close' },
+  de: { tag: 'Gründungsmitglieder', long: 'Erster Monat gratis, ohne Karte', short: '1. Monat gratis', join: 'Club beitreten', close: 'Schließen' },
+}
 
 export default function AnnouncementBar() {
   const [visible, setVisible] = useState(true)
   const [barHeight, setBarHeight] = useState(41)
   const innerRef = useRef(null)
+  const { pathname } = useLocation()
+  const t = readLang(pathname) === 'de' ? COPY.de : COPY.en
 
   useEffect(() => {
     document.body.classList.toggle('bar-visible', visible)
@@ -63,11 +76,11 @@ export default function AnnouncementBar() {
           textAlign: 'center',
         }}>
           <span className="bar-tag" style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgb(255,102,37)', padding: '3px 9px', borderRadius: 999, backgroundColor: 'rgba(255,102,37,0.14)' }}>
-            Founding members
+            {t.tag}
           </span>
-          <span><span className="bar-long">First month free, no card needed</span><span className="bar-short">First month free</span></span>
-          <a href="./sign-up" style={{ color: '#fff', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-            Join the club <span aria-hidden="true">→</span>
+          <span><span className="bar-long">{t.long}</span><span className="bar-short">{t.short}</span></span>
+          <a href={langHref('sign-up')} style={{ color: '#fff', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+            {t.join} <span aria-hidden="true">→</span>
           </a>
         </p>
 
@@ -78,7 +91,7 @@ export default function AnnouncementBar() {
 
         <button
           onClick={() => setVisible(false)}
-          aria-label="Close"
+          aria-label={t.close}
           style={{
             position: 'absolute',
             right: 16,

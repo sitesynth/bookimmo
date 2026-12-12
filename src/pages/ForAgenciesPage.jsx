@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { langHref } from '../lib/langHref.js'
 import { useLocation } from 'react-router-dom'
 import { useFramerAppear } from '../hooks/useFramerAppear.js'
 import SvgSprites from '../components/SvgSprites.jsx'
@@ -215,7 +216,7 @@ function Hero({ t }) {
           ))}
         </div>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 30 }}>
-          <Button href="./agent-sign-up" tone="orange">{t.partner}</Button>
+          <Button href={langHref('agent-sign-up')} tone="orange">{t.partner}</Button>
           <Button href="mailto:hello@book.immo" tone="light">hello@book.immo</Button>
         </div>
       </div>
@@ -381,7 +382,7 @@ function Closing({ t }) {
           {t.closing.text}
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 28 }}>
-          <Button href="./agent-sign-up" tone="orange">{t.partner}</Button>
+          <Button href={langHref('agent-sign-up')} tone="orange">{t.partner}</Button>
           <Button href="mailto:hello@book.immo" tone="light">hello@book.immo</Button>
         </div>
       </div>

@@ -1,6 +1,20 @@
 import React, { useEffect } from 'react'
+import { langHref } from '../lib/langHref.js'
+import { useLocation } from 'react-router-dom'
+
+function readLang(pathname) {
+  return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
+}
+
+const COPY = {
+  en: { title: 'Select any option to continue', signUp: 'Sign up', signIn: 'Sign in', or: 'or', guest: 'Continue as guest' },
+  de: { title: 'Wähle eine Option, um fortzufahren', signUp: 'Registrieren', signIn: 'Anmelden', or: 'oder', guest: 'Als Gast fortfahren' },
+}
 
 export default function AuthGateModal({ onClose, guestHref }) {
+  const { pathname } = useLocation()
+  const t = readLang(pathname) === 'de' ? COPY.de : COPY.en
+
   // Close on Escape
   useEffect(() => {
     const h = (e) => { if (e.key === 'Escape') onClose() }
@@ -41,7 +55,7 @@ export default function AuthGateModal({ onClose, guestHref }) {
             color: 'rgb(25,26,32)',
             margin: 0, textAlign: 'center',
           }}>
-            Select any option to continue
+            {t.title}
           </p>
         </div>
 
@@ -58,7 +72,7 @@ export default function AuthGateModal({ onClose, guestHref }) {
 
           {/* Sign up + Log in row */}
           <div style={{ display: 'flex', gap: 8 }}>
-            <a href="./sign-up" style={{
+            <a href={langHref('sign-up')} style={{
               flex: 1, textAlign: 'center', textDecoration: 'none',
               padding: '10px 0',
               background: 'linear-gradient(rgb(255,130,77) 0%, rgb(255,102,37) 100%)',
@@ -68,9 +82,9 @@ export default function AuthGateModal({ onClose, guestHref }) {
               fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600,
               color: 'rgb(245,245,245)',
             }}>
-              Sign up
+              {t.signUp}
             </a>
-            <a href="./log-in" style={{
+            <a href={langHref('log-in')} style={{
               flex: 1, textAlign: 'center', textDecoration: 'none',
               padding: '10px 0',
               backgroundColor: 'rgb(25,26,32)',
@@ -78,19 +92,19 @@ export default function AuthGateModal({ onClose, guestHref }) {
               fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600,
               color: 'rgb(245,245,245)',
             }}>
-              Sign in
+              {t.signIn}
             </a>
           </div>
 
           {/* Divider */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, opacity: 0.32 }}>
             <div style={{ flex: 1, height: 1, backgroundColor: 'rgb(25,26,32)' }} />
-            <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgb(25,26,32)' }}>or</span>
+            <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgb(25,26,32)' }}>{t.or}</span>
             <div style={{ flex: 1, height: 1, backgroundColor: 'rgb(25,26,32)' }} />
           </div>
 
           {/* Continue as guest */}
-          <a href={guestHref || './search'} style={{
+          <a href={guestHref || langHref('search')} style={{
             textAlign: 'center', textDecoration: 'none',
             padding: '10px 0',
             borderRadius: 4,
@@ -98,7 +112,7 @@ export default function AuthGateModal({ onClose, guestHref }) {
             fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 500,
             color: 'rgb(25,26,32)',
           }}>
-            Continue as guest
+            {t.guest}
           </a>
         </div>
       </div>

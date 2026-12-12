@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 
 const TX_TYPES = ['Buy', 'Rent']
 
@@ -26,11 +26,92 @@ const PROPERTY_TYPES = ['Apartment', 'House', 'Villa', 'New property', 'Land', '
 const BED_OPTS  = ['Any', '1', '2', '3', '4', '5+']
 const SIZE_OPTS = ['Any', '50 m²', '75 m²', '100 m²', '150 m²', '200 m²', '300 m²']
 
+function readLang(pathname) {
+  return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
+}
+
+// Option values stay English (they drive state and the search URL); only the display is translated.
+const COPY = {
+  en: {
+    options: {},
+    typeCount: (n) => `${n} types`,
+    allTypes: 'All types',
+    find: 'Find your property',
+    where: 'Where do you want to live?',
+    hideFilters: 'Hide filters',
+    moreFilters: 'More filters',
+    propertyType: 'Property type',
+    allPropertyTypes: 'All property types',
+    buy: 'Buy',
+    budget: 'Budget',
+    minBeds: 'Min Beds',
+    maxBeds: 'Max Beds',
+    minBedrooms: 'Min Bedrooms',
+    maxBedrooms: 'Max Bedrooms',
+    minSize: 'Min Size',
+    maxSize: 'Max Size',
+    search: 'Search',
+    locationHint: 'Region, municipality, locality, ref…',
+    mapSearch: 'Map search',
+  },
+  de: {
+    options: {
+      'Buy': 'Kaufen',
+      'Rent': 'Mieten',
+      'Any': 'Egal',
+      'Apartment': 'Wohnung',
+      'House': 'Haus',
+      'Villa': 'Villa',
+      'New property': 'Neubau',
+      'Land': 'Grundstück',
+      'Commercial': 'Gewerbe',
+      'Office': 'Büro',
+      'Up to €150k': 'Bis 150.000 €',
+      '€150k–€300k': '150.000–300.000 €',
+      '€300k–€500k': '300.000–500.000 €',
+      '€500k–€800k': '500.000–800.000 €',
+      '€800k–€1.5M': '800.000–1,5 Mio. €',
+      'Over €1.5M': 'Über 1,5 Mio. €',
+      'Up to €800/mo': 'Bis 800 €/Monat',
+      '€800–€1,500/mo': '800–1.500 €/Monat',
+      '€1,500–€2,500/mo': '1.500–2.500 €/Monat',
+      '€2,500–€4,000/mo': '2.500–4.000 €/Monat',
+      'Over €4,000/mo': 'Über 4.000 €/Monat',
+    },
+    typeCount: (n) => `${n} Arten`,
+    allTypes: 'Alle Arten',
+    find: 'Finde dein Zuhause',
+    where: 'Wo möchtest du wohnen?',
+    hideFilters: 'Filter ausblenden',
+    moreFilters: 'Mehr Filter',
+    propertyType: 'Objektart',
+    allPropertyTypes: 'Alle Objektarten',
+    buy: 'Kaufen',
+    budget: 'Budget',
+    minBeds: 'Min. Schlafz.',
+    maxBeds: 'Max. Schlafz.',
+    minBedrooms: 'Min. Schlafzimmer',
+    maxBedrooms: 'Max. Schlafzimmer',
+    minSize: 'Min. Fläche',
+    maxSize: 'Max. Fläche',
+    search: 'Suchen',
+    locationHint: 'Region, Gemeinde, Ort, Ref…',
+    mapSearch: 'Kartensuche',
+  },
+}
+
+function useCopy() {
+  const { pathname } = useLocation()
+  const c = readLang(pathname) === 'de' ? COPY.de : COPY.en
+  return { ...c, option: (value) => c.options[value] || value }
+}
+
 const SEP = () => (
   <div style={{width:1, alignSelf:'stretch', backgroundColor:'rgba(25,26,32,0.08)', margin:'8px 0', flexShrink:0}} />
 )
 
 function Select({ label, options, value, onChange, minWidth = 130, fullWidth = false, fs = 13 }) {
+  const copy = useCopy()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -40,7 +121,7 @@ function Select({ label, options, value, onChange, minWidth = 130, fullWidth = f
   }, [])
 
   const active = value && value !== 'Any' && value !== 'All'
-  const displayLabel = active ? value : label
+  const displayLabel = active ? copy.option(value) : label
 
   return (
     <div ref={ref} style={{position:'relative', display:'flex', alignItems:'stretch', width: fullWidth ? '100%' : undefined, height: fullWidth ? '100%' : undefined}}>
@@ -86,7 +167,7 @@ function Select({ label, options, value, onChange, minWidth = 130, fullWidth = f
                   fontWeight: isSelected ? 600 : 400,
                   backgroundColor: isSelected ? 'rgba(255,102,37,0.06)' : 'transparent',
                 }}>
-                {opt}
+                {copy.option(opt)}
               </button>
             )
           })}
@@ -97,6 +178,7 @@ function Select({ label, options, value, onChange, minWidth = 130, fullWidth = f
 }
 
 function MultiSelect({ label, options, values, onChange, minWidth = 155, fullWidth = false, fs = 13 }) {
+  const copy = useCopy()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -112,7 +194,7 @@ function MultiSelect({ label, options, values, onChange, minWidth = 155, fullWid
 
   const active = values.length > 0
   const displayLabel = active
-    ? (values.length === 1 ? values[0] : `${values.length} types`)
+    ? (values.length === 1 ? copy.option(values[0]) : copy.typeCount(values.length))
     : label
 
   return (
@@ -155,7 +237,7 @@ function MultiSelect({ label, options, values, onChange, minWidth = 155, fullWid
                 fontFamily:'"Lexend",sans-serif', fontSize:12,
                 color:'rgba(25,26,32,0.45)', fontWeight:400,
               }}>
-              All types
+              {copy.allTypes}
             </button>
           )}
           {options.map(opt => {
@@ -183,7 +265,7 @@ function MultiSelect({ label, options, values, onChange, minWidth = 155, fullWid
                     </svg>
                   )}
                 </span>
-                {opt}
+                {copy.option(opt)}
               </button>
             )
           })}
@@ -236,6 +318,7 @@ export default function HomeSearchForm() {
   const navigate  = useNavigate()
   const { lang }  = useParams()
   const isMobile  = useIsMobile()
+  const copy      = useCopy()
 
   const [txType,      setTxType]      = useState('Buy')
   const [text,        setText]        = useState('')
@@ -278,7 +361,7 @@ export default function HomeSearchForm() {
               <div style={{display:'flex', alignItems:'center', gap:8}}>
                 <BookImmoLogo />
                 <span style={{fontFamily:'"Lexend",sans-serif', fontSize:11, fontWeight:500, color:'rgba(25,26,32,0.4)', letterSpacing:'0.06em', textTransform:'uppercase'}}>
-                  Find your property
+                  {copy.find}
                 </span>
               </div>
             </div>
@@ -297,7 +380,7 @@ export default function HomeSearchForm() {
                       boxShadow: txType === t ? '0 4px 12px rgba(25,26,32,0.18)' : 'none',
                       transition:'background-color 0.18s, color 0.18s, box-shadow 0.18s',
                     }}>
-                    {t}
+                    {copy.option(t)}
                   </button>
                 ))}
               </div>
@@ -315,7 +398,7 @@ export default function HomeSearchForm() {
                 </svg>
                 <input value={text} onChange={e => setText(e.target.value)}
                   className="home-search-input"
-                  placeholder="Where do you want to live?"
+                  placeholder={copy.where}
                   style={{flex:1, minWidth:0, border:'none', outline:'none', fontFamily:'"Lexend",sans-serif', fontSize:17, fontWeight:500, color:'rgb(25,26,32)', background:'transparent'}} />
               </div>
 
@@ -330,7 +413,7 @@ export default function HomeSearchForm() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                   <path d="M3 6h18M7 12h10M11 18h2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
                 </svg>
-                {showFilters ? 'Hide filters' : 'More filters'}
+                {showFilters ? copy.hideFilters : copy.moreFilters}
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="none"
                   style={{transition:'transform 0.15s', transform: showFilters ? 'rotate(180deg)' : 'none'}}>
                   <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -341,26 +424,26 @@ export default function HomeSearchForm() {
                 <>
                   <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:10}}>
                     <div style={{display:'flex', alignItems:'stretch', borderRadius:14, backgroundColor:'rgba(25,26,32,0.05)', height:52}}>
-                      <MultiSelect label="Property type" options={PROPERTY_TYPES} values={propTypes} onChange={setPropTypes} fullWidth />
+                      <MultiSelect label={copy.propertyType} options={PROPERTY_TYPES} values={propTypes} onChange={setPropTypes} fullWidth />
                     </div>
                     <div style={{display:'flex', alignItems:'stretch', borderRadius:14, backgroundColor:'rgba(25,26,32,0.05)', height:52}}>
-                      <Select label="Budget" options={budgets.map(b => b.label)} value={budget} onChange={v => setBudget(v === 'Any' ? '' : v)} fullWidth />
-                    </div>
-                  </div>
-                  <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:10}}>
-                    <div style={{display:'flex', alignItems:'stretch', borderRadius:14, backgroundColor:'rgba(25,26,32,0.05)', height:52}}>
-                      <Select label="Min Beds" options={BED_OPTS} value={bedroomsMin} onChange={v => setBedroomsMin(v === 'Any' ? '' : v)} fullWidth />
-                    </div>
-                    <div style={{display:'flex', alignItems:'stretch', borderRadius:14, backgroundColor:'rgba(25,26,32,0.05)', height:52}}>
-                      <Select label="Max Beds" options={BED_OPTS} value={bedroomsMax} onChange={v => setBedroomsMax(v === 'Any' ? '' : v)} fullWidth />
+                      <Select label={copy.budget} options={budgets.map(b => b.label)} value={budget} onChange={v => setBudget(v === 'Any' ? '' : v)} fullWidth />
                     </div>
                   </div>
                   <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:10}}>
                     <div style={{display:'flex', alignItems:'stretch', borderRadius:14, backgroundColor:'rgba(25,26,32,0.05)', height:52}}>
-                      <Select label="Min Size" options={SIZE_OPTS} value={sizeMin} onChange={v => setSizeMin(v === 'Any' ? '' : v)} fullWidth />
+                      <Select label={copy.minBeds} options={BED_OPTS} value={bedroomsMin} onChange={v => setBedroomsMin(v === 'Any' ? '' : v)} fullWidth />
                     </div>
                     <div style={{display:'flex', alignItems:'stretch', borderRadius:14, backgroundColor:'rgba(25,26,32,0.05)', height:52}}>
-                      <Select label="Max Size" options={SIZE_OPTS} value={sizeMax} onChange={v => setSizeMax(v === 'Any' ? '' : v)} fullWidth />
+                      <Select label={copy.maxBeds} options={BED_OPTS} value={bedroomsMax} onChange={v => setBedroomsMax(v === 'Any' ? '' : v)} fullWidth />
+                    </div>
+                  </div>
+                  <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:10}}>
+                    <div style={{display:'flex', alignItems:'stretch', borderRadius:14, backgroundColor:'rgba(25,26,32,0.05)', height:52}}>
+                      <Select label={copy.minSize} options={SIZE_OPTS} value={sizeMin} onChange={v => setSizeMin(v === 'Any' ? '' : v)} fullWidth />
+                    </div>
+                    <div style={{display:'flex', alignItems:'stretch', borderRadius:14, backgroundColor:'rgba(25,26,32,0.05)', height:52}}>
+                      <Select label={copy.maxSize} options={SIZE_OPTS} value={sizeMax} onChange={v => setSizeMax(v === 'Any' ? '' : v)} fullWidth />
                     </div>
                   </div>
                 </>
@@ -371,7 +454,7 @@ export default function HomeSearchForm() {
                 backgroundColor:'rgb(255,102,37)', color:'white',
                 fontFamily:'"Lexend",sans-serif', fontSize:14, fontWeight:600,
               }}>
-                Search
+                {copy.search}
               </button>
 
             </form>
@@ -393,14 +476,14 @@ export default function HomeSearchForm() {
               <div style={{display:'flex', alignItems:'center', gap:8}}>
                 <BookImmoLogo />
                 <span style={{fontFamily:'"Lexend",sans-serif', fontSize:12, fontWeight:500, color:'rgba(25,26,32,0.4)', letterSpacing:'0.06em', textTransform:'uppercase'}}>
-                  Find your property
+                  {copy.find}
                 </span>
               </div>
             </div>
 
             <form onSubmit={handleSearch}>
               <div style={{display:'flex', alignItems:'stretch', borderBottom:'1px solid rgba(25,26,32,0.07)', minHeight:76, margin:'0 14px'}}>
-                <Select label="Buy" options={TX_TYPES} value={txType} onChange={handleTxType} minWidth={96} fs={15} />
+                <Select label={copy.buy} options={TX_TYPES} value={txType} onChange={handleTxType} minWidth={96} fs={15} />
                 <SEP />
                 <div style={{flex:'1 1 0', display:'flex', alignItems:'center', gap:10, padding:'0 18px', minWidth:0}}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{flexShrink:0, opacity:0.3}}>
@@ -408,13 +491,13 @@ export default function HomeSearchForm() {
                     <circle cx="12" cy="10" r="3" stroke="rgb(25,26,32)" strokeWidth="1.5"/>
                   </svg>
                   <input value={text} onChange={e => setText(e.target.value)}
-                    placeholder="Region, municipality, locality, ref…"
+                    placeholder={copy.locationHint}
                     style={{flex:1, border:'none', outline:'none', fontFamily:'"Lexend",sans-serif', fontSize:16, color:'rgb(25,26,32)', background:'transparent', minWidth:0}} />
                 </div>
                 <SEP />
-                <MultiSelect label="All property types" options={PROPERTY_TYPES} values={propTypes} onChange={setPropTypes} minWidth={180} fs={15} />
+                <MultiSelect label={copy.allPropertyTypes} options={PROPERTY_TYPES} values={propTypes} onChange={setPropTypes} minWidth={180} fs={15} />
                 <SEP />
-                <Select label="Budget" options={budgets.map(b => b.label)} value={budget} onChange={v => setBudget(v === 'Any' ? '' : v)} minWidth={160} fs={15} />
+                <Select label={copy.budget} options={budgets.map(b => b.label)} value={budget} onChange={v => setBudget(v === 'Any' ? '' : v)} minWidth={160} fs={15} />
                 <SEP />
                 <button type="submit" className="btn-shine" style={{
                   margin:'12px 0 12px 14px', padding:'0 44px',
@@ -425,18 +508,18 @@ export default function HomeSearchForm() {
                 }}
                   onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgb(232,84,22)'}
                   onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgb(255,102,37)'}>
-                  Search
+                  {copy.search}
                 </button>
               </div>
 
               <div style={{display:'flex', alignItems:'stretch', minHeight:60, margin:'0 14px 6px'}}>
-                <Select label="Min Bedrooms" options={BED_OPTS} value={bedroomsMin} onChange={v => setBedroomsMin(v === 'Any' ? '' : v)} minWidth={130} />
+                <Select label={copy.minBedrooms} options={BED_OPTS} value={bedroomsMin} onChange={v => setBedroomsMin(v === 'Any' ? '' : v)} minWidth={130} />
                 <SEP />
-                <Select label="Max Bedrooms" options={BED_OPTS} value={bedroomsMax} onChange={v => setBedroomsMax(v === 'Any' ? '' : v)} minWidth={130} />
+                <Select label={copy.maxBedrooms} options={BED_OPTS} value={bedroomsMax} onChange={v => setBedroomsMax(v === 'Any' ? '' : v)} minWidth={130} />
                 <SEP />
-                <Select label="Min Size" options={SIZE_OPTS} value={sizeMin} onChange={v => setSizeMin(v === 'Any' ? '' : v)} minWidth={110} />
+                <Select label={copy.minSize} options={SIZE_OPTS} value={sizeMin} onChange={v => setSizeMin(v === 'Any' ? '' : v)} minWidth={110} />
                 <SEP />
-                <Select label="Max Size" options={SIZE_OPTS} value={sizeMax} onChange={v => setSizeMax(v === 'Any' ? '' : v)} minWidth={110} />
+                <Select label={copy.maxSize} options={SIZE_OPTS} value={sizeMax} onChange={v => setSizeMax(v === 'Any' ? '' : v)} minWidth={110} />
                 <div style={{flex:1}} />
                 <button type="button"
                   onClick={() => navigate(`/${lang || 'de'}/search?map=1`)}
@@ -451,7 +534,7 @@ export default function HomeSearchForm() {
                     <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
                     <path d="M9 3v15M15 6v15" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
-                  Map search
+                  {copy.mapSearch}
                 </button>
               </div>
             </form>

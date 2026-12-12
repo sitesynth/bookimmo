@@ -12,7 +12,7 @@ import { apiRequest } from '../lib/api.js'
 const INPUT_STYLE = {
   width: '100%',
   padding: '12px 16px',
-  borderRadius: '16px',
+  borderRadius: '8px',
   border: '1px solid rgba(25,26,32,0.14)',
   fontSize: '16px',
   fontFamily: '"Lexend", sans-serif',
@@ -26,13 +26,13 @@ const INPUT_STYLE = {
 const BTN_STYLE = {
   width: '100%',
   padding: '12px 24px',
-  borderRadius: '18px',
-  backgroundColor: 'rgb(25,26,32)',
-  color: 'rgb(245,245,245)',
+  borderRadius: '4px',
+  backgroundColor: 'rgb(255,102,37)',
+  color: '#fff',
   border: 'none',
   fontSize: '16px',
   fontFamily: '"Lexend", sans-serif',
-  fontWeight: 500,
+  fontWeight: 600,
   cursor: 'pointer',
   marginTop: '4px',
   minHeight: '54px',
@@ -43,7 +43,7 @@ const MSG_STYLE = (isError) => ({
   fontFamily: '"Lexend", sans-serif',
   color: isError ? '#c0392b' : '#1f8a5b',
   padding: '10px 12px',
-  borderRadius: '12px',
+  borderRadius: '8px',
   background: isError ? 'rgba(192,57,43,0.08)' : 'rgba(31,138,91,0.08)',
 })
 
@@ -84,7 +84,7 @@ const SEGMENTED_GROUP_STYLE = {
 const SEGMENT_BUTTON_STYLE = (active) => ({
   width: '100%',
   padding: '12px 16px',
-  borderRadius: '18px',
+  borderRadius: '4px',
   border: `1px solid ${active ? 'rgb(25,26,32)' : 'rgba(25,26,32,0.15)'}`,
   background: active ? 'rgb(25,26,32)' : '#fff',
   color: active ? 'rgb(245,245,245)' : 'rgb(25,26,32)',
@@ -125,7 +125,7 @@ const DROPDOWN_STYLE = {
   left: 0,
   right: 0,
   zIndex: 20,
-  borderRadius: '18px',
+  borderRadius: '8px',
   border: '1px solid rgba(25,26,32,0.1)',
   background: '#fff',
   boxShadow: '0 18px 42px rgba(25,26,32,0.12)',
@@ -138,7 +138,7 @@ const DROPDOWN_ITEM_STYLE = (active) => ({
   width: '100%',
   textAlign: 'left',
   padding: '11px 12px',
-  borderRadius: '12px',
+  borderRadius: '4px',
   border: 'none',
   background: active ? 'rgba(255, 162, 22, 0.12)' : 'transparent',
   color: 'rgb(25,26,32)',
@@ -161,7 +161,7 @@ const PHONE_INPUT_STYLE = {
 const PHONE_SELECTOR_STYLE_PROPS = {
   buttonStyle: {
     minHeight: '52px',
-    borderRadius: '16px 0 0 16px',
+    borderRadius: '8px 0 0 8px',
     border: '1px solid rgba(25,26,32,0.14)',
     borderRight: 'none',
     background: '#fff',
@@ -175,7 +175,7 @@ const PHONE_SELECTOR_STYLE_PROPS = {
   },
   dropdownStyleProps: {
     style: {
-      borderRadius: '18px',
+      borderRadius: '8px',
       border: '1px solid rgba(25,26,32,0.1)',
       boxShadow: '0 18px 42px rgba(25,26,32,0.12)',
     },
@@ -1121,7 +1121,7 @@ export default function AuthForm({ mode = 'signup', portal = 'client' }) {
                   type="button"
                   onClick={() => setAgentStep(1)}
                   disabled={isLoading}
-                  style={{ ...BTN_STYLE, marginTop: 0, background: '#fff', color: 'rgb(25,26,32)', border: '1px solid rgba(25,26,32,0.14)' }}
+                  style={{ ...BTN_STYLE, marginTop: 0, backgroundColor: '#fff', color: 'rgb(25,26,32)', border: '1px solid rgba(25,26,32,0.14)' }}
                 >
                   {t.back}
                 </button>

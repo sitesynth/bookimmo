@@ -8,10 +8,16 @@ function readLang(pathname) {
   return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
 }
 
+const COPY = {
+  en: { title: 'Moving soon? Let the club do the hunting.', text: 'Join in a minute. First month free, no card needed.', join: 'Join the club', browse: 'Browse live listings' },
+  de: { title: 'Bald Umzug? Lass den Club suchen.', text: 'In einer Minute dabei. Erster Monat gratis, ohne Karte.', join: 'Club beitreten', browse: 'Inserate ansehen' },
+}
+
 // Closing call to action: replaces the old e-mail newsletter band.
 export default function ClubFinalCta() {
   const { pathname } = useLocation()
   const lang = readLang(pathname)
+  const t = lang === 'de' ? COPY.de : COPY.en
 
   return (
     <section style={{ width: '100%', alignSelf: 'stretch', boxSizing: 'border-box', padding: 'clamp(40px, 6vw, 72px) clamp(20px, 4vw, 40px)' }}>
@@ -28,10 +34,10 @@ export default function ClubFinalCta() {
         }}
       >
         <h3 style={{ margin: 0, fontFamily: FONT, fontSize: 'clamp(30px, 4.6vw, 52px)', fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.025em', textWrap: 'balance' }}>
-          Moving soon? Let the club do the hunting.
+          {t.title}
         </h3>
         <p style={{ margin: '16px auto 0', maxWidth: 480, fontFamily: FONT, fontSize: 'clamp(16px, 1.8vw, 18px)', lineHeight: 1.5, color: 'rgba(255,255,255,0.86)', textWrap: 'balance' }}>
-          Join in a minute. First month free, no card needed.
+          {t.text}
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 30 }}>
           <Link
@@ -39,14 +45,14 @@ export default function ClubFinalCta() {
             className="btn-shine on-light"
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 54, padding: '0 30px', borderRadius: 4, backgroundColor: '#fff', color: INK, fontFamily: FONT, fontSize: 16, fontWeight: 600, textDecoration: 'none', boxShadow: '0 10px 24px rgba(25,26,32,0.18)' }}
           >
-            Join the club
+            {t.join}
           </Link>
           <Link
             to={`/${lang}/search`}
             className="btn-shine"
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 54, padding: '0 28px', borderRadius: 4, border: '1.5px solid rgba(255,255,255,0.7)', color: '#fff', fontFamily: FONT, fontSize: 16, fontWeight: 600, textDecoration: 'none' }}
           >
-            Browse live listings
+            {t.browse}
           </Link>
         </div>
       </div>

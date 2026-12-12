@@ -1,34 +1,77 @@
 import React, { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
-const FAQS = [
-  {
-    q: 'Who is the club for?',
-    a: 'People moving to a new country who rent or buy through agencies and want someone to handle the local paperwork, letters and follow-ups. Wherever you are moving, the club works in the agency\'s language.',
+function readLang(pathname) {
+  return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
+}
+
+const COPY = {
+  en: {
+    title: 'Frequently asked questions',
+    subtitle: 'Everything you need to know about the club.',
+    faqs: [
+      {
+        q: 'Who is the club for?',
+        a: 'People moving to a new country who rent or buy through agencies and want someone to handle the local paperwork, letters and follow-ups. Wherever you are moving, the club works in the agency\'s language.',
+      },
+      {
+        q: 'What does verification involve?',
+        a: 'You upload the documents local landlords ask for: ID, proof of income, a credit report such as Schufa or an equivalent from your country, and a short self-disclosure. The AI assembles the pack, a person checks it, and from then on it is attached to every application.',
+      },
+      {
+        q: 'Does the AI really send applications for me?',
+        a: 'Yes. It writes a letter for each flat in the agency\'s language, attaches your verified pack and sends it. You approve your criteria once and can pause at any time.',
+      },
+      {
+        q: 'Is anything deducted when I sign a lease?',
+        a: 'No. There is no success fee and no share of your rent. Your membership simply ends when you sign.',
+      },
+      {
+        q: 'What do agencies pay?',
+        a: 'Nothing for listing. When a lease is signed with a candidate we introduced, the agency shares part of the commission it receives from the owner. Tenants are never charged for this.',
+      },
+      {
+        q: 'Can I use the search without joining?',
+        a: 'Yes. The live search and map are open to everyone. Membership adds verification, automatic applications and partner exclusives.',
+      },
+    ],
   },
-  {
-    q: 'What does verification involve?',
-    a: 'You upload the documents local landlords ask for: ID, proof of income, a credit report such as Schufa or an equivalent from your country, and a short self-disclosure. The AI assembles the pack, a person checks it, and from then on it is attached to every application.',
+  de: {
+    title: 'Häufige Fragen',
+    subtitle: 'Alles, was du über den Club wissen musst.',
+    faqs: [
+      {
+        q: "Für wen ist der Club?",
+        a: "Für alle, die in ein neues Land ziehen, über Agenturen mieten oder kaufen und jemanden wollen, der Papierkram, Anschreiben und Nachfassen vor Ort übernimmt. Wohin du auch ziehst, der Club arbeitet in der Sprache der Agentur.",
+      },
+      {
+        q: "Was gehört zur Verifizierung?",
+        a: "Du lädst die Unterlagen hoch, die Vermieter vor Ort verlangen: Ausweis, Einkommensnachweis, eine Bonitätsauskunft wie die Schufa oder ein Pendant aus deinem Land und eine kurze Selbstauskunft. Die KI stellt die Mappe zusammen, ein Mensch prüft sie, und ab dann hängt sie an jeder Bewerbung.",
+      },
+      {
+        q: "Verschickt die KI wirklich Bewerbungen für mich?",
+        a: "Ja. Sie schreibt für jede Wohnung ein Anschreiben in der Sprache der Agentur, hängt deine verifizierte Mappe an und verschickt es. Deine Kriterien gibst du einmal frei und kannst jederzeit pausieren.",
+      },
+      {
+        q: "Wird etwas abgezogen, wenn ich einen Mietvertrag unterschreibe?",
+        a: "Nein. Es gibt keine Erfolgsprovision und keinen Anteil an deiner Miete. Deine Mitgliedschaft endet einfach mit der Unterschrift.",
+      },
+      {
+        q: "Was zahlen Agenturen?",
+        a: "Für das Einstellen nichts. Wird ein Mietvertrag mit einem Bewerber unterschrieben, den wir vermittelt haben, teilt die Agentur einen Teil der Provision, die sie vom Eigentümer erhält. Mieter zahlen dafür nie.",
+      },
+      {
+        q: "Kann ich die Suche ohne Beitritt nutzen?",
+        a: "Ja. Die Suche und die Karte sind für alle offen. Die Mitgliedschaft bringt Verifizierung, automatische Bewerbungen und Partner-Exklusivangebote dazu.",
+      },
+    ],
   },
-  {
-    q: 'Does the AI really send applications for me?',
-    a: 'Yes. It writes a letter for each flat in the agency\'s language, attaches your verified pack and sends it. You approve your criteria once and can pause at any time.',
-  },
-  {
-    q: 'Is anything deducted when I sign a lease?',
-    a: 'No. There is no success fee and no share of your rent. Your membership simply ends when you sign.',
-  },
-  {
-    q: 'What do agencies pay?',
-    a: 'Nothing for listing. When a lease is signed with a candidate we introduced, the agency shares part of the commission it receives from the owner. Tenants are never charged for this.',
-  },
-  {
-    q: 'Can I use the search without joining?',
-    a: 'Yes. The live search and map are open to everyone. Membership adds verification, automatic applications and partner exclusives.',
-  },
-]
+}
 
 export default function FAQ() {
   const [open, setOpen] = useState(null)
+  const { pathname } = useLocation()
+  const t = readLang(pathname) === 'de' ? COPY.de : COPY.en
 
   return (
     <section data-framer-appear-id="faq-section" style={{
@@ -49,7 +92,7 @@ export default function FAQ() {
             lineHeight: 1.2,
             letterSpacing: '-1px',
           }}>
-            Frequently asked questions
+            {t.title}
           </h2>
           <p style={{
             fontFamily: '"Lexend", sans-serif',
@@ -58,12 +101,12 @@ export default function FAQ() {
             color: 'rgb(25,26,32)',
             margin: 0,
           }}>
-            Everything you need to know about the club.
+            {t.subtitle}
           </p>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {FAQS.map((item, i) => {
+          {t.faqs.map((item, i) => {
             const isOpen = open === i
             return (
               <div key={i} style={{

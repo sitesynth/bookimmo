@@ -1,4 +1,6 @@
 import React from 'react'
+import { langHref } from '../lib/langHref.js'
+import { useLocation } from 'react-router-dom'
 
 const FONT = '"Lexend", sans-serif'
 const INK = 'rgb(25,26,32)'
@@ -19,33 +21,50 @@ const ICONS = {
   ),
 }
 
-const STATS = [
-  ['10k+', 'Listings watched'],
-  ['24/7', 'Watching for you'],
-  ['€0', 'Success fee'],
-]
+function readLang(pathname) {
+  return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
+}
 
-const FEATURES = [
-  ['chat', 'All communication, handled'],
-  ['file', 'Documents, ready'],
-  ['spark', 'Exclusives, first'],
-]
+const COPY = {
+  en: {
+    hunt: 'We hunt.',
+    choose: 'You choose.',
+    houseAlt: 'House image',
+    wherever: 'Wherever you move next',
+    words: ['Paperwork.', 'Language.', 'Timing.'],
+    takes: 'The club takes all three off your plate.',
+    stats: [['10k+', 'Listings watched'], ['24/7', 'Watching for you'], ['€0', 'Success fee']],
+    features: [['chat', 'All communication, handled'], ['file', 'Documents, ready'], ['spark', 'Exclusives, first']],
+    browse: 'Browse live listings',
+  },
+  de: {
+    hunt: 'Wir suchen.',
+    choose: 'Du wählst.',
+    houseAlt: 'Bild eines Hauses',
+    wherever: 'Egal, wohin du ziehst',
+    words: ['Papierkram.', 'Sprache.', 'Timing.'],
+    takes: 'Alle drei nimmt dir der Club ab.',
+    stats: [['10k+', 'Inserate im Blick'], ['24/7', 'Sucht für dich'], ['0 €', 'Erfolgsprovision']],
+    features: [['chat', 'Kommunikation, erledigt'], ['file', 'Unterlagen, bereit'], ['spark', 'Exklusives, zuerst']],
+    browse: 'Inserate ansehen',
+  },
+}
 
-function ClubCard() {
+function ClubCard({ t }) {
   return (
     <div className="framer-un23b5" data-border="true">
       <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', gap: 24 }}>
         <div>
-          {['Paperwork.', 'Language.', 'Timing.'].map((word) => (
+          {t.words.map((word) => (
             <p key={word} style={{ margin: 0, fontFamily: FONT, fontSize: 32, fontWeight: 600, lineHeight: 1.12, letterSpacing: '-0.025em', color: INK }}>{word}</p>
           ))}
           <p style={{ margin: '10px 0 0', fontFamily: FONT, fontSize: 17, fontWeight: 500, color: ORANGE }}>
-            The club takes all three off your plate.
+            {t.takes}
           </p>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
-          {STATS.map(([value, label]) => (
+          {t.stats.map(([value, label]) => (
             <div key={label}>
               <p style={{ margin: 0, fontFamily: FONT, fontSize: 30, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.03em', color: INK, whiteSpace: 'nowrap' }}>{value}</p>
               <p style={{ margin: '8px 0 0', fontFamily: FONT, fontSize: 13, lineHeight: 1.3, color: SOFT }}>{label}</p>
@@ -54,7 +73,7 @@ function ClubCard() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {FEATURES.map(([icon, title]) => (
+          {t.features.map(([icon, title]) => (
             <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <span style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,102,37,0.11)' }}>
                 {ICONS[icon]}
@@ -66,7 +85,7 @@ function ClubCard() {
 
         <div style={{ marginTop: 'auto' }}>
           <a
-            href="./search"
+            href={langHref('search')}
             className="btn-shine"
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 10,
@@ -74,7 +93,7 @@ function ClubCard() {
               fontFamily: FONT, fontSize: 14, fontWeight: 500, textDecoration: 'none',
             }}
           >
-            <span style={{ position: 'relative', zIndex: 1 }}>Browse live listings</span>
+            <span style={{ position: 'relative', zIndex: 1 }}>{t.browse}</span>
             <svg style={{ position: 'relative', zIndex: 1 }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
         </div>
@@ -84,9 +103,11 @@ function ClubCard() {
 }
 
 export default function Explore() {
+  const { pathname } = useLocation()
+  const t = readLang(pathname) === 'de' ? COPY.de : COPY.en
   return (
     <>
-      <section className="framer-ospjfn" id="explore" style={{ minHeight: 0, height: 'auto', paddingTop: 'clamp(48px, 6vw, 72px)', paddingBottom: 'clamp(48px, 6vw, 72px)' }}><div className="framer-1il8hii"><div className="framer-uu7rbx"><div className="framer-ol5pqw"><div className="framer-1j57kmt"><div className="framer-1od91ro" style={{transform: "none"}}><h2 className="framer-text framer-styles-preset-utqn72" style={{"--framer-font-size": "40px", "--framer-line-height": "1.1em", whiteSpace: "nowrap"}}>We hunt.<br /><span style={{'--framer-text-color': "var(--token-5c28b080-63a4-416d-b638-2f3867ab529e, rgb(255, 102, 37))"}} className="framer-text">You choose.</span></h2></div><div className="ssr-variant hidden-1woyh6i"><div className="framer-15xsjwz"><div style={{position: "absolute", borderRadius: "inherit", top: "0", right: "0", bottom: "0", left: "0"}}><img decoding="async" width="1176" height="1356" sizes="(min-width: 1200px) 320.5px, (min-width: 810px) and (max-width: 1199.98px) 320.5px, (max-width: 809.98px) min(100vw - 32px, 1200px)" srcSet="/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png 888w,/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png 1176w" src="/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png" alt="House image" style={{display: "block", width: "100%", height: "100%", borderRadius: "inherit", objectPosition: "center", objectFit: "cover"}} /></div></div></div><div className="ssr-variant hidden-olbwcu hidden-72rtr7"><div className="framer-15xsjwz"><div style={{position: "absolute", borderRadius: "inherit", top: "0", right: "0", bottom: "0", left: "0"}}><img decoding="async" width="1176" height="1356" sizes="(min-width: 1200px) 320.5px, (min-width: 810px) and (max-width: 1199.98px) 320.5px, (max-width: 809.98px) min(100vw - 32px, 1200px)" srcSet="/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png 888w,/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png 1176w" src="/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png" alt="House image" style={{display: "block", width: "100%", height: "100%", borderRadius: "inherit", objectPosition: "center", objectFit: "cover"}} /></div></div></div></div><div className="framer-g63xhy"><div className="framer-qit9l1-container"><video src="/assets/videos/0BVczrPw7yH6qSj2ZOLQNujmUnk.mp4" loop preload="auto" muted playsInline style={{cursor: "auto", width: "100%", height: "100%", borderRadius: "0px", display: "block", objectFit: "cover", backgroundColor: "rgba(0, 0, 0, 0)", objectPosition: "50% 50%"}} autoPlay ref={el => { if (el) { el.muted = true; el.play?.().catch(() => {}) } }}></video></div></div></div><div className="framer-1t6xdsw" style={{top: "auto", bottom: 16, left: 16, right: "auto", transform: "none", borderRadius: 999, padding: "10px 18px", boxShadow: "0 8px 24px rgba(25,26,32,0.16)"}}><div className="framer-11lf28u" style={{transform: "none"}}><p className="framer-text framer-styles-preset-ia5eoh" style={{'--framer-text-alignment': "center"}}>Wherever you move next</p></div></div></div><ClubCard /></div></section>
+      <section className="framer-ospjfn" id="explore" style={{ minHeight: 0, height: 'auto', paddingTop: 'clamp(48px, 6vw, 72px)', paddingBottom: 'clamp(48px, 6vw, 72px)' }}><div className="framer-1il8hii"><div className="framer-uu7rbx"><div className="framer-ol5pqw"><div className="framer-1j57kmt"><div className="framer-1od91ro" style={{transform: "none"}}><h2 className="framer-text framer-styles-preset-utqn72" style={{"--framer-font-size": "40px", "--framer-line-height": "1.1em", whiteSpace: "nowrap"}}>{t.hunt}<br /><span style={{'--framer-text-color': "var(--token-5c28b080-63a4-416d-b638-2f3867ab529e, rgb(255, 102, 37))"}} className="framer-text">{t.choose}</span></h2></div><div className="ssr-variant hidden-1woyh6i"><div className="framer-15xsjwz"><div style={{position: "absolute", borderRadius: "inherit", top: "0", right: "0", bottom: "0", left: "0"}}><img decoding="async" width="1176" height="1356" sizes="(min-width: 1200px) 320.5px, (min-width: 810px) and (max-width: 1199.98px) 320.5px, (max-width: 809.98px) min(100vw - 32px, 1200px)" srcSet="/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png 888w,/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png 1176w" src="/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png" alt={t.houseAlt} style={{display: "block", width: "100%", height: "100%", borderRadius: "inherit", objectPosition: "center", objectFit: "cover"}} /></div></div></div><div className="ssr-variant hidden-olbwcu hidden-72rtr7"><div className="framer-15xsjwz"><div style={{position: "absolute", borderRadius: "inherit", top: "0", right: "0", bottom: "0", left: "0"}}><img decoding="async" width="1176" height="1356" sizes="(min-width: 1200px) 320.5px, (min-width: 810px) and (max-width: 1199.98px) 320.5px, (max-width: 809.98px) min(100vw - 32px, 1200px)" srcSet="/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png 888w,/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png 1176w" src="/assets/images/5QUUPPX8KvTI2vwKGRCYLHc7w.png" alt={t.houseAlt} style={{display: "block", width: "100%", height: "100%", borderRadius: "inherit", objectPosition: "center", objectFit: "cover"}} /></div></div></div></div><div className="framer-g63xhy"><div className="framer-qit9l1-container"><video src="/assets/videos/0BVczrPw7yH6qSj2ZOLQNujmUnk.mp4" loop preload="auto" muted playsInline style={{cursor: "auto", width: "100%", height: "100%", borderRadius: "0px", display: "block", objectFit: "cover", backgroundColor: "rgba(0, 0, 0, 0)", objectPosition: "50% 50%"}} autoPlay ref={el => { if (el) { el.muted = true; el.play?.().catch(() => {}) } }}></video></div></div></div><div className="framer-1t6xdsw" style={{top: "auto", bottom: 16, left: 16, right: "auto", transform: "none", borderRadius: 999, padding: "10px 18px", boxShadow: "0 8px 24px rgba(25,26,32,0.16)"}}><div className="framer-11lf28u" style={{transform: "none"}}><p className="framer-text framer-styles-preset-ia5eoh" style={{'--framer-text-alignment': "center"}}>{t.wherever}</p></div></div></div><ClubCard t={t} /></div></section>
     </>
   )
 }
