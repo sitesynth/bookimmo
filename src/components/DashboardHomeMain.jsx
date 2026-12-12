@@ -111,7 +111,6 @@ function ActionCard({ title, body, to, cta }) {
     <article style={{
       display: 'flex',
       flexDirection: 'column',
-      height: '100%',
       padding: 24,
       borderRadius: 24,
       backgroundColor: 'white',
