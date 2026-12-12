@@ -1,5 +1,5 @@
 import { proxyToBridge } from '../_lib/bridge.js'
-import { fetchIs24Listings, findLocationById, getLocationSeeds } from '../_lib/is24.js'
+import { fetchIs24Listings, findLocationById } from '../_lib/is24.js'
 import { fetchImmoweltListings } from '../_lib/immowelt.js'
 import { searchForUi, upsertListingsCache } from '../_lib/listings-cache.js'
 
@@ -13,13 +13,19 @@ const CITY_CENTERS = {
   'Frankfurt am Main': { lat: 50.1109, lon: 8.6821, zoom: 10.5 },
 }
 
-// Cities we crawl into our own database: served from there instead of live provider calls.
-function resolveCrawledCities(geocodes) {
-  if (!geocodes.length) return []
-  const seeds = getLocationSeeds().filter((seed) => seed.kind === 'city')
-  const cities = geocodes.map((id) => seeds.find((seed) => String(seed.id) === String(id))?.city)
-  return cities.every(Boolean) ? cities : []
+// Everything we crawl is served from our own database. No geocodes means all cities;
+// null means a geocode we do not know, which still goes to the providers.
+function resolveCrawledArea(geocodes) {
+  const seeds = geocodes.map((id) => findLocationById(id))
+  if (!seeds.every(Boolean)) return null
+  return {
+    cities: seeds.filter((seed) => seed.kind === 'city').map((seed) => seed.city),
+    districts: seeds.filter((seed) => seed.kind === 'district').map((seed) => ({ city: seed.city, district: seed.district })),
+  }
 }
+
+// The whole country is too much for one response: the map shows the newest of them.
+const ALL_CITIES_MAP_LIMIT = 3000
 
 function normalizeArray(value) {
   if (!value) return []
@@ -32,19 +38,20 @@ export default async function handler(req, res) {
   try {
     const geocodes = normalizeArray(req.query.geocodes)
 
-    const crawledCities = resolveCrawledCities(geocodes)
-    if (crawledCities.length) {
+    const area = resolveCrawledArea(geocodes)
+    if (area) {
       const page = Math.max(1, Number(req.query.page || 1))
       const data = await searchForUi(
         {
-          cities: crawledCities,
+          cities: area.cities,
+          districts: area.districts,
           text: req.query.text,
           roomsMin: req.query.roomsMin,
           roomsMax: req.query.roomsMax,
           priceMin: req.query.priceMin,
           priceMax: req.query.priceMax,
         },
-        { page, pageSize: PAGE_SIZE },
+        { page, pageSize: PAGE_SIZE, mapLimit: geocodes.length ? undefined : ALL_CITIES_MAP_LIMIT },
       )
 
       res.setHeader('Access-Control-Allow-Origin', '*')
@@ -54,7 +61,7 @@ export default async function handler(req, res) {
         totalResults: data.total,
         listings: data.listings,
         mapListings: data.mapListings,
-        center: CITY_CENTERS[crawledCities[0]] || null,
+        center: CITY_CENTERS[area.cities[0] || area.districts[0]?.city] || null,
         sourceSummary: { database: data.listings.length },
         warnings: [],
         selectedLocations: geocodes.map((id) => findLocationById(id)),

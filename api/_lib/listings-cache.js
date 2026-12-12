@@ -305,8 +305,18 @@ function buildSearchWhere(filters = {}) {
   if (Number.isFinite(roomsMax)) add('rooms <= ?', roomsMax)
   if (Number.isFinite(areaMin)) add('area_sqm >= ?', areaMin)
   if (filters.city) add('city = ?', String(filters.city))
+  // Cities and districts add up: any of the chosen areas matches.
+  const areas = []
   const cities = Array.isArray(filters.cities) ? filters.cities.filter(Boolean).map(String) : []
-  if (cities.length) add('city = ANY(?::text[])', cities)
+  if (cities.length) {
+    params.push(cities)
+    areas.push(`city = ANY($${params.length}::text[])`)
+  }
+  for (const { city, district } of Array.isArray(filters.districts) ? filters.districts : []) {
+    params.push(city, `%${district}%`)
+    areas.push(`(city = $${params.length - 1} AND district ILIKE $${params.length})`)
+  }
+  if (areas.length) where.push(`(${areas.join(' OR ')})`)
 
   const textTerms = String(filters.text || '').split(/[,\s]+/).map((term) => term.trim()).filter(Boolean).slice(0, 6)
   textTerms.forEach((term) => {
