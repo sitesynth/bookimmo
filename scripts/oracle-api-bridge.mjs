@@ -11,6 +11,7 @@ import applicationsThreadHandler from '../api/applications-thread.js'
 import applicationsHandler from '../api/applications.js'
 import messagesHandler from '../api/messages.js'
 import translateHandler from '../api/translate.js'
+import agentApproveHandler from '../api/agent/approve.js'
 import favoritesHandler from '../api/favorites.js'
 import formsSubmitHandler from '../api/forms/submit.js'
 import listingLookupHandler from '../api/listings/by-ids.js'
@@ -78,6 +79,7 @@ app.all('/api/saved-searches', wrap(savedSearchesHandler))
 app.all('/api/applications', wrap(applicationsHandler))
 app.all('/api/messages', wrap(messagesHandler))
 app.all('/api/translate', wrap(translateHandler))
+app.all('/api/agent/approve', wrap(agentApproveHandler))
 app.all('/api/applications-thread', wrap(applicationsThreadHandler))
 app.all('/api/applications-link-thread', wrap(applicationsLinkThreadHandler))
 app.all('/api/applications-sync', wrap(applicationsSyncHandler))

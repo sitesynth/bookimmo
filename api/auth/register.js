@@ -1,6 +1,7 @@
 import { hashPassword } from '../_lib/auth.js'
 import { proxyToBridge } from '../_lib/bridge.js'
 import { newId, query, sha256, withClient } from '../_lib/db.js'
+import { approvalToken } from '../_lib/agent-approval.js'
 import { appUrl, sendNotice, sendAgentVerifyEmail, sendVerifyEmail } from '../_lib/email-auth.js'
 import { isReasonablePhoneNumber, normalizePhoneToE164 } from '../../shared/phone.js'
 
@@ -158,7 +159,7 @@ export default async function handler(req, res) {
       // a person checks every new agent before they can see any client
       await sendNotice(process.env.BOOKIMMO_OPS_EMAIL || 'hello@book.immo', 'agentPending', {
         language: 'en',
-        url: appUrl('en', '/agent-workspace'),
+        url: new URL(`/api/agent/approve?token=${approvalToken(userId)}`, appUrl('en', '/')).href,
         values: { name: normalizedName, email: normalizedEmail },
       })
       await sendAgentVerifyEmail({
