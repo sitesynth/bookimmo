@@ -33,6 +33,8 @@ function normalizeDocuments(value) {
     .map((item, index) => ({
       id: item?.id || `doc-${index}-${item?.name || 'file'}`,
       category: item?.category || 'extra',
+      applicant: item?.applicant || 1,
+      parts: item?.parts || 0,
       name: item?.name || 'Document',
       size: item?.size || 0,
       type: item?.type || 'application/octet-stream',
@@ -134,18 +136,19 @@ export function useProfile() {
     setError('')
     setNotice('')
 
-    loadProfileRow()
-      .then(({ profile: profileRow }) => {
+    // documents come from the file store, not from the profile row
+    Promise.all([loadProfileRow(), apiRequest('/api/documents').catch(() => ({ documents: [] }))])
+      .then(([{ profile: profileRow }, { documents }]) => {
         if (!active) return
         const metadataProfile = user.user_metadata?.profile || {}
 
         if (profileRow) {
-          setProfile(mergeProfiles(profileRow, metadataProfile))
+          setProfile({ ...mergeProfiles(profileRow, metadataProfile), documents: normalizeDocuments(documents) })
           setLoading(false)
           return
         }
 
-        setProfile(normalizeProfile(metadataProfile))
+        setProfile({ ...normalizeProfile(metadataProfile), documents: normalizeDocuments(documents) })
         setLoading(false)
       })
       .catch(() => {

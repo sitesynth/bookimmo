@@ -1,5 +1,6 @@
 {
   "buildCommand": "npm run build:ssg",
+  "regions": ["fra1"],
   "rewrites": [
     { "source": "/((?!api/|assets/).*)", "destination": "/" }
   ],

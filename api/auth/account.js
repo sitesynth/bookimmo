@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import { removeUserDocuments } from '../_lib/documents.js'
 import { clearSessionCookie, createSession, requireUser, setSessionCookie, verifyPassword, hashPassword } from '../_lib/auth.js'
 import { proxyToBridge } from '../_lib/bridge.js'
 import { query, sha256 } from '../_lib/db.js'
@@ -66,6 +67,7 @@ export default async function handler(req, res) {
 
   if (action === 'delete') {
     // profile, favourites, searches, applications and sessions go with the user (ON DELETE CASCADE)
+    await removeUserDocuments(user.id) // the files on disk do not cascade with the database rows
     await query('DELETE FROM public.app_users WHERE id = $1', [user.id])
     clearSessionCookie(res)
     await sendNotice(user.email, 'deleted', { language: user.preferred_language })

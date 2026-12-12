@@ -156,6 +156,28 @@ async function createSchema() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    CREATE TABLE IF NOT EXISTS public.user_documents (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES public.app_users(id) ON DELETE CASCADE,
+      category TEXT NOT NULL,
+      applicant INTEGER NOT NULL DEFAULT 1,
+      name TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      parts INTEGER NOT NULL,
+      ready BOOLEAN NOT NULL DEFAULT FALSE,
+      consent_at TIMESTAMPTZ NOT NULL,
+      uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS public.document_access_log (
+      id BIGSERIAL PRIMARY KEY,
+      document_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      action TEXT NOT NULL,
+      at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
     CREATE TABLE IF NOT EXISTS public.agent_profiles (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL UNIQUE REFERENCES public.app_users(id) ON DELETE CASCADE,

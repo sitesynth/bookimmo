@@ -16,6 +16,8 @@ import mapListingsHandler from '../api/listings/map.js'
 import searchListingsHandler from '../api/listings/search.js'
 import profileHandler from '../api/profile.js'
 import savedSearchesHandler from '../api/saved-searches.js'
+import documentsHandler from '../api/documents.js'
+import locationsHandler from '../api/locations.js'
 import accountHandler from '../api/auth/account.js'
 import forgotPasswordHandler from '../api/auth/forgot-password.js'
 import loginHandler from '../api/auth/login.js'
@@ -65,6 +67,8 @@ app.all('/api/auth/forgot-password', wrap(forgotPasswordHandler))
 app.all('/api/auth/reset-password', wrap(resetPasswordHandler))
 
 app.all('/api/profile', wrap(profileHandler))
+app.all('/api/documents', wrap(documentsHandler))
+app.all('/api/locations', wrap(locationsHandler))
 app.all('/api/favorites', wrap(favoritesHandler))
 app.all('/api/saved-searches', wrap(savedSearchesHandler))
 app.all('/api/applications', wrap(applicationsHandler))
