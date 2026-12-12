@@ -1,6 +1,7 @@
 import React from 'react'
 import { langHref } from '../lib/langHref.js'
 import { useLocation } from 'react-router-dom'
+import AgencyArt from './AgencyArt.jsx'
 
 // Club content blocks that had no counterpart in the Framer template.
 // Typography reuses the Framer presets so headings and copy match the rest of the page.
@@ -43,15 +44,16 @@ const COPY = {
       ['Ends', 'Automatically when you sign a lease'],
     ],
     agencies: 'For agencies and brokers',
-    agTitle: 'Portals charge per listing. We do not.',
-    agText: 'Put a flat on book.immo first. It is marked exclusive and shown on top, and verified members apply with a complete pack. Listing and leads are free. If the club finds the tenant, the flat never needs a portal.',
+    agTitle: '0 € to list.',
+    agAccent: '0 € per lead.',
+    agText: 'Put your flat on book.immo first, and members apply with a complete document pack.',
     partner: 'List a flat for free',
     howPartner: 'How partnership works',
     points: [
-      ['Listing', 'Free. Your flat is on book.immo first, marked exclusive and shown on top.'],
-      ['You pay', 'Nothing. Every lead is free.'],
-      ['You receive', 'Verified members with a complete document pack, not a hundred raw enquiries.'],
-      ['If it is not let', 'List it on the portals afterwards as usual. No contract, no minimum volume.'],
+      ['List it here first', 'It is marked exclusive and shown on top.'],
+      ['Members apply', 'Each with a complete document pack.'],
+      ['You choose', 'Viewing and lease stay with you.'],
+      ['Not let?', 'Put it on the portals as usual. No commitment.'],
     ],
   },
   de: {
@@ -80,15 +82,16 @@ const COPY = {
       ['Ende', 'Automatisch mit deinem Mietvertrag'],
     ],
     agencies: 'Für Agenturen und Makler',
-    agTitle: 'Portale kosten pro Inserat. Wir nicht.',
-    agText: 'Stell eine Wohnung zuerst bei book.immo ein. Sie steht mit Exklusiv-Zeichen ganz oben, verifizierte Mitglieder bewerben sich mit vollständiger Mappe. Inserat und Leads sind kostenlos. Findet der Club den Mieter, braucht die Wohnung kein Portal.',
+    agTitle: '0 € fürs Inserat.',
+    agAccent: '0 € pro Lead.',
+    agText: 'Stell deine Wohnung zuerst bei book.immo ein, und Mitglieder bewerben sich mit vollständiger Mappe.',
     partner: 'Kostenlos inserieren',
     howPartner: 'So läuft die Partnerschaft',
     points: [
-      ['Inserieren', 'Kostenlos. Deine Wohnung steht zuerst bei book.immo, exklusiv markiert und ganz oben.'],
-      ['Du zahlst', 'Nichts. Jeder Lead ist kostenlos.'],
-      ['Du bekommst', 'Verifizierte Mitglieder mit vollständiger Unterlagenmappe statt hundert ungeprüfter Anfragen.'],
-      ['Nicht vermietet?', 'Dann inserierst du sie danach wie gewohnt auf den Portalen. Kein Vertrag, kein Mindestvolumen.'],
+      ['Zuerst hier inserieren', 'Mit Exklusiv-Zeichen ganz oben.'],
+      ['Mitglieder bewerben sich', 'Jeweils mit vollständiger Mappe.'],
+      ['Du wählst aus', 'Besichtigung und Mietvertrag bleiben bei dir.'],
+      ['Nicht vermietet?', 'Dann wie gewohnt auf die Portale. Keine Bindung.'],
     ],
   },
 }
@@ -194,30 +197,44 @@ function Membership({ t }) {
 function Agencies({ t }) {
   return (
     <section id="agencies" style={{ ...section, backgroundColor: '#fff' }}>
-      <div className="club-two" style={{ ...inner, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 48, alignItems: 'start' }}>
-        <div>
-          <p className="framer-text framer-styles-preset-91ry8n" style={{ margin: '0 0 16px', color: 'rgb(255,102,37)' }}>{t.agencies}</p>
-          <h2 className="framer-text framer-styles-preset-utqn72">
-            {t.agTitle}
-          </h2>
-          <p className="framer-text framer-styles-preset-14npl34" style={{ marginTop: 20 }}>
-            {t.agText}
-          </p>
-          <div style={{ marginTop: 28, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <Button href={langHref('agent-sign-up')}>{t.partner}</Button>
-            <Button href={langHref('for-agencies')} light>{t.howPartner}</Button>
-            <a href="mailto:hello@book.immo" className="framer-text framer-styles-preset-ia5eoh" style={{ alignSelf: 'center', textDecoration: 'underline', textUnderlineOffset: 4 }}>hello@book.immo</a>
-          </div>
-        </div>
-        <div style={{ borderRadius: 16, border: BORDER, padding: 28, backgroundColor: 'rgb(255,248,244)' }}>
-          {t.points.map(([label, value], index) => (
-            <div key={label} style={{ borderTop: index ? BORDER : 'none', paddingTop: index ? 18 : 0, marginTop: index ? 18 : 0 }}>
-              <p className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, color: 'rgba(25,26,32,0.56)' }}>{label}</p>
-              <p className="framer-text framer-styles-preset-ia5eoh" style={{ marginTop: 8 }}>{value}</p>
+      <div className="club-ag" style={inner}>
+        <div className="club-ag-top">
+          <div>
+            <p className="framer-text framer-styles-preset-91ry8n" style={{ margin: '0 0 16px', color: 'rgb(255,102,37)' }}>{t.agencies}</p>
+            <h2 className="framer-text framer-styles-preset-utqn72">
+              {t.agTitle}<br />
+              <span className="framer-text" style={{ '--framer-text-color': ORANGE_VAR }}>{t.agAccent}</span>
+            </h2>
+            <p className="framer-text framer-styles-preset-14npl34" style={{ marginTop: 20, maxWidth: 460 }}>{t.agText}</p>
+            <div style={{ marginTop: 28, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <Button href={langHref('agent-sign-up')}>{t.partner}</Button>
+              <Button href={langHref('for-agencies')} light>{t.howPartner}</Button>
+              <a href="mailto:hello@book.immo" className="framer-text framer-styles-preset-ia5eoh" style={{ alignSelf: 'center', textDecoration: 'underline', textUnderlineOffset: 4 }}>hello@book.immo</a>
             </div>
-          ))}
+          </div>
+          <AgencyArt name="onTop" style={{ maxWidth: 460, justifySelf: 'center' }} />
         </div>
+        <ol className="club-ag-steps">
+          {t.points.map(([label, value], index) => (
+            <li key={label}>
+              <span aria-hidden="true">{index + 1}</span>
+              <p className="framer-text framer-styles-preset-ia5eoh" style={{ fontWeight: 600 }}>{label}</p>
+              <p className="framer-text framer-styles-preset-ia5eoh" style={{ color: 'rgba(25,26,32,0.62)' }}>{value}</p>
+            </li>
+          ))}
+        </ol>
       </div>
+      <style>{`
+        .club-ag { border-radius: 24px; background: rgb(255,248,244); padding: clamp(24px, 4vw, 48px); box-sizing: border-box; }
+        .club-ag-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; }
+        .club-ag-steps { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .club-ag-steps li { background: #fff; border: ${BORDER}; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+        .club-ag-steps li > span { width: 32px; height: 32px; margin-bottom: 6px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgb(255,102,37); color: #fff; font: 700 14px "Lexend", sans-serif; }
+        .club-ag-steps p { margin: 0; }
+        @media (max-width: 1000px) { .club-ag-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 809px) { .club-ag-top { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 520px) { .club-ag-steps { grid-template-columns: minmax(0, 1fr); } }
+      `}</style>
     </section>
   )
 }
