@@ -31,7 +31,7 @@
   <g clip-path="url(#bust)">
     <!-- jumper -->
     <g filter="url(#drop)">
-      <path d="M22 142 C22 112 42 96 66 94 C70 101 75 104 80 104 C85 104 90 101 94 94 C118 96 138 112 138 142 Z" fill="url(#topG)"/>
+      <path d="M22 142 C22 112 42 96 66 94 C70 101 75 104 80 104 C85 104 90 101 94 94 C118 96 138 112 138 142 Z" fill="url(#topG)" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
     </g>
     <path d="M66 94 C70 101 75 104 80 104 C85 104 90 101 94 94" fill="none" stroke="#ff6625" stroke-width="4" stroke-linecap="round"/>
     <path d="M52 112 C56 122 58 132 58 142" fill="none" stroke="#d8cbbb" stroke-width="2" stroke-linecap="round"/>
@@ -41,7 +41,7 @@
     <!-- hair behind -->
     <path d="M54 62 C50 36 66 26 80 26 C96 26 110 36 106 62 C108 76 104 86 98 90 L62 90 C56 86 52 76 54 62 Z" fill="url(#hairG)"/>
     <!-- head -->
-    <ellipse cx="80" cy="60" rx="24" ry="27" fill="url(#skinG)"/>
+    <ellipse cx="80" cy="60" rx="24" ry="27" fill="url(#skinG)" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
     <!-- fringe -->
     <path d="M56 56 C56 38 68 30 82 30 C96 30 106 40 104 56 C98 46 88 41 76 42 C68 43 61 48 56 56 Z" fill="url(#hairG)"/>
     <path d="M64 40 C70 33 80 31 88 33 C80 34 72 37 64 40 Z" fill="#ffffff" opacity="0.16"/>
@@ -50,7 +50,7 @@
 
   <!-- key badge -->
   <g filter="url(#soft)">
-    <circle cx="124" cy="112" r="24" fill="url(#orangeG)"/>
+    <circle cx="124" cy="112" r="24" fill="url(#orangeG)" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
   </g>
   <circle cx="117" cy="112" r="8" fill="none" stroke="#ffffff" stroke-width="4.5"/>
   <path d="M125 112 H138 M133 112 V118 M138 112 V117" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>

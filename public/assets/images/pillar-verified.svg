@@ -27,7 +27,7 @@
 
   <!-- window card -->
   <g filter="url(#drop)">
-    <rect x="18" y="26" width="124" height="108" rx="16" fill="url(#paperG)"/>
+    <rect x="18" y="26" width="124" height="108" rx="16" fill="url(#paperG)" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
   </g>
   <path d="M18 42 C18 33.2 25.2 26 34 26 H126 C134.8 26 142 33.2 142 42 V50 H18 Z" fill="url(#inkG)"/>
   <rect x="18" y="47" width="124" height="4" fill="#111217" opacity="0.35"/>
@@ -39,7 +39,7 @@
 
   <!-- shield -->
   <g filter="url(#soft)">
-    <path d="M80 62 L108 72 V90 C108 106 97 117 80 124 C63 117 52 106 52 90 V72 Z" fill="url(#orangeG)"/>
+    <path d="M80 62 L108 72 V90 C108 106 97 117 80 124 C63 117 52 106 52 90 V72 Z" fill="url(#orangeG)" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
   </g>
   <path d="M80 70 L101 77.5 V90 C101 102 93 110 80 115.5 C67 110 59 102 59 90 V77.5 Z" fill="url(#shieldInner)"/>
   <path d="M80 70 L101 77.5 V84 C94 80 87 78 80 78 C73 78 66 80 59 84 V77.5 Z" fill="#ffffff" opacity="0.55"/>
