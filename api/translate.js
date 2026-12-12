@@ -1,4 +1,4 @@
-// Listing descriptions in the reader's language, through a model on OpenRouter.
+// A whole listing in the reader's language, through a model on OpenRouter.
 // Only a listing we fetch ourselves can be translated, and each one once per language.
 import { proxyToBridge } from './_lib/bridge.js'
 import { query } from './_lib/db.js'
@@ -43,22 +43,29 @@ export default async function handler(req, res) {
   if (!/^[a-zA-Z0-9-]{1,64}$/.test(id) || !LANGUAGES[lang]) return res.status(400).json({ error: 'id and lang are required' })
 
   const saved = (await query('SELECT sections FROM public.listing_translations WHERE source = $1 AND external_id = $2 AND lang = $3', [source, id, lang])).rows[0]
-  if (saved) return res.status(200).json({ sections: saved.sections })
+  if (saved) return res.status(200).json({ strings: saved.sections })
 
   try {
     const detail = source === 'immowelt' ? await fetchImmoweltExpose(id) : await fetchIs24Expose(id)
-    // the same list the page shows, so the positions match
-    const original = (detail?.textSections || []).filter((section) => section.text)
-    if (!original.length) return res.status(404).json({ error: 'Nothing to translate' })
-    const parts = original.flatMap((section) => [section.title || '-', section.text.slice(0, 6000)])
-    const done = await translate(parts, LANGUAGES[lang])
-    const sections = original.map((section, index) => ({ title: section.title ? done[index * 2] : '', text: done[index * 2 + 1] }))
+    if (!detail) return res.status(404).json({ error: 'Nothing to translate' })
+    // every German string the page shows, each once: the page swaps them by their original
+    const wanted = [
+      detail.title,
+      ...(detail.textSections || []).flatMap((section) => (section.text ? [section.title, section.text] : [])),
+      ...(detail.topAttributes || []).flatMap((item) => [item.label, item.value]),
+      ...(detail.attributeGroups || []).flatMap((group) => [group.title, ...(group.items || []).flatMap((item) => [item.label, item.text])]),
+      ...(detail.priceInfo?.items || []).flatMap((item) => [item.label, item.value]),
+    ]
+    const originals = [...new Set(wanted.filter((text) => typeof text === 'string' && /\p{L}{2}/u.test(text)))].slice(0, 150)
+    if (!originals.length) return res.status(404).json({ error: 'Nothing to translate' })
+    const done = await translate(originals.map((text) => text.slice(0, 6000)), LANGUAGES[lang])
+    const strings = Object.fromEntries(originals.map((text, index) => [text, done[index]]))
     await query(
       `INSERT INTO public.listing_translations (source, external_id, lang, sections) VALUES ($1, $2, $3, $4)
        ON CONFLICT (source, external_id, lang) DO UPDATE SET sections = EXCLUDED.sections`,
-      [source, id, lang, JSON.stringify(sections)],
+      [source, id, lang, JSON.stringify(strings)],
     )
-    return res.status(200).json({ sections })
+    return res.status(200).json({ strings })
   } catch (error) {
     console.error('translate_failed', error.message)
     return res.status(502).json({ error: 'Translation failed' })
