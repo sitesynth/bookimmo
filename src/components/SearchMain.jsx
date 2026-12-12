@@ -1251,8 +1251,8 @@ export default function SearchMain() {
                         {featuredListings.length ? (
                           // the selected ones get a row of their own, so no empty column is left beside them
                           <div style={{ gridColumn: '1 / -1', containerType: 'inline-size' }}>
-                            {/* all in one row or one per row, never two and a leftover */}
-                            <style>{`.sm-featured { display: grid; grid-template-columns: repeat(${featuredListings.length}, minmax(0, 1fr)); gap: 20px; } @container (max-width: 719px) { .sm-featured { grid-template-columns: minmax(0, 1fr); } }`}</style>
+                            {/* up to three in one row, more in rows of three or two; one per row when narrow */}
+                            <style>{`.sm-featured { display: grid; grid-template-columns: repeat(${featuredListings.length <= 3 ? featuredListings.length : featuredListings.length % 3 ? 2 : 3}, minmax(0, 1fr)); gap: 20px; } @container (max-width: 719px) { .sm-featured { grid-template-columns: minmax(0, 1fr); } }`}</style>
                             <div className="sm-featured">{featuredListings.map(card)}</div>
                           </div>
                         ) : null}

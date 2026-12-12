@@ -427,7 +427,14 @@ export async function searchForUi(filters = {}, { page = 1, pageSize = 50, mapLi
   const cap = Math.max(1, Math.min(Number(mapLimit) || 8000, 12000))
   const { sql, params } = buildSearchWhere(filters)
 
-  const featured = await pickFeatured(sql, params)
+  // flats the partner agencies added themselves lead the featured row; portal ones only fill it up
+  const own = await query(
+    `SELECT id, raw_payload, is_exclusive, imported_at FROM public.listings_cache
+     WHERE ${sql} AND source = 'agency' ORDER BY first_seen_at DESC LIMIT 12`,
+    params,
+  )
+  const portal = own.rows.length < FEATURED_COUNT ? await pickFeatured(sql, params) : []
+  const featured = [...own.rows, ...portal.slice(0, Math.max(0, FEATURED_COUNT - own.rows.length))]
   const featuredIds = featured.map((row) => String(row.id))
 
   const [cards, count, points] = await Promise.all([

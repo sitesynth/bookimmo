@@ -84,7 +84,8 @@ async function locate({ street, postcode, city }) {
 
 const euro = (value) => `${value.toLocaleString('de-DE')} €`
 const decimal = (value) => value.toLocaleString('de-DE')
-const photoUrl = (id, file) => `/api/agent/listing?photo=${id}/${file}`
+// a photo is a file we hold, or one that stays on the agency's own site
+const photoUrl = (id, file) => (file.startsWith('https://') ? file : `/api/agent/listing?photo=${id}/${file}`)
 
 // what the site's lists and map read; everything here is public
 function payload(id, fields, photos, agency, place) {

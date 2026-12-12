@@ -176,6 +176,17 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
         map.on('load', () => {
           if (!mounted) return
 
+          // the club only rents in Germany: everything around it is painted over, labels included
+          map.addSource('countries', { type: 'vector', url: 'mapbox://mapbox.country-boundaries-v1' })
+          map.addLayer({
+            id: 'bookimmo-outside-germany',
+            type: 'fill',
+            source: 'countries',
+            'source-layer': 'country_boundaries',
+            filter: ['all', ['!=', ['get', 'iso_3166_1'], 'DE'], ['any', ['==', ['get', 'worldview'], 'all'], ['in', 'US', ['get', 'worldview']]]],
+            paint: { 'fill-color': '#fdf9f3' },
+          })
+
           map.addSource(SOURCE_ID, {
             type: 'geojson',
             data: toFeatureCollection([]),
