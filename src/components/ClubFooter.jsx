@@ -50,6 +50,9 @@ export default function ClubFooter() {
               Digihub OÜ<br />Tartu mnt 65, 10115 Tallinn, Estonia<br />
               <a href="mailto:hello@book.immo" style={{ color: '#fff', textDecoration: 'none' }}>hello@book.immo</a>
             </p>
+            <div style={{ marginTop: 20 }}>
+              <LangFlags />
+            </div>
           </div>
 
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -76,16 +79,14 @@ export default function ClubFooter() {
           </nav>
         </div>
 
-        <div className="club-foot-bottom" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', borderTop: '1px solid rgba(255,255,255,0.12)', marginTop: 44, paddingTop: 22 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', borderTop: '1px solid rgba(255,255,255,0.12)', marginTop: 44, paddingTop: 22 }}>
           <p style={{ margin: 0, fontFamily: FONT, fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>© 2026 book.immo. {t.rights}</p>
-          <LangFlags />
         </div>
       </div>
       <style>{`
         @media (max-width: 809px) {
           .club-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
           .club-foot-grid > div:first-child { grid-column: 1 / -1; }
-          .club-foot-bottom { flex-direction: column-reverse; align-items: flex-start !important; gap: 18px !important; }
         }
       `}</style>
     </footer>
