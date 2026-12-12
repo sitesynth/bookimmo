@@ -9,7 +9,10 @@ export function useListingDetail({ provider, externalId }) {
     setExternalState({ property: null, loading: true, error: null })
 
     fetch(`/api/listing-detail?source=${encodeURIComponent(provider)}&id=${encodeURIComponent(externalId)}`)
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) throw new Error(`listing_detail_${response.status}`)
+        return response.json()
+      })
       .then((json) => {
         if (cancelled) return
         setExternalState({ property: json, loading: false, error: null })

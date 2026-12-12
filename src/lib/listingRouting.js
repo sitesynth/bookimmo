@@ -17,7 +17,7 @@ export function buildListingDetailHref(lang, listing = {}) {
 
 export function parseListingDetailSlug(rawSlug = '') {
   const slug = String(rawSlug || '').trim()
-  const match = slug.match(/^([a-z0-9_-]+)-([a-z0-9][a-z0-9-]{5,})$/i)
+  const match = slug.match(/^([a-z0-9_]+)-([a-z0-9][a-z0-9-]{5,})$/i)
 
   if (!match) {
     return {

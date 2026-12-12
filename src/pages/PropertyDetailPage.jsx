@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import SvgSprites from '../components/SvgSprites.jsx'
 import CabinetLayout from '../components/cabinet/CabinetLayout.jsx'
@@ -10,39 +10,63 @@ function readLang(pathname) {
   return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'de'
 }
 
-function Card({ children, style }) {
+const COPY = {
+  en: {
+    loading: 'Loading listing…', missing: 'This listing is no longer available.', back: 'Back to search',
+    apply: 'Apply', applyNote: 'The club sends your application to the agency.',
+    address: 'Address on request', description: 'Description', details: 'Details', price: 'Price details',
+    contact: 'Agency', photo: (n) => `Photo ${n}`, yes: 'Yes',
+    labels: {},
+  },
+  de: {
+    loading: 'Angebot wird geladen…', missing: 'Dieses Angebot ist nicht mehr verfügbar.', back: 'Zurück zur Suche',
+    apply: 'Bewerben', applyNote: 'Der Club sendet deine Bewerbung an die Agentur.',
+    address: 'Adresse auf Anfrage', description: 'Beschreibung', details: 'Details', price: 'Preisdetails',
+    contact: 'Agentur', photo: (n) => `Foto ${n}`, yes: 'Ja',
+    labels: { Price: 'Preis', Rooms: 'Zimmer', Area: 'Fläche', Availability: 'Verfügbar ab', 'On request': 'Auf Anfrage', 'Price on request': 'Preis auf Anfrage', 'Listing facts': 'Eckdaten', Description: 'Beschreibung' },
+  },
+}
+
+const FONT = '"Lexend", sans-serif'
+const INK = 'rgb(25,26,32)'
+const MUTED = 'rgba(25,26,32,0.56)'
+
+function Card({ title, children, style }) {
   return (
-    <section
-      style={{
-        padding: 24,
-        borderRadius: 28,
-        backgroundColor: 'white',
-        border: '1px solid rgba(25,26,32,0.08)',
-        boxShadow: '0 18px 48px rgba(25,26,32,0.06)',
-        ...style,
-      }}
-    >
+    <section style={{ padding: 24, borderRadius: 16, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', minWidth: 0, ...style }}>
+      {title ? <h2 style={{ margin: '0 0 16px', fontFamily: FONT, fontSize: 20, fontWeight: 600, color: INK }}>{title}</h2> : null}
       {children}
     </section>
   )
 }
 
-function StatChip({ label, value }) {
+function Rows({ items }) {
   return (
-    <div style={{ padding: 16, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
-      <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.5)' }}>{label}</p>
-      <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 18, fontWeight: 700, color: 'rgb(25,26,32)', marginTop: 6 }}>{value || '—'}</p>
-    </div>
+    <dl style={{ margin: 0 }}>
+      {items.map((item, index) => (
+        <div key={`${item.label}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '10px 0', borderTop: index ? '1px solid rgba(25,26,32,0.08)' : 'none', fontFamily: FONT, fontSize: 14, lineHeight: 1.5 }}>
+          <dt style={{ color: MUTED }}>{item.label}</dt>
+          <dd style={{ margin: 0, color: INK, fontWeight: 500, textAlign: 'right' }}>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
+
+const BUTTON = { display: 'block', width: '100%', boxSizing: 'border-box', textAlign: 'center', borderRadius: 4, padding: '14px 22px', fontFamily: FONT, fontSize: 14, fontWeight: 600, textDecoration: 'none', cursor: 'pointer' }
 
 export default function PropertyDetailPage() {
   const { slug = '' } = useParams()
   const location = useLocation()
   const lang = readLang(location.pathname)
+  const t = COPY[lang === 'de' ? 'de' : 'en']
+  const tr = (value) => t.labels[value] || value
   const parsed = useMemo(() => parseListingDetailSlug(slug), [slug])
   const { property, loading, error } = useListingDetail(parsed)
   const { createDraftApplication } = useApplications()
+  const [photo, setPhoto] = useState(0)
+
+  useEffect(() => setPhoto(0), [slug])
 
   useLayoutEffect(() => {
     const html = document.documentElement
@@ -108,7 +132,7 @@ export default function PropertyDetailPage() {
         source: property.source,
         slug: property.slug,
         address: property.address,
-        url: property.sourceUrl,
+        url: property.sourceUrl || property.url,
       },
     })
 
@@ -117,33 +141,32 @@ export default function PropertyDetailPage() {
     }
   }
 
-  if (loading) {
+  if (loading || error || !property) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p style={{ fontFamily: '"Lexend", sans-serif', color: 'rgba(25,26,32,0.6)' }}>Loading listing…</p>
-      </div>
+      <CabinetLayout title={loading ? t.loading : t.missing}>
+        {loading ? null : (
+          <div>
+            <Link to={`/${lang}/search`} style={{ ...BUTTON, display: 'inline-block', width: 'auto', backgroundColor: INK, color: 'white' }}>{t.back}</Link>
+          </div>
+        )}
+      </CabinetLayout>
     )
   }
 
-  if (error || !property) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
-        <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 56, fontWeight: 700, color: 'rgba(25,26,32,0.14)' }}>404</p>
-        <p style={{ fontFamily: '"Lexend", sans-serif', color: 'rgba(25,26,32,0.64)' }}>Listing not found.</p>
-        <Link
-          to={`/${lang}/search`}
-          style={{ textDecoration: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'white', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
-        >
-          Back to search
-        </Link>
-      </div>
-    )
-  }
-
-  const gallery = property.gallery?.length ? property.gallery : [{ previewUrl: '', fullUrl: '', caption: property.title }]
-  const hero = gallery[0]
-  const topAttributes = property.topAttributes || []
+  const gallery = (property.gallery || []).filter((item) => item.fullUrl || item.previewUrl)
+  const hero = gallery[photo] || gallery[0]
+  const attributes = (property.topAttributes || []).filter((item) => item.value && item.value !== '—')
+  const [price, ...facts] = attributes
   const agent = property.agent
+  const agentName = agent?.company || agent?.name
+  const sections = (property.textSections || []).filter((section) => section.text)
+  // Immowelt repeats the headline facts and adds a raw provider block; keep only what is new.
+  const shown = new Set(attributes.map((item) => item.value))
+  const groups = (property.attributeGroups || [])
+    .filter((group) => group.title !== 'Provider')
+    .map((group) => ({ ...group, items: (group.items || []).filter((item) => !shown.has(item.text)) }))
+    .filter((group) => group.items.length)
+  const priceItems = property.priceInfo?.items || []
 
   return (
     <div style={{ minHeight: '100vh', width: 'auto', overflow: 'visible' }}>
@@ -157,186 +180,79 @@ export default function PropertyDetailPage() {
             overflow: visible !important;
             overflow-y: auto !important;
           }
+          .pd-top { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+          .pd-bottom { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+          @media (max-width: 1100px) { .pd-top, .pd-bottom { grid-template-columns: minmax(0, 1fr); } }
         `}
       </style>
       <SvgSprites />
-      <CabinetLayout
-        title={property.title}
-      >
-        <Card>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ position: 'relative', paddingTop: '66%', borderRadius: 24, overflow: 'hidden', background: 'linear-gradient(180deg, #f7f2e8 0%, #efe7d8 100%)' }}>
-                {hero.previewUrl || hero.fullUrl ? (
-                  <img
-                    src={hero.fullUrl || hero.previewUrl}
-                    alt={hero.caption || property.title}
-                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                ) : null}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
-                {gallery.slice(1, 4).map((item, index) => (
-                  <div key={`${item.fullUrl}-${index}`} style={{ position: 'relative', paddingTop: '78%', borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgb(248,246,241)' }}>
-                    {item.previewUrl || item.fullUrl ? (
-                      <img
-                        src={item.previewUrl || item.fullUrl}
-                        alt={item.caption || `Gallery ${index + 2}`}
-                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    ) : null}
-                  </div>
+      <CabinetLayout title={property.title} subtitle={property.address || t.address}>
+        <div className="pd-top">
+          <Card style={{ padding: 12 }}>
+            <div style={{ position: 'relative', aspectRatio: '3 / 2', borderRadius: 12, overflow: 'hidden', background: 'linear-gradient(180deg, #f7f2e8 0%, #efe7d8 100%)' }}>
+              {hero ? <img src={hero.fullUrl || hero.previewUrl} alt={hero.caption || property.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
+            </div>
+            {gallery.length > 1 ? (
+              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', marginTop: 12 }}>
+                {gallery.map((item, index) => (
+                  <button key={`${item.fullUrl}-${index}`} type="button" onClick={() => setPhoto(index)} aria-label={t.photo(index + 1)} style={{ flex: '0 0 96px', height: 72, padding: 0, borderRadius: 8, overflow: 'hidden', cursor: 'pointer', border: index === photo ? '2px solid rgb(255,102,37)' : '2px solid transparent', background: 'rgb(248,246,241)' }}>
+                    <img src={item.previewUrl || item.fullUrl} alt="" loading="lazy" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </button>
                 ))}
               </div>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {property.publicationState ? (
-                  <span style={{ borderRadius: 999, padding: '8px 12px', backgroundColor: 'rgba(39,174,96,0.10)', fontFamily: '"Lexend", sans-serif', fontSize: 12 }}>
-                    {property.publicationState}
-                  </span>
-                ) : null}
-              </div>
-
-              <div>
-                <h2 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 32, lineHeight: 1.1, color: 'rgb(25,26,32)' }}>{property.title}</h2>
-                <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.6, color: 'rgba(25,26,32,0.62)', marginTop: 10 }}>
-                  {property.address || 'Address hidden by provider'}
-                </p>
-                {property.objectInfo ? (
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.46)', marginTop: 10 }}>{property.objectInfo}</p>
-                ) : null}
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
-                {topAttributes.map((item) => (
-                  <StatChip key={`${item.label}-${item.value}`} label={item.label} value={item.value} />
-                ))}
-              </div>
-
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={handleApply}
-                  style={{ border: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'white', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
-                >
-                  Start application
-                </button>
-                <Link
-                  to={`/${lang}/search`}
-                  style={{ textDecoration: 'none', borderRadius: 4, padding: '12px 22px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
-                >
-                  Back to search
-                </Link>
-                {property.sourceUrl ? (
-                  <a
-                    href={property.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ textDecoration: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(248,246,241)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
-                  >
-                    Open original source
-                  </a>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
-          <Card>
-            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Description</p>
-            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              {property.textSections?.map((section) => (
-                <div key={section.title || section.text.slice(0, 20)}>
-                  <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 18, color: 'rgb(25,26,32)' }}>{section.title}</h3>
-                  <p style={{ whiteSpace: 'pre-line', fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.75, color: 'rgba(25,26,32,0.74)', marginTop: 10 }}>
-                    {section.text}
-                  </p>
-                </div>
-              ))}
-            </div>
+            ) : null}
           </Card>
 
           <Card>
-            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Details</p>
-            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              {property.attributeGroups?.map((group) => (
-                <div key={group.title}>
-                  <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 18, color: 'rgb(25,26,32)' }}>{group.title}</h3>
-                  <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                    {group.items.map((item, index) => (
-                      <div key={`${group.title}-${item.label}-${index}`} style={{ padding: 14, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
-                        <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)' }}>{item.label}</p>
-                        <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgb(25,26,32)', marginTop: 6 }}>{item.text || 'Available'}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            {price ? (
+              <div style={{ marginBottom: 12 }}>
+                <p style={{ margin: 0, fontFamily: FONT, fontSize: 30, fontWeight: 700, color: INK }}>{tr(price.value)}</p>
+                {price.label && price.label !== 'Price' ? <p style={{ margin: '4px 0 0', fontFamily: FONT, fontSize: 13, color: MUTED }}>{price.label}</p> : null}
+              </div>
+            ) : null}
+            <Rows items={facts.map((item) => ({ label: tr(item.label), value: tr(item.value) }))} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24 }}>
+              <button type="button" className="btn-shine" onClick={handleApply} style={{ ...BUTTON, border: 'none', backgroundColor: 'rgb(255,102,37)', color: '#fff' }}>{t.apply}</button>
+              <Link to={`/${lang}/search`} style={{ ...BUTTON, border: '1px solid rgba(25,26,32,0.16)', color: INK }}>{t.back}</Link>
             </div>
+            <p style={{ margin: '14px 0 0', fontFamily: FONT, fontSize: 13, lineHeight: 1.5, color: MUTED, textAlign: 'center' }}>{t.applyNote}</p>
           </Card>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
-          {property.priceInfo ? (
-            <Card>
-              <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Price context</p>
-              <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-                {property.priceInfo.items.map((item) => (
-                  <StatChip key={`${item.label}-${item.value}`} label={item.label} value={item.value} />
-                ))}
-              </div>
-            </Card>
-          ) : null}
-
-          <Card>
-            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Location & contact</p>
-            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ padding: 16, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
-                <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)' }}>Address</p>
-                <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.6, color: 'rgb(25,26,32)', marginTop: 6 }}>
-                  {property.address || 'Address hidden by provider'}
-                </p>
-                {property.lat && property.lon ? (
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.46)', marginTop: 8 }}>
-                    {property.lat}, {property.lon}
-                  </p>
-                ) : null}
-              </div>
-
-              {agent ? (
-                <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', padding: 16, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
-                  {agent.portraitUrl || agent.logoUrl ? (
-                    <img src={agent.portraitUrl || agent.logoUrl} alt={agent.name || agent.company} style={{ width: 72, height: 72, borderRadius: 20, objectFit: 'cover', flexShrink: 0 }} />
-                  ) : null}
-                  <div>
-                    <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 16, fontWeight: 600, color: 'rgb(25,26,32)' }}>{agent.name || agent.company}</p>
-                    {agent.company && agent.company !== agent.name ? (
-                      <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.56)', marginTop: 4 }}>{agent.company}</p>
-                    ) : null}
-                    {agent.address ? (
-                      <p style={{ whiteSpace: 'pre-line', fontFamily: '"Lexend", sans-serif', fontSize: 13, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)', marginTop: 8 }}>{agent.address}</p>
-                    ) : null}
-                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
-                      {agent.websiteUrl ? <a href={agent.websiteUrl} target="_blank" rel="noreferrer" style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgb(25,26,32)' }}>Website</a> : null}
-                      {agent.profileUrl ? <a href={agent.profileUrl} target="_blank" rel="noreferrer" style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgb(25,26,32)' }}>Provider profile</a> : null}
-                    </div>
+        <div className="pd-bottom">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
+            {sections.length ? (
+              <Card title={t.description}>
+                {sections.map((section, index) => (
+                  <div key={`${section.title}-${index}`} style={{ marginTop: index ? 20 : 0 }}>
+                    {section.title && tr(section.title) !== t.description && section.title !== property.title ? <h3 style={{ margin: '0 0 8px', fontFamily: FONT, fontSize: 16, fontWeight: 600, color: INK }}>{tr(section.title)}</h3> : null}
+                    <p style={{ margin: 0, whiteSpace: 'pre-line', overflowWrap: 'anywhere', fontFamily: FONT, fontSize: 14, lineHeight: 1.75, color: 'rgba(25,26,32,0.74)' }}>{section.text}</p>
                   </div>
-                </div>
-              ) : null}
+                ))}
+              </Card>
+            ) : null}
+          </div>
 
-              {property.contact ? (
-                <div style={{ padding: 16, borderRadius: 18, backgroundColor: 'rgb(248,246,241)' }}>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)' }}>Contact availability</p>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, color: 'rgb(25,26,32)', marginTop: 6 }}>
-                    Mail: {property.contact.mailAvailable ? 'available' : 'not available'} · Call: {property.contact.callAvailable ? 'available' : 'not available'}
-                  </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
+            {groups.map((group) => (
+              <Card key={group.title} title={tr(group.title) || t.details}>
+                <Rows items={group.items.map((item) => ({ label: String(item.text).includes(item.label) ? '' : tr(item.label), value: item.text || t.yes }))} />
+              </Card>
+            ))}
+            {priceItems.length ? (
+              <Card title={t.price}>
+                <Rows items={priceItems.map((item) => ({ label: tr(item.label), value: item.value }))} />
+              </Card>
+            ) : null}
+            {agentName ? (
+              <Card title={t.contact}>
+                <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+                  {agent.logoUrl || agent.portraitUrl ? <img src={agent.logoUrl || agent.portraitUrl} alt="" style={{ width: 56, height: 56, borderRadius: 12, objectFit: 'contain', flexShrink: 0 }} /> : null}
+                  <p style={{ margin: 0, fontFamily: FONT, fontSize: 15, fontWeight: 600, color: INK }}>{agentName}</p>
                 </div>
-              ) : null}
-            </div>
-          </Card>
+              </Card>
+            ) : null}
+          </div>
         </div>
       </CabinetLayout>
     </div>
