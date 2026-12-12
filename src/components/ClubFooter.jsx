@@ -108,7 +108,10 @@ export default function ClubFooter() {
           </div>
         </div>
 
-        <p style={{ margin: '32px 0 0', fontFamily: FONT, fontSize: 13, color: 'rgba(25,26,32,0.5)' }}>© 2026 book.immo. {t.rights}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, borderTop: '1px solid rgba(25,26,32,0.12)', marginTop: 32, paddingTop: 20, fontFamily: FONT, fontSize: 13, color: 'rgba(25,26,32,0.5)' }}>
+          <span>© 2026 book.immo. {t.rights}</span>
+          <Link to={`/${lang}/imprint`} style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>Digihub OÜ</Link>
+        </div>
       </div>
       <style>{`
         @media (max-width: 809px) {
