@@ -59,13 +59,13 @@ export default function CardArt({ name }) {
 
 const HOUSE = 'M112 162V82L180 26l68 56v80z'
 
-// Line drawing for the dark panel: the home gets traced in orange as the profile fills up.
+// Line drawing for the readiness panel: the home gets traced in orange as the profile fills up.
 export function ReadinessArt({ percent }) {
   const value = Math.max(0, Math.min(100, Number(percent) || 0))
   return (
     <svg viewBox="0 0 360 176" role="img" aria-label={`${value}%`} fill="none" strokeLinecap="round" strokeLinejoin="round"
       style={{ display: 'block', width: '100%', maxHeight: 220, marginTop: 10 }}>
-      <g stroke="rgba(255,255,255,0.22)" strokeWidth="1.5">
+      <g stroke="rgba(25,26,32,0.28)" strokeWidth="1.5">
         <path d="M8 162h344" />
         <path d="M30 162v-36l28-22 28 22v36M46 162v-18h14v18" />
         <path d="M284 162v-48h46v48M294 126h8M312 126h8M294 142h8M312 142h8" />
@@ -73,10 +73,10 @@ export function ReadinessArt({ percent }) {
         <circle cx="306" cy="40" r="14" />
         <path d="M306 14v6M306 60v6M280 40h6M326 40h6M36 44c2-9 16-10 20-2 6-4 16 0 14 8H34c-6 0-5-7 2-6z" />
       </g>
-      <path d={HOUSE} stroke="rgba(255,255,255,0.45)" strokeWidth="3" strokeDasharray="3 9" />
+      <path d={HOUSE} stroke="rgba(25,26,32,0.45)" strokeWidth="3" strokeDasharray="3 9" />
       {value > 0 ? <path d={HOUSE} pathLength="100" stroke={ORANGE} strokeWidth="5" strokeDasharray={`${value} 100`} /> : null}
       <circle cx="112" cy="162" r="5" fill={ORANGE} />
-      <text x="180" y="128" textAnchor="middle" fill="#fff" style={{ fontFamily: '"Lexend", sans-serif', fontSize: 38, fontWeight: 700 }}>
+      <text x="180" y="128" textAnchor="middle" fill={INK} style={{ fontFamily: '"Lexend", sans-serif', fontSize: 38, fontWeight: 700 }}>
         {value}%
       </text>
     </svg>

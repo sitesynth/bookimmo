@@ -224,8 +224,8 @@ export default function DashboardHomeMain() {
         <div style={{
           padding: 22,
           borderRadius: 24,
-          backgroundColor: 'rgb(25,26,32)',
-          color: 'rgb(245,245,245)',
+          backgroundColor: 'rgb(253,236,226)',
+          color: 'rgb(25,26,32)',
         }}>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.7 }}>
             {t.readiness}
