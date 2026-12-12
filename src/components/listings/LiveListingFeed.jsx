@@ -346,6 +346,7 @@ export default function LiveListingFeed({
 }) {
   const location = useLocation()
   const lang = readLang(location.pathname)
+  const tr = (en, de) => (lang === 'de' ? de : en)
   const { profile } = useProfile()
 
   const effectiveGeocodes = useMemo(() => {
@@ -488,7 +489,7 @@ export default function LiveListingFeed({
           fontSize: 13,
           color: 'rgb(25,26,32)',
         }}>
-          {loading ? 'Loading properties…' : sourceMode === 'database-cache' ? 'Live from the portals' : 'Verified listings'}
+          {loading ? tr('Loading properties…', 'Angebote werden geladen…') : sourceMode === 'database-cache' ? tr('Live from the portals', 'Live von den Portalen') : tr('Verified listings', 'Geprüfte Angebote')}
         </span>
         <span style={{
           padding: '10px 14px',
@@ -499,7 +500,7 @@ export default function LiveListingFeed({
           fontSize: 13,
           color: 'rgb(25,26,32)',
         }}>
-          {loading ? 'Checking locations…' : sourceMode === 'database-cache' ? 'New ones first' : locationSummary}
+          {loading ? tr('Checking locations…', 'Orte werden geprüft…') : sourceMode === 'database-cache' ? tr('New ones first', 'Neueste zuerst') : locationSummary}
         </span>
         <span style={{
           padding: '10px 14px',
@@ -510,7 +511,7 @@ export default function LiveListingFeed({
           fontSize: 13,
           color: 'rgb(25,26,32)',
         }}>
-          {loading ? 'Updating listings…' : sourceMode === 'database-cache' ? 'Checked every 10 minutes' : 'Live availability'}
+          {loading ? tr('Updating listings…', 'Angebote werden aktualisiert…') : sourceMode === 'database-cache' ? tr('Checked every 10 minutes', 'Alle 10 Minuten aktualisiert') : tr('Live availability', 'Live-Verfügbarkeit')}
         </span>
       </div>
 
@@ -525,8 +526,8 @@ export default function LiveListingFeed({
           color: 'rgba(25,26,32,0.74)',
         }}>
           {sourceMode === 'database-cache'
-            ? 'Latest database listings are temporarily unavailable. The section will recover automatically when `/api/listings/latest` responds again.'
-            : 'Live provider feed is temporarily unavailable. The section will recover automatically when `/api/is24/search` responds again.'}
+            ? tr('The latest listings are temporarily unavailable. They will reappear automatically.', 'Die neuesten Angebote sind vorübergehend nicht verfügbar. Sie erscheinen automatisch wieder.')
+            : tr('Live listings are temporarily unavailable. They will reappear automatically.', 'Live-Angebote sind vorübergehend nicht verfügbar. Sie erscheinen automatisch wieder.')}
         </div>
       ) : null}
 
@@ -559,7 +560,7 @@ export default function LiveListingFeed({
         }}>
           {sourceMode === 'database-cache' && seededTokens.length
             ? 'No exact profile-area match was found in the latest cache yet. We can broaden the search workspace or enrich the location profile next.'
-            : 'No live listings matched the current location seed yet. Open search to broaden the area or use a different geocode.'}
+            : tr('No listings found for this area yet. Open search to widen the area.', 'Für dieses Gebiet gibt es noch keine Angebote. Öffne die Suche, um das Gebiet zu erweitern.')}
         </div>
       ) : null}
     </section>

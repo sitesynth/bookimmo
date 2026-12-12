@@ -12,6 +12,77 @@ function readLang(pathname) {
   return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
 }
 
+const COPY = {
+  en: {
+    welcome: (n) => `Welcome back, ${n}`,
+    guestTitle: 'Your home search',
+    subtitle: 'New homes, your favorites and your applications in one place.',
+    there: 'there',
+    eyebrow: 'Overview',
+    heading: 'Find a home, apply in one click.',
+    lead: 'Search live listings, save your favorites and send applications from one place. The more complete your profile, the better the matches.',
+    openSearch: 'Open search',
+    improve: 'Complete profile',
+    readiness: 'Profile completeness',
+    readinessText: 'Matching improves as soon as your city, preferred districts, budget and documents are filled in.',
+    saved: 'Saved searches',
+    savedHint: 'Kept in your account across sessions.',
+    favorites: 'Favorites',
+    favoritesHint: 'Shortlisted properties from search.',
+    applications: 'Applications',
+    drafts: (n) => `${n} draft${n === 1 ? '' : 's'} in progress.`,
+    focus: 'Current focus',
+    focusHint: 'Used to pre-fill your search location.',
+    aTitle1: 'Refine your search',
+    aBody1: 'Open the map, narrow down by budget and rooms, and move strong matches into your favorites.',
+    aCta1: 'Go to search',
+    aTitle2: 'Finish your profile',
+    aBody2: 'A complete profile lets us apply on your behalf and tailor the listings you see.',
+    aCta2: 'Open profile',
+    aTitle3: 'Continue applications',
+    aBody3: 'Track every application you have sent and pick up drafts where you left off.',
+    aCta3: 'Open applications',
+    feedEyebrow: 'Latest matches',
+    feedTitle: 'New listings for you',
+    feedDesc: 'The newest listings, filtered by the city in your profile when available.',
+    feedCta: 'Open full search',
+  },
+  de: {
+    welcome: (n) => `Willkommen zurück, ${n}`,
+    guestTitle: 'Deine Wohnungssuche',
+    subtitle: 'Neue Wohnungen, Favoriten und Bewerbungen an einem Ort.',
+    there: 'du',
+    eyebrow: 'Übersicht',
+    heading: 'Wohnung finden, mit einem Klick bewerben.',
+    lead: 'Durchsuche aktuelle Angebote, speichere Favoriten und sende Bewerbungen von einem Ort aus. Je vollständiger dein Profil, desto besser die Treffer.',
+    openSearch: 'Suche öffnen',
+    improve: 'Profil vervollständigen',
+    readiness: 'Profil vollständig',
+    readinessText: 'Die Treffer werden besser, sobald Stadt, Wunschviertel, Budget und Unterlagen ausgefüllt sind.',
+    saved: 'Gespeicherte Suchen',
+    savedHint: 'In deinem Konto gespeichert, auch für spätere Besuche.',
+    favorites: 'Favoriten',
+    favoritesHint: 'Vorgemerkte Wohnungen aus der Suche.',
+    applications: 'Bewerbungen',
+    drafts: (n) => `${n} ${n === 1 ? 'Entwurf' : 'Entwürfe'} in Arbeit.`,
+    focus: 'Aktueller Fokus',
+    focusHint: 'Wird als Ort für deine Suche vorbelegt.',
+    aTitle1: 'Suche verfeinern',
+    aBody1: 'Öffne die Karte, grenze nach Budget und Zimmern ein und merke gute Treffer als Favoriten vor.',
+    aCta1: 'Zur Suche',
+    aTitle2: 'Profil vervollständigen',
+    aBody2: 'Mit einem vollständigen Profil können wir uns in deinem Namen bewerben und passendere Angebote zeigen.',
+    aCta2: 'Profil öffnen',
+    aTitle3: 'Bewerbungen fortsetzen',
+    aBody3: 'Behalte alle gesendeten Bewerbungen im Blick und mach bei Entwürfen dort weiter, wo du aufgehört hast.',
+    aCta3: 'Bewerbungen öffnen',
+    feedEyebrow: 'Neueste Treffer',
+    feedTitle: 'Neue Angebote für dich',
+    feedDesc: 'Die neuesten Angebote, wenn möglich nach der Stadt aus deinem Profil gefiltert.',
+    feedCta: 'Gesamte Suche öffnen',
+  },
+}
+
 function StatCard({ label, value, accent = 'rgb(248,246,241)', hint }) {
   return (
     <div style={{
@@ -83,12 +154,13 @@ export default function DashboardHomeMain() {
   const { favoriteCount } = useFavorites()
   const { applicationCount, draftCount } = useApplications()
   const { savedSearches = [] } = useSavedSearches()
-  const firstName = profile?.firstName?.trim() || user?.email?.split('@')[0] || 'there'
+  const t = COPY[lang] || COPY.en
+  const firstName = profile?.firstName?.trim() || user?.email?.split('@')[0] || t.there
 
   return (
     <CabinetLayout
-      title={isAuthenticated ? `Welcome back, ${firstName}` : 'Your home search'}
-      subtitle="New homes, your favorites and your applications in one place."
+      title={isAuthenticated ? t.welcome(firstName) : t.guestTitle}
+      subtitle={t.subtitle}
     >
       <section style={{
         padding: 28,
@@ -103,13 +175,13 @@ export default function DashboardHomeMain() {
       }}>
         <div>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(25,26,32,0.5)' }}>
-            Dashboard Home
+            {t.eyebrow}
           </p>
           <h2 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 48, lineHeight: 1.02, color: 'rgb(25,26,32)', marginTop: 10 }}>
-            Real listings now drive this workspace.
+            {t.heading}
           </h2>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 16, lineHeight: 1.65, color: 'rgba(25,26,32,0.66)', marginTop: 14, maxWidth: 760 }}>
-            We removed the placeholder showcase cards. New objects in this area come from the live provider layer, and every card below links into the working Bookimmo property detail route.
+            {t.lead}
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 20 }}>
             <Link
@@ -126,7 +198,7 @@ export default function DashboardHomeMain() {
                 fontWeight: 600,
               }}
             >
-              Open live search
+              {t.openSearch}
             </Link>
             <Link
               to={`/${lang}/account`}
@@ -143,7 +215,7 @@ export default function DashboardHomeMain() {
                 fontWeight: 600,
               }}
             >
-              Improve profile match
+              {t.improve}
             </Link>
           </div>
         </div>
@@ -155,13 +227,13 @@ export default function DashboardHomeMain() {
           color: 'rgb(245,245,245)',
         }}>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.7 }}>
-            Profile Readiness
+            {t.readiness}
           </p>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 56, fontWeight: 700, marginTop: 10 }}>
             {completionPercent}%
           </p>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, lineHeight: 1.65, opacity: 0.82, marginTop: 10 }}>
-            Matching improves as soon as your city, preferred districts, budget and dossier fields are filled in.
+            {t.readinessText}
           </p>
         </div>
       </section>
@@ -171,10 +243,10 @@ export default function DashboardHomeMain() {
         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
         gap: 16,
       }}>
-        <StatCard label="Saved searches" value={String(savedSearches.length)} hint="These are now user-specific and survive across sessions." />
-        <StatCard label="Favorites" value={String(favoriteCount)} hint="Shortlisted properties from live search." />
-        <StatCard label="Applications" value={String(applicationCount)} hint={`${draftCount} draft flow${draftCount === 1 ? '' : 's'} in progress.`} />
-        <StatCard label="Current focus" value={profile?.currentCity?.trim() || 'Germany'} accent="rgb(244,239,231)" hint="Used as a signal for location seeding when available." />
+        <StatCard label={t.saved} value={String(savedSearches.length)} hint={t.savedHint} />
+        <StatCard label={t.favorites} value={String(favoriteCount)} hint={t.favoritesHint} />
+        <StatCard label={t.applications} value={String(applicationCount)} hint={t.drafts(draftCount)} />
+        <StatCard label={t.focus} value={profile?.currentCity?.trim() || '–'} accent="rgb(244,239,231)" hint={t.focusHint} />
       </section>
 
       <section style={{
@@ -183,22 +255,22 @@ export default function DashboardHomeMain() {
         gap: 16,
       }}>
         <ActionCard
-          title="Refine search coverage"
-          body="Open the map workspace to expand to new geocodes, save sharper presets and move strong matches into favorites or application drafts."
+          title={t.aTitle1}
+          body={t.aBody1}
           to={`/${lang}/search`}
-          cta="Go to search"
+          cta={t.aCta1}
         />
         <ActionCard
-          title="Finish your dossier"
-          body="Profile completion now matters directly because the dashboard feed can use your city and district preferences as its starting context."
+          title={t.aTitle2}
+          body={t.aBody2}
           to={`/${lang}/account`}
-          cta="Open profile"
+          cta={t.aCta2}
         />
         <ActionCard
-          title="Continue applications"
-          body="Every apply action should land in the cabinet flow, so this page stays the bridge between discovery and submission."
+          title={t.aTitle3}
+          body={t.aBody3}
           to={`/${lang}/applications`}
-          cta="Open applications"
+          cta={t.aCta3}
         />
       </section>
 
@@ -210,13 +282,13 @@ export default function DashboardHomeMain() {
         boxShadow: '0 24px 60px rgba(25,26,32,0.06)',
       }}>
         <LiveListingFeed
-          eyebrow="Latest Matching Listings"
-          title="Live cards for dashboard-home."
-          description="This feed replaces the old mocked showcase with the newest imported listings from the database cache. If your profile already contains Hamburg or Berlin hints, we use them as a soft filter on top of the cache."
+          eyebrow={t.feedEyebrow}
+          title={t.feedTitle}
+          description={t.feedDesc}
           limit={3}
           compact
           useProfileSeed
-          ctaLabel="Open full search workspace"
+          ctaLabel={t.feedCta}
           sourceMode="database-cache"
         />
       </section>
