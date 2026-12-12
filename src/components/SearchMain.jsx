@@ -485,22 +485,25 @@ function ListingCard({
           ))}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 'auto', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 'auto' }}>
           <div>
-            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: compact ? 20 : 22, fontWeight: 700, color: 'rgb(25,26,32)' }}>
+            <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: compact ? 20 : 22, fontWeight: 700, color: 'rgb(25,26,32)', whiteSpace: 'nowrap' }}>
               {property.priceLabel || t.priceOnRequest}
             </p>
             <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', marginTop: 4 }}>
               {formatPublished(property.published, lang) || t.recently}
             </p>
           </div>
-          <div className="sm-cardactions" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="sm-cardactions" style={{ display: 'flex', gap: 10 }}>
             <a className="btn-shine on-light"
               href={buildListingDetailHref(lang, property)}
               style={{
+                flex: 1,
+                textAlign: 'center',
+                whiteSpace: 'nowrap',
                 textDecoration: 'none',
                 borderRadius: 4,
-                padding: '12px 22px',
+                padding: '12px 14px',
                 border: '1px solid rgba(25,26,32,0.12)',
                 backgroundColor: 'white',
                 color: 'rgb(25,26,32)',
@@ -515,9 +518,11 @@ function ListingCard({
               type="button"
               onClick={() => onApply(property)}
               style={{
+                flex: 1,
+                whiteSpace: 'nowrap',
                 border: 'none',
                 borderRadius: 4,
-                padding: '12px 22px',
+                padding: '12px 14px',
                 backgroundColor: 'rgb(255,102,37)',
                 color: '#fff',
                 fontFamily: '"Lexend", sans-serif',
