@@ -40,7 +40,7 @@ export default function SearchPage() {
     html.style.height = 'auto'
 
     body.style.overflow = 'visible'
-    body.style.overflowY = 'auto'
+    body.style.overflowY = 'visible'
     body.style.height = 'auto'
     body.style.minHeight = '100vh'
 

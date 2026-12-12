@@ -92,7 +92,7 @@ export default function PropertyDetailPage() {
     html.style.height = 'auto'
 
     body.style.overflow = 'visible'
-    body.style.overflowY = 'auto'
+    body.style.overflowY = 'visible'
     body.style.height = 'auto'
     body.style.minHeight = '100vh'
 
@@ -178,16 +178,17 @@ export default function PropertyDetailPage() {
             min-height: 100vh;
             height: auto;
             overflow: visible !important;
-            overflow-y: auto !important;
           }
-          .pd-top { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-          .pd-bottom { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-          @media (max-width: 1100px) { .pd-top, .pd-bottom { grid-template-columns: minmax(0, 1fr); } }
+          html { overflow-y: auto !important; }
+          .pd { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+          .pd-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+          @media (max-width: 1100px) { .pd { grid-template-columns: minmax(0, 1fr); } .pd-col { display: contents; } .pd-text { order: 3; } }
         `}
       </style>
       <SvgSprites />
       <CabinetLayout title={property.title} subtitle={property.address || t.address}>
-        <div className="pd-top">
+        <div className="pd">
+          <div className="pd-col">
           <Card style={{ padding: 12 }}>
             <div style={{ position: 'relative', aspectRatio: '3 / 2', borderRadius: 12, overflow: 'hidden', background: 'linear-gradient(180deg, #f7f2e8 0%, #efe7d8 100%)' }}>
               {hero ? <img src={hero.fullUrl || hero.previewUrl} alt={hero.caption || property.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
@@ -202,27 +203,8 @@ export default function PropertyDetailPage() {
               </div>
             ) : null}
           </Card>
-
-          <Card>
-            {price ? (
-              <div style={{ marginBottom: 12 }}>
-                <p style={{ margin: 0, fontFamily: FONT, fontSize: 30, fontWeight: 700, color: INK }}>{tr(price.value)}</p>
-                {price.label && price.label !== 'Price' ? <p style={{ margin: '4px 0 0', fontFamily: FONT, fontSize: 13, color: MUTED }}>{price.label}</p> : null}
-              </div>
-            ) : null}
-            <Rows items={facts.map((item) => ({ label: tr(item.label), value: tr(item.value) }))} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24 }}>
-              <button type="button" className="btn-shine" onClick={handleApply} style={{ ...BUTTON, border: 'none', backgroundColor: 'rgb(255,102,37)', color: '#fff' }}>{t.apply}</button>
-              <Link to={`/${lang}/search`} style={{ ...BUTTON, border: '1px solid rgba(25,26,32,0.16)', color: INK }}>{t.back}</Link>
-            </div>
-            <p style={{ margin: '14px 0 0', fontFamily: FONT, fontSize: 13, lineHeight: 1.5, color: MUTED, textAlign: 'center' }}>{t.applyNote}</p>
-          </Card>
-        </div>
-
-        <div className="pd-bottom">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
             {sections.length ? (
-              <Card title={t.description}>
+              <Card title={t.description} style={{ order: 3 }}>
                 {sections.map((section, index) => (
                   <div key={`${section.title}-${index}`} style={{ marginTop: index ? 20 : 0 }}>
                     {section.title && tr(section.title) !== t.description && section.title !== property.title ? <h3 style={{ margin: '0 0 8px', fontFamily: FONT, fontSize: 16, fontWeight: 600, color: INK }}>{tr(section.title)}</h3> : null}
@@ -233,25 +215,38 @@ export default function PropertyDetailPage() {
             ) : null}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
+          <div className="pd-col">
+          <Card>
+            {price ? (
+              <div style={{ marginBottom: 12 }}>
+                <p style={{ margin: 0, fontFamily: FONT, fontSize: 30, fontWeight: 700, color: INK }}>{tr(price.value)}</p>
+                {price.label && price.label !== 'Price' ? <p style={{ margin: '4px 0 0', fontFamily: FONT, fontSize: 13, color: MUTED }}>{price.label}</p> : null}
+              </div>
+            ) : null}
+            <Rows items={[
+              ...facts.map((item) => ({ label: tr(item.label), value: tr(item.value) })),
+              ...priceItems.filter((item) => !shown.has(item.value)).map((item) => ({ label: tr(item.label), value: item.value })),
+            ]} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24 }}>
+              <button type="button" className="btn-shine" onClick={handleApply} style={{ ...BUTTON, border: 'none', backgroundColor: 'rgb(255,102,37)', color: '#fff' }}>{t.apply}</button>
+              <Link to={`/${lang}/search`} style={{ ...BUTTON, border: '1px solid rgba(25,26,32,0.16)', color: INK }}>{t.back}</Link>
+            </div>
+            <p style={{ margin: '14px 0 0', fontFamily: FONT, fontSize: 13, lineHeight: 1.5, color: MUTED, textAlign: 'center' }}>{t.applyNote}</p>
+            {agentName ? (
+              <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginTop: 20, paddingTop: 20, borderTop: '1px solid rgba(25,26,32,0.08)' }}>
+                {agent.logoUrl || agent.portraitUrl ? <img src={agent.logoUrl || agent.portraitUrl} alt="" style={{ width: 56, height: 56, borderRadius: 12, objectFit: 'contain', flexShrink: 0 }} /> : null}
+                <div style={{ minWidth: 0 }}>
+                  <p style={{ margin: 0, fontFamily: FONT, fontSize: 12, color: MUTED }}>{t.contact}</p>
+                  <p style={{ margin: '2px 0 0', fontFamily: FONT, fontSize: 15, fontWeight: 600, color: INK }}>{agentName}</p>
+                </div>
+              </div>
+            ) : null}
+          </Card>
             {groups.map((group) => (
               <Card key={group.title} title={tr(group.title) || t.details}>
                 <Rows items={group.items.map((item) => ({ label: String(item.text).includes(item.label) ? '' : tr(item.label), value: item.text || t.yes }))} />
               </Card>
             ))}
-            {priceItems.length ? (
-              <Card title={t.price}>
-                <Rows items={priceItems.map((item) => ({ label: tr(item.label), value: item.value }))} />
-              </Card>
-            ) : null}
-            {agentName ? (
-              <Card title={t.contact}>
-                <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-                  {agent.logoUrl || agent.portraitUrl ? <img src={agent.logoUrl || agent.portraitUrl} alt="" style={{ width: 56, height: 56, borderRadius: 12, objectFit: 'contain', flexShrink: 0 }} /> : null}
-                  <p style={{ margin: 0, fontFamily: FONT, fontSize: 15, fontWeight: 600, color: INK }}>{agentName}</p>
-                </div>
-              </Card>
-            ) : null}
           </div>
         </div>
       </CabinetLayout>
