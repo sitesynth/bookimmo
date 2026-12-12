@@ -184,8 +184,13 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
             source: 'countries',
             'source-layer': 'country_boundaries',
             filter: ['all', ['!=', ['get', 'iso_3166_1'], 'DE'], ['any', ['==', ['get', 'worldview'], 'all'], ['in', 'US', ['get', 'worldview']]]],
-            // just under 1: an opaque fill is drawn early and the labels would show through it
-            paint: { 'fill-color': '#fdf9f3', 'fill-opacity': 0.999 },
+            paint: { 'fill-color': '#fdf9f3' },
+          })
+          // labels are drawn over the paint, so only the German ones are kept
+          map.getStyle().layers.filter((layer) => layer.type === 'symbol').forEach(({ id }) => {
+            const own = map.getFilter(id)
+            const german = ['==', ['get', 'iso_3166_1'], 'DE']
+            map.setFilter(id, own ? ['all', own, german] : german)
           })
 
           map.addSource(SOURCE_ID, {
