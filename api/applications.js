@@ -1,5 +1,5 @@
 import { requireUser } from './_lib/auth.js'
-import { pickAssignedAgent } from './_lib/agent-routing.js'
+import { dispatchApplication } from './_lib/applications.js'
 import { proxyToBridge } from './_lib/bridge.js'
 import { newId, query } from './_lib/db.js'
 
@@ -24,16 +24,13 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
+    // a new application is always a private draft: the client cannot choose an agent or a stage
     const {
       propertyId,
-      status = 'draft',
       coverMessage = null,
       sourceChannel = 'client_cabinet_search',
       providerSource = null,
       providerExposeId = null,
-      providerConversationId = null,
-      assignedAgentId = null,
-      stage = 'draft',
     } = req.body || {}
     if (!propertyId) return res.status(400).json({ error: 'propertyId is required' })
 
@@ -43,51 +40,19 @@ export default async function handler(req, res) {
       ? String(providerExposeId).trim()
       : (normalizedProviderSource === 'is24' || normalizedProviderSource === 'immowelt' ? normalizedPropertyId : null)
 
-    const routedAgent = assignedAgentId
-      ? { userId: String(assignedAgentId) }
-      : await pickAssignedAgent({
-          providerSource: normalizedProviderSource || '',
-          providerExposeId: normalizedProviderExposeId || '',
-          propertyId: normalizedPropertyId,
-        })
-
-    const resolvedAssignedAgentId = routedAgent?.userId || null
-    const initialStage = stage === 'draft' && resolvedAssignedAgentId ? 'queued_for_agent' : stage
-    const id = newId()
+    // pressing "Apply" again must not turn a sent application back into a draft
     await query(
       `INSERT INTO public.applications (
          id, user_id, property_id, status, cover_message, source_channel,
-         provider_source, provider_expose_id, provider_conversation_id,
-         assigned_agent_id, stage, stage_updated_at, created_at, updated_at
+         provider_source, provider_expose_id, stage, stage_updated_at, created_at, updated_at
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW(), NOW(), NOW())
+       VALUES ($1, $2, $3, 'draft', $4, $5, $6, $7, 'draft', NOW(), NOW(), NOW())
        ON CONFLICT (user_id, property_id) DO UPDATE SET
-         status = EXCLUDED.status,
-         cover_message = EXCLUDED.cover_message,
-         source_channel = EXCLUDED.source_channel,
+         cover_message = COALESCE(EXCLUDED.cover_message, public.applications.cover_message),
          provider_source = COALESCE(EXCLUDED.provider_source, public.applications.provider_source),
          provider_expose_id = COALESCE(EXCLUDED.provider_expose_id, public.applications.provider_expose_id),
-         provider_conversation_id = COALESCE(EXCLUDED.provider_conversation_id, public.applications.provider_conversation_id),
-         assigned_agent_id = COALESCE(EXCLUDED.assigned_agent_id, public.applications.assigned_agent_id),
-         stage = COALESCE(EXCLUDED.stage, public.applications.stage),
-         stage_updated_at = CASE
-           WHEN EXCLUDED.stage IS DISTINCT FROM public.applications.stage THEN NOW()
-           ELSE public.applications.stage_updated_at
-         END,
          updated_at = NOW()`,
-      [
-        id,
-        user.id,
-        normalizedPropertyId,
-        status,
-        coverMessage,
-        sourceChannel,
-        normalizedProviderSource,
-        normalizedProviderExposeId,
-        providerConversationId,
-        resolvedAssignedAgentId,
-        initialStage,
-      ],
+      [newId(), user.id, normalizedPropertyId, coverMessage, sourceChannel, normalizedProviderSource, normalizedProviderExposeId],
     )
     const result = await query(
       `SELECT id, property_id, status, cover_message, source_channel,
@@ -104,55 +69,23 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'PUT') {
-    const {
-      id,
-      status,
-      coverMessage,
-      providerSource,
-      providerExposeId,
-      providerConversationId,
-      assignedAgentId,
-      stage,
-      lastMessageAt,
-      lastMessagePreview,
-      unreadCount,
-      conversationState,
-    } = req.body || {}
+    const { id, status, coverMessage } = req.body || {}
     if (!id) return res.status(400).json({ error: 'id is required' })
+    const nextStatus = ['draft', 'submitted'].includes(status) ? status : null
+
+    const before = (await query('SELECT status FROM public.applications WHERE id = $1 AND user_id = $2', [String(id), user.id])).rows[0]
+    if (!before) return res.status(404).json({ error: 'Application not found' })
 
     await query(
       `UPDATE public.applications
-       SET status = COALESCE($3, status),
-           cover_message = COALESCE($4, cover_message),
-           provider_source = COALESCE($5, provider_source),
-           provider_expose_id = COALESCE($6, provider_expose_id),
-           provider_conversation_id = COALESCE($7, provider_conversation_id),
-           assigned_agent_id = COALESCE($8, assigned_agent_id),
-           stage = COALESCE($9, stage),
-           stage_updated_at = CASE WHEN $9 IS NOT NULL THEN NOW() ELSE stage_updated_at END,
-           last_message_at = COALESCE($10, last_message_at),
-           last_message_preview = COALESCE($11, last_message_preview),
-           unread_count = COALESCE($12, unread_count),
-           conversation_state = COALESCE($13, conversation_state),
-           updated_at = NOW()
+       SET status = COALESCE($3, status), cover_message = COALESCE($4, cover_message), updated_at = NOW()
        WHERE id = $1 AND user_id = $2`,
-      [
-        String(id),
-        user.id,
-        status ?? null,
-        coverMessage ?? null,
-        providerSource ?? null,
-        providerExposeId ?? null,
-        providerConversationId ?? null,
-        assignedAgentId ?? null,
-        stage ?? null,
-        lastMessageAt ?? null,
-        lastMessagePreview ?? null,
-        unreadCount ?? null,
-        conversationState ?? null,
-      ],
+      [String(id), user.id, before.status === 'draft' ? nextStatus : null, coverMessage ?? null],
     )
-    return res.status(200).json({ ok: true })
+    if (before.status === 'draft' && nextStatus === 'submitted') await dispatchApplication(String(id))
+
+    const item = (await query('SELECT status, stage FROM public.applications WHERE id = $1', [String(id)])).rows[0]
+    return res.status(200).json({ ok: true, item })
   }
 
   return res.status(405).json({ error: 'Method not allowed' })

@@ -13,7 +13,7 @@ const COPY = {
     you: 'Applicant 1', second: 'Applicant 2', drop: 'Drop files here or choose', formats: 'PDF, JPG, PNG or HEIC, up to 15 MB each',
     consent: 'book.immo may store these documents and use them to apply for flats for me. For a second applicant: I have their permission.',
     privacy: 'Privacy policy', consentFirst: 'Please tick the consent box first.',
-    safe: 'Stored encrypted on our server in the EU. In your account only you can open them. Delete them at any time.',
+    safe: 'Stored encrypted on our server in the EU. Only you and the verified agent handling an application you sent can open them. Delete them at any time.',
     view: 'Preview', close: 'Close', noPreview: 'No preview for this format. Download the file to open it.',
     idHint: 'On ID copies you may black out the access number (CAN) and serial number.',
     download: 'Download', remove: 'Delete', confirm: 'Delete this file for good?', uploading: 'Uploading',
@@ -23,7 +23,7 @@ const COPY = {
     you: 'Bewerber 1', second: 'Bewerber 2', drop: 'Dateien hierher ziehen oder auswählen', formats: 'PDF, JPG, PNG oder HEIC, je bis 15 MB',
     consent: 'book.immo darf diese Unterlagen speichern und damit Wohnungsbewerbungen für mich einreichen. Für eine zweite Person: Ich habe ihr Einverständnis.',
     privacy: 'Datenschutz­erklärung', consentFirst: 'Bitte zuerst die Einwilligung ankreuzen.',
-    safe: 'Verschlüsselt auf unserem Server in der EU gespeichert. Im Konto kannst nur du sie öffnen. Jederzeit löschbar.',
+    safe: 'Verschlüsselt auf unserem Server in der EU gespeichert. Öffnen können sie nur du und die geprüfte Person, die deine gesendete Bewerbung betreut. Jederzeit löschbar.',
     view: 'Ansehen', close: 'Schließen', noPreview: 'Für dieses Format gibt es keine Vorschau. Lade die Datei herunter.',
     idHint: 'Auf Ausweiskopien darfst du Zugangsnummer (CAN) und Seriennummer schwärzen.',
     download: 'Herunterladen', remove: 'Löschen', confirm: 'Diese Datei endgültig löschen?', uploading: 'Wird hochgeladen',
@@ -97,6 +97,26 @@ function Preview({ doc, onClose, t }) {
       </div>
     </div>,
     document.body,
+  )
+}
+
+// read-only list for the agent: open or download what the client uploaded
+export function DocumentList({ documents, labels, lang }) {
+  const t = COPY[lang === 'de' ? 'de' : 'en']
+  const [shown, setShown] = useState(null)
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {documents.map((doc) => (
+        <div key={doc.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px 8px 12px', borderRadius: ui.radius, background: '#fff' }}>
+          <button type="button" onClick={() => setShown(doc)} style={{ minWidth: 0, flex: 1, border: 0, background: 'transparent', padding: 0, textAlign: 'left' }}>
+            <span style={{ display: 'block', fontSize: 13, textDecoration: 'underline', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{doc.name}</span>
+            <span style={{ display: 'block', fontSize: 11, color: ui.muted }}>{labels[doc.category] || doc.category}{doc.applicant === 2 ? ` · ${t.second}` : ''} · {sizeLabel(doc.size)}</span>
+          </button>
+          <button type="button" className="pk-chip" aria-label={`${t.download}: ${doc.name}`} onClick={() => download(doc)} style={{ width: 40, padding: 0, justifyContent: 'center' }}><Icon name="download" size={16} color={ui.ink} /></button>
+        </div>
+      ))}
+      {shown ? <Preview doc={shown} onClose={() => setShown(null)} t={t} /> : null}
+    </div>
   )
 }
 

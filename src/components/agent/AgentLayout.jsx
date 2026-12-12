@@ -1,18 +1,14 @@
 import React from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthUser } from '../../hooks/useAuthUser.js'
 import { apiRequest } from '../../lib/api.js'
-import AgentSidebar from './AgentSidebar.jsx'
+import BookImmoLogo from '../BookImmoLogo.jsx'
 
-function readLang(pathname) {
-  return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'de'
-}
-
-export default function AgentLayout({ title, subtitle, children, aside = null }) {
+export default function AgentLayout({ children }) {
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, loading, isAuthenticated } = useAuthUser()
-  const lang = readLang(location.pathname)
+  const { user, isAuthenticated } = useAuthUser()
+  const lang = /^\/de(\/|$)/.test(location.pathname) ? 'de' : 'en'
 
   async function handleSignOut() {
     await apiRequest('/api/auth/logout', { method: 'POST' })
@@ -21,79 +17,21 @@ export default function AgentLayout({ title, subtitle, children, aside = null })
   }
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(180deg, #fffdf8 0%, #f2ede4 100%)',
-      padding: '24px',
-      overflow: 'visible',
-    }}>
-      <div style={{
-        maxWidth: 1440,
-        margin: '0 auto',
-        display: 'flex',
-        gap: 24,
-        alignItems: 'flex-start',
-        flexWrap: 'wrap',
-      }}>
-        <AgentSidebar isAuthenticated={isAuthenticated} userEmail={user?.email} onSignOut={handleSignOut} />
-
-        <main style={{
-          flex: '1 1 840px',
-          minWidth: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 20,
-        }}>
-          <section style={{
-            padding: '28px 30px',
-            borderRadius: 28,
-            background: 'linear-gradient(135deg, rgb(25,26,32) 0%, rgb(48,50,61) 100%)',
-            color: 'rgb(245,245,245)',
-            boxShadow: '0 28px 80px rgba(25,26,32,0.22)',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-              <div>
-                <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.72 }}>
-                  Bookimmo agent ops
-                </p>
-                <h1 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 32, lineHeight: 1.05, marginTop: 10 }}>
-                  {title}
-                </h1>
-                {subtitle ? (
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, lineHeight: 1.6, opacity: 0.76, maxWidth: 760, marginTop: 12 }}>
-                    {subtitle}
-                  </p>
-                ) : null}
-              </div>
-              <div style={{
-                minWidth: 240,
-                padding: '16px 18px',
-                borderRadius: 20,
-                backgroundColor: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,255,255,0.08)',
-              }}>
-                <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, opacity: 0.68 }}>
-                  Agent session
-                </p>
-                <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, marginTop: 4 }}>
-                  {loading ? 'Checking account…' : user?.agent_profile?.displayName || user?.email || 'Unknown agent'}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: aside ? 'minmax(0, 1fr) 340px' : 'minmax(0, 1fr)',
-            gap: 20,
-            alignItems: 'start',
-          }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
-              {children}
-            </div>
-            {aside ? <div style={{ minWidth: 0 }}>{aside}</div> : null}
-          </div>
-        </main>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #fffdf8 0%, #f2ede4 100%)', padding: 'clamp(12px, 2vw, 24px)', fontFamily: '"Lexend", sans-serif', color: 'rgb(25,26,32)' }}>
+      <div style={{ maxWidth: 1320, margin: '0 auto' }}>
+        <header style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 20 }}>
+          <Link to={`/${lang}`} aria-label="book.immo"><BookImmoLogo height={26} /></Link>
+          <span style={{ fontSize: 13, color: 'rgba(25,26,32,0.62)' }}>{lang === 'de' ? 'Arbeitsbereich für Agenten' : 'Agent workspace'}</span>
+          {isAuthenticated ? (
+            <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+              <span style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{user?.email}</span>
+              <button type="button" onClick={handleSignOut} style={{ border: '1px solid rgba(25,26,32,0.12)', borderRadius: 4, padding: '10px 16px', background: '#fff', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                {lang === 'de' ? 'Abmelden' : 'Sign out'}
+              </button>
+            </span>
+          ) : null}
+        </header>
+        <main>{children}</main>
       </div>
     </div>
   )

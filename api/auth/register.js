@@ -1,7 +1,7 @@
 import { hashPassword } from '../_lib/auth.js'
 import { proxyToBridge } from '../_lib/bridge.js'
 import { newId, query, sha256, withClient } from '../_lib/db.js'
-import { sendAgentVerifyEmail, sendVerifyEmail } from '../_lib/email-auth.js'
+import { appUrl, sendNotice, sendAgentVerifyEmail, sendVerifyEmail } from '../_lib/email-auth.js'
 import { isReasonablePhoneNumber, normalizePhoneToE164 } from '../../shared/phone.js'
 
 export default async function handler(req, res) {
@@ -128,7 +128,7 @@ export default async function handler(req, res) {
           `INSERT INTO public.agent_profiles (
              id, user_id, display_name, phone, account_type, organization_id,
              country_code, base_city_id, base_city, service_regions, bio, is_active
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, TRUE)`,
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, FALSE)`,
           [
             agentProfileId,
             userId,
@@ -155,6 +155,12 @@ export default async function handler(req, res) {
     const language = preferredLanguage === 'de' ? 'de' : 'en'
 
     if (normalizedPortal === 'agent') {
+      // a person checks every new agent before they can see any client
+      await sendNotice(process.env.BOOKIMMO_OPS_EMAIL || 'hello@book.immo', 'agentPending', {
+        language: 'en',
+        url: appUrl('en', '/agent-workspace'),
+        values: { name: normalizedName, email: normalizedEmail },
+      })
       await sendAgentVerifyEmail({
         email: normalizedEmail,
         language,

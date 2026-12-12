@@ -175,8 +175,9 @@ export function useApplications() {
       updated_at: now,
     }
 
+    let saved
     try {
-      await apiRequest('/api/applications', {
+      saved = await apiRequest('/api/applications', {
         method: 'PUT',
         body: JSON.stringify({
           id: applicationId,
@@ -192,7 +193,9 @@ export function useApplications() {
       return { ok: true, fallbackLocal: true }
     }
 
-    setApplications((prev) => localUpdater(prev))
+    setApplications((prev) => localUpdater(prev).map((item) => (
+      String(item.id) === String(applicationId) && saved?.item ? { ...item, status: saved.item.status, stage: saved.item.stage } : item
+    )))
     setSaving(false)
     return { ok: true }
   }, [isAuthenticated, user])

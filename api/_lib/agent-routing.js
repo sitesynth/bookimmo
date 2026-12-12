@@ -57,22 +57,7 @@ export async function pickAssignedAgent({ providerSource = '', providerExposeId 
       AND a.status <> 'archived'
       AND a.stage NOT IN ('accepted', 'rejected')
      WHERE ap.is_active = TRUE
-       AND (
-         EXISTS (
-           SELECT 1
-           FROM public.agent_provider_accounts apa
-           WHERE apa.agent_id = ap.id
-             AND apa.is_active = TRUE
-             AND (
-               lower(apa.provider_source) = $1
-               OR $1 = ''
-             )
-         )
-         OR $1 = 'agency_crm'
-         OR $1 = 'exclusive'
-       )
      GROUP BY ap.user_id, ap.id, ap.display_name, ap.base_city, cov.city_slug, cov.district_slug, cov.priority`,
-    [resolvedSource],
   )
 
   const scored = candidates.rows
@@ -95,7 +80,6 @@ export async function pickAssignedAgent({ providerSource = '', providerExposeId 
         assignedCount: Number(row.assigned_count || 0),
       }
     })
-    .filter((row) => row.coverageScore < 9999)
     .sort((a, b) => (
       a.coverageScore - b.coverageScore
       || a.priority - b.priority

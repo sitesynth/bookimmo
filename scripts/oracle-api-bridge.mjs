@@ -3,6 +3,7 @@ import express from 'express'
 import agentApplicationThreadHandler from '../api/agent/application-thread.js'
 import agentApplicationsHandler from '../api/agent/applications.js'
 import agentMeHandler from '../api/agent/me.js'
+import agentClientHandler from '../api/agent/client.js'
 import applicationsLinkThreadHandler from '../api/applications-link-thread.js'
 import applicationsSyncHandler from '../api/applications-sync.js'
 import applicationsThreadHandler from '../api/applications-thread.js'
@@ -76,6 +77,7 @@ app.all('/api/applications-thread', wrap(applicationsThreadHandler))
 app.all('/api/applications-link-thread', wrap(applicationsLinkThreadHandler))
 app.all('/api/applications-sync', wrap(applicationsSyncHandler))
 app.all('/api/agent/me', wrap(agentMeHandler))
+app.all('/api/agent/client', wrap(agentClientHandler))
 app.all('/api/agent/applications', wrap(agentApplicationsHandler))
 app.all('/api/agent/application-thread', wrap(agentApplicationThreadHandler))
 app.all('/api/forms/submit', wrap(formsSubmitHandler))

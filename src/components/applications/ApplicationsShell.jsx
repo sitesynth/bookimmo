@@ -35,7 +35,7 @@ const COPY = {
   en: {
     locale: 'en-GB',
     draft: 'Draft',
-    stages: {},
+    stages: { submitted: 'Sent to the club', queued_for_agent: 'With your agent' },
     provider: 'Provider', agent: 'Bookimmo agent', inbound: 'Inbound', outbound: 'Outbound',
     noText: 'No message text.', attachment: (n) => `Attachment ${n}`,
     emptyEyebrow: 'Applications', emptyTitle: 'No applications yet',
@@ -43,7 +43,7 @@ const COPY = {
     browse: 'Browse properties',
     total: 'Total', totalHint: 'All applications and drafts.',
     drafts: 'Drafts', draftsHint: 'Applications still being prepared.',
-    submitted: 'Submitted', submittedHint: 'Applications already marked as sent.',
+    submitted: 'Submitted', submittedHint: 'Applications you sent to the club.',
     documents: 'Documents', documentsHint: 'Ready to attach to an application.',
     list: 'Your applications', property: (id) => `Property #${id}`,
     lastActivity: (d) => `Last activity ${d}`, updated: (d) => `Updated ${d}`,
@@ -64,7 +64,7 @@ const COPY = {
     placeholder: 'Hello, we are very interested in this property...',
     readyTitle: 'Ready to submit', missingTitle: 'Parts of the package are still missing',
     reviewLine: (a, b, c) => `Profile: ${a ? 'ok' : 'needs work'}. Cover letter: ${b ? 'ok' : 'missing'}. Documents: ${c ? 'ok' : 'not enough core documents'}.`,
-    saving: 'Saving…', submittedBtn: 'Submitted', markSubmitted: 'Mark as submitted', openListing: 'Open listing',
+    saving: 'Saving…', submittedBtn: 'Submitted', markSubmitted: 'Send to the club', openListing: 'Open listing',
     activity: 'Application activity', history: 'History and messaging',
     messages: 'Messages', timeline: 'Timeline',
     loadingAct: 'Loading application activity…',
@@ -72,13 +72,13 @@ const COPY = {
     noEvents: 'No timeline events yet. Sent applications and replies will show up here.',
     letterSaved: 'Application letter saved.', letterFail: 'Could not generate a cover letter.',
     letterFallback: 'Cover letter generated from the standard template.', letterDone: (l) => `Cover letter generated in ${l}.`,
-    marked: 'Application marked as submitted.',
+    marked: 'Sent. The club takes it from here.',
   },
   de: {
     locale: 'de-DE',
     draft: 'Entwurf',
     stages: {
-      draft: 'Entwurf', submitted: 'Gesendet', contact_sent: 'Anfrage gesendet', reply_received: 'Antwort erhalten',
+      draft: 'Entwurf', submitted: 'An den Club gesendet', queued_for_agent: 'Bei deinem Agenten', contact_sent: 'Anfrage gesendet', reply_received: 'Antwort erhalten',
       viewing_requested: 'Besichtigung angefragt', viewing_confirmed: 'Besichtigung bestätigt',
       documents_requested: 'Unterlagen angefragt', accepted: 'Zugesagt', rejected: 'Abgelehnt',
     },
@@ -89,7 +89,7 @@ const COPY = {
     browse: 'Wohnungen ansehen',
     total: 'Gesamt', totalHint: 'Alle Bewerbungen und Entwürfe.',
     drafts: 'Entwürfe', draftsHint: 'Bewerbungen in Vorbereitung.',
-    submitted: 'Gesendet', submittedHint: 'Bewerbungen, die als gesendet markiert sind.',
+    submitted: 'Gesendet', submittedHint: 'Bewerbungen, die du an den Club gesendet hast.',
     documents: 'Unterlagen', documentsHint: 'Bereit für deine Bewerbung.',
     list: 'Deine Bewerbungen', property: (id) => `Objekt #${id}`,
     lastActivity: (d) => `Letzte Aktivität ${d}`, updated: (d) => `Aktualisiert ${d}`,
@@ -110,7 +110,7 @@ const COPY = {
     placeholder: 'Guten Tag, wir interessieren uns sehr für diese Wohnung...',
     readyTitle: 'Bereit zum Senden', missingTitle: 'Im Paket fehlen noch Teile',
     reviewLine: (a, b, c) => `Profil: ${a ? 'ok' : 'unvollständig'}. Anschreiben: ${b ? 'ok' : 'fehlt'}. Unterlagen: ${c ? 'ok' : 'zu wenige Kernunterlagen'}.`,
-    saving: 'Wird gespeichert…', submittedBtn: 'Gesendet', markSubmitted: 'Als gesendet markieren', openListing: 'Angebot öffnen',
+    saving: 'Wird gespeichert…', submittedBtn: 'Gesendet', markSubmitted: 'An den Club senden', openListing: 'Angebot öffnen',
     activity: 'Aktivität zur Bewerbung', history: 'Verlauf und Nachrichten',
     messages: 'Nachrichten', timeline: 'Verlauf',
     loadingAct: 'Aktivität wird geladen…',
@@ -118,7 +118,7 @@ const COPY = {
     noEvents: 'Noch keine Verlaufseinträge. Gesendete Bewerbungen und Antworten erscheinen hier.',
     letterSaved: 'Anschreiben gespeichert.', letterFail: 'Anschreiben konnte nicht erstellt werden.',
     letterFallback: 'Anschreiben aus der Standardvorlage erstellt.', letterDone: (l) => `Anschreiben auf ${l} erstellt.`,
-    marked: 'Bewerbung als gesendet markiert.',
+    marked: 'Gesendet. Jetzt ist der Club dran.',
   },
 }
 
@@ -670,7 +670,7 @@ export default function ApplicationsShell() {
                     <button
                       type="button"
                       onClick={submitApplication}
-                      disabled={saving || !stepState.reviewDone}
+                      disabled={saving || !stepState.reviewDone || selectedApplication.status === 'submitted'}
                       style={{ border: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: saving || !stepState.reviewDone ? 'default' : 'pointer', opacity: saving || !stepState.reviewDone ? 0.65 : 1 }}
                     >
                       {saving ? t.saving : selectedApplication.status === 'submitted' ? t.submittedBtn : t.markSubmitted}

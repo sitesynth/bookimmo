@@ -113,7 +113,11 @@ export async function requireAgent(req, res) {
   const agentProfile = await getAgentProfileByUserId(user.id)
   const isAgent = user.role === 'agent' || Boolean(agentProfile)
 
-  if (!isAgent || !agentProfile || agentProfile.is_active === false) {
+  if (isAgent && agentProfile?.is_active === false) {
+    res.status(403).json({ error: 'agent_pending' })
+    return null
+  }
+  if (!isAgent || !agentProfile) {
     res.status(403).json({ error: 'Agent access required' })
     return null
   }

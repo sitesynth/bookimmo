@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     const city = String(req.query?.city || '').trim().toLowerCase()
     const search = String(req.query?.search || '').trim().toLowerCase()
 
-    const clauses = ['a.assigned_agent_id = $1']
+    const clauses = ['a.assigned_agent_id = $1', "a.status <> 'draft'"]
     const params = [agent.id]
 
     if (stage) {
@@ -88,6 +88,16 @@ export default async function handler(req, res) {
               p.max_budget AS client_budget,
               p.move_in_date AS client_move_in_date,
               p.preferred_districts AS client_preferred_districts,
+              p.current_address AS client_address,
+              p.about_me AS client_about_me,
+              p.occupation AS client_occupation,
+              p.employment_status AS client_employment,
+              p.monthly_net_income AS client_income,
+              p.adults_count AS client_adults,
+              p.children_count AS client_children,
+              p.pets AS client_pets,
+              p.shared_apartment AS client_shared,
+              p.nationality AS client_nationality,
               agent_listing.source AS listing_source,
               agent_listing.external_id AS listing_external_id,
               agent_listing.slug AS listing_slug,
