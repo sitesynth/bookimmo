@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { apiRequest } from '../../lib/api.js'
+import CityIcon from './CityIcon.jsx'
 import { ui } from './ui.jsx'
 
 // Stored as readable text: "Mitte (Berlin), Winterhude (Hamburg), Köln" (a bare city = anywhere in it).
@@ -55,16 +56,20 @@ export default function DistrictPicker({ value, onChange, lang }) {
 
       {city ? (
         <>
-          <div role="tablist" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, borderBottom: `1px solid ${ui.line}` }}>
-            {cities.map((item) => {
-              const on = item.name === city.name
-              return (
-                <button key={item.name} type="button" role="tab" aria-selected={on} onClick={() => { setActive(item.name); setTerm(''); setAll(false) }}
-                  style={{ border: 0, borderBottom: `3px solid ${on ? ui.accent : 'transparent'}`, background: 'transparent', padding: '10px 10px', fontSize: 14, fontWeight: on ? 600 : 400 }}>
-                  {item.name}{marked(item.name) ? <span style={{ marginLeft: 6, padding: '1px 7px', borderRadius: 999, background: ui.accentSoft, color: ui.accentText, fontSize: 11 }}>{marked(item.name)}</span> : null}
-                </button>
-              )
-            })}
+          {/* five side by side, or a list of five on a phone: never one tile left over */}
+          <div className="pk-cities-box">
+            <div className="pk-cities" role="tablist">
+              {cities.map((item) => {
+                const on = item.name === city.name
+                return (
+                  <button key={item.name} type="button" role="tab" aria-selected={on} className="pk-city" onClick={() => { setActive(item.name); setTerm(''); setAll(false) }}>
+                    <CityIcon city={item.name} />
+                    <span>{item.name.replace(' am Main', '')}</span>
+                    {marked(item.name) ? <b>{marked(item.name)}</b> : null}
+                  </button>
+                )
+              })}
+            </div>
           </div>
           <input className="pk-input" value={term} onChange={(e) => setTerm(e.target.value)} placeholder={de ? `Viertel in ${city.name} suchen` : `Search districts in ${city.name}`} style={{ margin: '12px 0' }} />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

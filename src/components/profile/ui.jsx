@@ -40,6 +40,18 @@ export const CSS = `
 .pk-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 0; }
 .pk-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 7px solid ${ui.accent}; box-shadow: 0 2px 8px rgba(25,26,32,.25); cursor: grab; }
 .pk-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 7px solid ${ui.accent}; cursor: grab; }
+.pk-cities-box { container-type: inline-size; }
+.pk-cities { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.pk .pk-city { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 12px 4px 10px; border-radius: ${ui.radius}px; border: 1px solid ${ui.line}; background: #fff; font-size: 13px; font-weight: 500; }
+.pk .pk-city[aria-selected="true"] { border-color: ${ui.accent}; box-shadow: inset 0 -3px 0 ${ui.accent}; font-weight: 700; }
+.pk .pk-city b { position: absolute; top: 6px; right: 6px; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: ${ui.accent}; color: #fff; font-size: 11px; }
+@container (max-width: 520px) {
+  .pk-cities { grid-auto-flow: row; }
+  .pk .pk-city { flex-direction: row; gap: 14px; padding: 8px 14px; font-size: 15px; text-align: left; }
+  .pk .pk-city b { position: static; margin-left: auto; }
+  .pk .pk-city svg { width: 52px; height: 42px; flex-shrink: 0; }
+  .pk .pk-city[aria-selected="true"] { box-shadow: inset 3px 0 0 ${ui.accent}; }
+}
 @media (max-width: 760px) {
   .pk-two { grid-template-columns: minmax(0,1fr); }
   .pk-step { flex-direction: column; justify-content: center; gap: 6px; text-align: center; font-size: 11px; padding: 8px 2px; }
