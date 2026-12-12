@@ -29,7 +29,7 @@ const COPY = {
     loading: 'Loading homes…', error: 'Could not load homes right now. Please try again in a moment.',
     empty: 'No homes match this search yet. Try a nearby area or a wider budget. Moving somewhere we do not cover? Tell us at hello@book.immo and we will add it.',
     showMore: (n, m) => `Show more (${n} of ${m})`, loadingShort: 'Loading…',
-    map: 'Map', showMap: 'Show map', hideMap: 'Hide map',
+    locale: 'en-US', map: 'Map', showMap: 'Show map', hideMap: 'Hide map',
     locationOnRequest: 'Location on request', priceOnRequest: 'Price on request', recently: 'Recently published',
     details: 'Details', apply: 'Apply', favAdd: 'Save to favorites', favRemove: 'Remove from favorites',
     mySearch: 'My search', selectedAreas: 'Selected areas', roomsLabel: (n) => `${n}+ rooms`,
@@ -62,7 +62,7 @@ const COPY = {
     loading: 'Wohnungen werden geladen…', error: 'Die Angebote konnten nicht geladen werden. Bitte versuche es gleich noch einmal.',
     empty: 'Für diese Suche gibt es noch keine Treffer. Probiere ein Nachbargebiet oder ein höheres Budget. Deine Stadt fehlt? Schreib uns an hello@book.immo.',
     showMore: (n, m) => `Mehr anzeigen (${n} von ${m})`, loadingShort: 'Lädt…',
-    map: 'Karte', showMap: 'Karte anzeigen', hideMap: 'Karte ausblenden',
+    locale: 'de-DE', map: 'Karte', showMap: 'Karte anzeigen', hideMap: 'Karte ausblenden',
     locationOnRequest: 'Lage auf Anfrage', priceOnRequest: 'Preis auf Anfrage', recently: 'Kürzlich veröffentlicht',
     details: 'Details', apply: 'Bewerben', favAdd: 'Zu Favoriten hinzufügen', favRemove: 'Aus Favoriten entfernen',
     mySearch: 'Meine Suche', selectedAreas: 'Gewählte Gebiete', roomsLabel: (n) => `${n}+ Zimmer`,
@@ -96,8 +96,8 @@ function getPriceOptions(t) {
   return [
     { label: t.anyBudget, min: null, max: null },
     { label: t.upTo(1500), min: null, max: 1500 },
-    { label: `€${(1500).toLocaleString('en-US')} - €${(2500).toLocaleString('en-US')}`, min: 1500, max: 2500 },
-    { label: `€${(2500).toLocaleString('en-US')} - €${(4000).toLocaleString('en-US')}`, min: 2500, max: 4000 },
+    { label: `€${(1500).toLocaleString(t.locale)}–${(2500).toLocaleString(t.locale)}`, min: 1500, max: 2500 },
+    { label: `€${(2500).toLocaleString(t.locale)}–${(4000).toLocaleString(t.locale)}`, min: 2500, max: 4000 },
     { label: t.over, min: 4000, max: null },
   ]
 }
@@ -815,9 +815,10 @@ export default function SearchMain() {
             .sm-filters { flex-direction: column; flex-wrap: nowrap !important; align-items: stretch !important; gap: 12px !important; }
             .sm-filters > div { flex: 0 0 auto !important; min-width: 0; }
             .sm-filters > div > p { margin-bottom: 6px !important; }
-            .sm-chips { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px !important; }
-            .sm-chips > button { flex: 0 0 auto; padding: 9px 14px !important; white-space: nowrap; }
-            .sm-reset { align-self: flex-start; padding: 9px 16px !important; }
+            .sm-chips { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px !important; }
+            .sm-chips:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .sm-chips > button { padding: 9px 4px !important; white-space: nowrap; }
+            .sm-reset { padding: 10px 16px !important; }
             .sm-results { padding: 16px !important; }
             .sm-card .sm-cardimg { aspect-ratio: 1.8 / 1 !important; min-height: 0 !important; }
             .sm-card .sm-cardbody { padding: 16px !important; gap: 10px !important; }
