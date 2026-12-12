@@ -10,6 +10,7 @@ function normalizeProfileRow(row = {}) {
     phone: row.phone ? normalizePhoneToE164(row.phone, 'DE') : null,
     preferred_language: row.preferred_language ?? 'en',
     current_city: row.current_city ?? null,
+    current_country: row.current_country ?? null,
     current_address: row.current_address ?? null,
     move_in_date: row.move_in_date ?? null,
     max_budget: row.max_budget ?? null,
@@ -51,12 +52,12 @@ export default async function handler(req, res) {
         id, user_id, first_name, last_name, phone, preferred_language, current_city, current_address,
         move_in_date, max_budget, about_me, occupation, employment_status, monthly_net_income,
         adults_count, children_count, pets, shared_apartment, nationality, profile_image,
-        preferred_districts, cover_letter_template, documents, updated_at
+        preferred_districts, cover_letter_template, documents, current_country, updated_at
       ) VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8,
         $9, $10, $11, $12, $13, $14,
         $15, $16, $17, $18, $19, $20,
-        $21, $22, $23::jsonb, NOW()
+        $21, $22, $23::jsonb, $24, NOW()
       )
       ON CONFLICT (user_id) DO UPDATE SET
         first_name = EXCLUDED.first_name,
@@ -64,6 +65,7 @@ export default async function handler(req, res) {
         phone = EXCLUDED.phone,
         preferred_language = EXCLUDED.preferred_language,
         current_city = EXCLUDED.current_city,
+        current_country = EXCLUDED.current_country,
         current_address = EXCLUDED.current_address,
         move_in_date = EXCLUDED.move_in_date,
         max_budget = EXCLUDED.max_budget,
@@ -105,6 +107,7 @@ export default async function handler(req, res) {
         profile.preferred_districts,
         profile.cover_letter_template,
         JSON.stringify(profile.documents),
+        profile.current_country,
       ],
     )
 

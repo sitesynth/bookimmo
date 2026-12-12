@@ -98,6 +98,7 @@ export default async function handler(req, res) {
               p.pets AS client_pets,
               p.shared_apartment AS client_shared,
               p.nationality AS client_nationality,
+              p.current_country AS client_country,
               agent_listing.source AS listing_source,
               agent_listing.external_id AS listing_external_id,
               agent_listing.slug AS listing_slug,

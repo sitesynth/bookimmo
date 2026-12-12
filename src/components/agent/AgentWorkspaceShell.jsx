@@ -114,7 +114,7 @@ export default function AgentWorkspaceShell() {
     ['budget', who.budget ? `${Number(who.budget).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB')} €` : ''],
     ['districts', who.preferredDistricts], ['household', household], ['occupation', who.occupation],
     ['employment', t.emp[who.employment] || who.employment], ['income', who.income ? `${who.income} €` : ''],
-    ['nationality', who.nationality], ['address', [who.address, who.city].filter(Boolean).join(', ')],
+    ['nationality', who.nationality], ['address', [who.address, who.city, who.country ? new Intl.DisplayNames([lang], { type: 'region' }).of(who.country) : ''].filter(Boolean).join(', ')],
   ] : []
   const events = [...noted, ...(thread.events || [])]
 

@@ -636,7 +636,8 @@ export default function SearchMain() {
       return
     }
 
-    const nextText = [profile.currentCity, profile.preferredDistricts]
+    const homeCity = !profile.currentCountry || profile.currentCountry === 'DE' ? profile.currentCity : ''
+    const nextText = [homeCity, profile.preferredDistricts]
       .filter(Boolean)
       .join(', ')
       .trim()

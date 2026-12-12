@@ -156,6 +156,8 @@ async function createSchema() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS current_country TEXT;
+
     CREATE TABLE IF NOT EXISTS public.user_documents (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES public.app_users(id) ON DELETE CASCADE,

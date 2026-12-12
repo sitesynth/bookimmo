@@ -39,6 +39,7 @@ function normalizeItem(item = {}) {
       pets: item.client_pets || '',
       shared: item.client_shared || '',
       nationality: item.client_nationality || '',
+      country: item.client_country || '',
     },
     listing: {
       source: item.listing_source || item.provider_source || '',

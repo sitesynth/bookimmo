@@ -7,6 +7,7 @@ import DistrictPicker from './DistrictPicker.jsx'
 import DocumentsPanel from './DocumentsPanel.jsx'
 import Select from './Select.jsx'
 import { countries } from './countries.js'
+import { citiesOf } from './cities.js'
 import { Budget, CSS, Chips, Heading, Icon, Label, MoveInDate, Stepper, ui } from './ui.jsx'
 
 const COPY = {
@@ -23,7 +24,7 @@ const COPY = {
     create: 'Create account', login: 'Log in',
     ovTitle: 'Application package overview',
     ovDesc: 'One reusable profile, one set of documents and one introduction that every application can build on.',
-    completion: 'Completion', docsReady: 'Documents ready', owner: 'Profile owner', unknown: 'Unknown',
+    completion: 'Completion', docsReady: 'Documents ready', owner: 'Profile owner', unknown: 'Name not set',
     pkg: 'Package status', pkgOk: 'Ready for applications', pkgNo: 'Key steps still missing',
     wizTitle: 'Complete your package',
     wizDesc: 'Start with the self-disclosure, then personal details and documents, and review everything at the end.',
@@ -36,7 +37,7 @@ const COPY = {
     aboutPh: 'Who is moving, why you are relocating, what kind of home you are looking for, and what makes you a reliable tenant.',
     first: 'First name', last: 'Last name', phone: 'Phone', phonePh: 'Phone number', lang: 'Preferred language',
     langs: { de: 'German', en: 'English', fr: 'French', it: 'Italian', nl: 'Dutch' },
-    city: 'Current city', address: 'Current address', occupation: 'Occupation', employment: 'Employment status', select: 'Select',
+    country: 'Country you live in now', city: 'Current city', address: 'Current address', occupation: 'Occupation', employment: 'Employment status', select: 'Select',
     emp: { full_time: 'Full-time employed', part_time: 'Part-time employed', self_employed: 'Self-employed', student: 'Student', retired: 'Retired' },
     income: 'Monthly household net income', nationality: 'Nationality',
     docsOk: 'Your package has the core documents needed for a strong first application.',
@@ -65,7 +66,7 @@ const COPY = {
     create: 'Konto erstellen', login: 'Anmelden',
     ovTitle: 'Übersicht deiner Bewerbermappe',
     ovDesc: 'Ein wiederverwendbares Profil, ein Satz Unterlagen und eine Vorstellung, auf der jede Bewerbung aufbaut.',
-    completion: 'Vollständigkeit', docsReady: 'Unterlagen bereit', owner: 'Profilinhaber', unknown: 'Unbekannt',
+    completion: 'Vollständigkeit', docsReady: 'Unterlagen bereit', owner: 'Profilinhaber', unknown: 'Name fehlt',
     pkg: 'Status der Mappe', pkgOk: 'Bereit für Bewerbungen', pkgNo: 'Wichtige Schritte fehlen noch',
     wizTitle: 'Mappe vervollständigen',
     wizDesc: 'Beginne mit der Selbstauskunft, dann persönliche Angaben und Unterlagen. Zum Schluss prüfst du alles.',
@@ -78,7 +79,7 @@ const COPY = {
     aboutPh: 'Wer zieht ein, warum ziehst du um, was für eine Wohnung suchst du und was macht dich zu einem zuverlässigen Mieter.',
     first: 'Vorname', last: 'Nachname', phone: 'Telefon', phonePh: 'Telefonnummer', lang: 'Bevorzugte Sprache',
     langs: { de: 'Deutsch', en: 'Englisch', fr: 'Französisch', it: 'Italienisch', nl: 'Niederländisch' },
-    city: 'Aktuelle Stadt', address: 'Aktuelle Adresse', occupation: 'Beruf', employment: 'Beschäftigungsstatus', select: 'Auswählen',
+    country: 'Aktuelles Wohnland', city: 'Aktuelle Stadt', address: 'Aktuelle Adresse', occupation: 'Beruf', employment: 'Beschäftigungsstatus', select: 'Auswählen',
     emp: { full_time: 'Vollzeit angestellt', part_time: 'Teilzeit angestellt', self_employed: 'Selbstständig', student: 'Student/in', retired: 'Rentner/in' },
     income: 'Monatliches Haushaltsnettoeinkommen', nationality: 'Staatsangehörigkeit',
     docsOk: 'Deine Mappe enthält die wichtigsten Unterlagen für eine starke erste Bewerbung.',
@@ -105,9 +106,6 @@ function PickField({ label, children }) {
     </div>
   )
 }
-
-const CITIES = ['Berlin', 'Hamburg', 'München', 'Köln', 'Frankfurt am Main', 'Stuttgart', 'Düsseldorf', 'Leipzig', 'Dortmund', 'Essen', 'Bremen', 'Dresden', 'Hannover', 'Nürnberg', 'Bonn', 'Münster', 'Mannheim', 'Karlsruhe', 'Wiesbaden', 'Augsburg', 'Potsdam']
-const cityOptions = CITIES.map((name) => ({ value: name, label: name }))
 
 // common jobs; any other can be typed in
 const JOBS = {
@@ -250,7 +248,7 @@ export default function ProfileShell() {
           {[
             { label: t.completion, value: `${completionPercent}%` },
             { label: t.docsReady, value: `${documentStats.readyCount}/${documentStats.requiredCount}` },
-            { label: t.owner, value: user?.email || t.unknown },
+            { label: t.owner, value: [profile.firstName, profile.lastName].filter(Boolean).join(' ') || t.unknown },
             { label: t.pkg, value: completionPercent >= 75 ? t.pkgOk : t.pkgNo },
           ].map((item) => (
             <div
@@ -334,10 +332,11 @@ export default function ProfileShell() {
                   <div className="pk-two">
                     <Label label={t.first}><input className="pk-input" autoComplete="given-name" value={profile.firstName} onChange={(e) => updateField('firstName', e.target.value)} /></Label>
                     <Label label={t.last}><input className="pk-input" autoComplete="family-name" value={profile.lastName} onChange={(e) => updateField('lastName', e.target.value)} /></Label>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}><span style={{ fontSize: 13, color: ui.muted }}>{t.phone}</span><PhoneField value={profile.phone} onChange={(value) => updateField('phone', value)} style={{ width: '100%', minHeight: 48, padding: '12px 14px', borderRadius: ui.radius, border: `1px solid ${ui.line}`, fontSize: 14, backgroundColor: 'white' }} placeholder={t.phonePh} search={t.search} /></div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}><span style={{ fontSize: 13, color: ui.muted }}>{t.phone}</span><PhoneField value={profile.phone} onChange={(value) => updateField('phone', value)} style={{ width: '100%', minHeight: 48, padding: '12px 14px', borderRadius: ui.radius, border: `1px solid ${ui.line}`, fontSize: 14, backgroundColor: 'white' }} placeholder={t.phonePh} search={t.search} countryCodeHint={profile.currentCountry || 'DE'} /></div>
                     <PickField label={t.nationality}><Select label={t.nationality} value={profile.nationality} options={countries(lang)} onChange={(value) => updateField('nationality', value)} placeholder={t.select} search={t.search} /></PickField>
-                    <PickField label={t.city}><Select label={t.city} value={profile.currentCity} options={cityOptions} onChange={(value) => updateField('currentCity', value)} placeholder={t.select} search={t.searchCity} custom={t.ownCity} /></PickField>
-                    <Label label={t.address}><input className="pk-input" autoComplete="street-address" value={profile.currentAddress} onChange={(e) => updateField('currentAddress', e.target.value)} /></Label>
+                    <PickField label={t.country}><Select label={t.country} value={profile.currentCountry} options={countries(lang).map((item) => ({ value: item.code, label: item.label }))} onChange={(value) => { updateField('currentCountry', value); if (value !== profile.currentCountry) updateField('currentCity', '') }} placeholder={t.select} search={t.search} /></PickField>
+                    <PickField label={t.city}><Select label={t.city} value={profile.currentCity} options={citiesOf(profile.currentCountry)} onChange={(value) => updateField('currentCity', value)} placeholder={t.select} search={t.searchCity} custom={t.ownCity} /></PickField>
+                    <div style={{ gridColumn: '1 / -1' }}><Label label={t.address}><input className="pk-input" autoComplete="street-address" value={profile.currentAddress} onChange={(e) => updateField('currentAddress', e.target.value)} /></Label></div>
                     <PickField label={t.occupation}><Select label={t.occupation} value={profile.occupation} options={JOBS[lang === 'de' ? 'de' : 'en'].map((name) => ({ value: name, label: name }))} onChange={(value) => updateField('occupation', value)} placeholder={t.select} search={t.searchJob} custom={t.ownCity} /></PickField>
                     <Label label={t.income}><input className="pk-input" inputMode="numeric" value={profile.monthlyNetIncome} onChange={(e) => updateField('monthlyNetIncome', e.target.value.replace(/\D/g, ''))} /></Label>
                   </div>

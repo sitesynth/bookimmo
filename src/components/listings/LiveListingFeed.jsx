@@ -30,9 +30,10 @@ function readLang(pathname) {
 }
 
 function parseSeedGeocodes(profile) {
+  const inGermany = !profile?.currentCountry || profile.currentCountry === 'DE'
   const haystack = [
-    profile?.currentCity,
-    profile?.currentAddress,
+    inGermany ? profile?.currentCity : '',
+    inGermany ? profile?.currentAddress : '',
     profile?.preferredDistricts,
   ]
     .filter(Boolean)
@@ -354,7 +355,7 @@ export default function LiveListingFeed({
   const seededText = useMemo(() => {
     if (!useProfileSeed) return ''
     return [
-      profile?.currentCity,
+      !profile?.currentCountry || profile.currentCountry === 'DE' ? profile?.currentCity : '',
       profile?.preferredDistricts,
     ].filter(Boolean).join(' ')
   }, [profile, useProfileSeed])
