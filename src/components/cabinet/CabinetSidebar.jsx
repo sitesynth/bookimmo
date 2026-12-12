@@ -76,6 +76,7 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
       <style>{`
         @media (max-width: 900px) {
           .cab-side { min-width: 0 !important; max-width: none !important; width: 100%; box-sizing: border-box; padding: 14px 16px !important; gap: 14px !important; border-radius: 16px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+          .cab-head { padding-top: 8px !important; }
           .cab-side .cab-brand { grid-column: 1; grid-row: 1; padding: 0 !important; border-bottom: none !important; }
           .cab-side .cab-foot { grid-column: 2; grid-row: 1; margin: 0 !important; padding: 0 !important; border-top: none !important; flex-direction: row !important; align-items: center; }
           .cab-side .cab-foot-hint { display: none; }

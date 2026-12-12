@@ -52,7 +52,8 @@ export default function CabinetLayout({ title, subtitle, children, aside = null 
           minHeight: 'auto',
           overflow: 'visible',
         }}>
-          <header style={{ padding: '8px 4px 4px' }}>
+          {/* beside the sidebar the title sits on the same line as the logo */}
+          <header className="cab-head" style={{ padding: '22px 4px 4px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
               <div>
                 <h1 style={{ margin: 0, fontFamily: '"Lexend", sans-serif', fontSize: 'clamp(26px, 3vw, 34px)', lineHeight: 1.1, fontWeight: 600, letterSpacing: '-0.02em', color: 'rgb(25,26,32)' }}>
