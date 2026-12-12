@@ -62,6 +62,18 @@ const COPY = {
       fairLabel: 'How we earn',
       fairText: 'Listing and leads cost nothing. When a club member signs a lease, we receive a success fee out of your commission. The tenant pays none of it.',
     },
+    crm: {
+      label: 'CRM integration',
+      title: 'Your CRM stays.', accent: 'Your flats come to us.',
+      text: 'onOffice, Propstack, FlowFact and other broker software export listings in the OpenImmo standard. We set up the connection together with you, free of charge.',
+      items: [
+        ['01', 'Keep your CRM', 'You add and edit flats where you do it today.'],
+        ['02', 'Switch on the export', 'Your CRM creates an OpenImmo export for book.immo, as it does for a portal.'],
+        ['03', 'We set it up with you', 'We agree on the access in a short call and check the first flats together.'],
+        ['04', 'Shown as exclusive', 'You choose which flats come to us first. Applications appear in your workspace.'],
+      ],
+      button: 'Register and ask for the connection',
+    },
     pack: {
       label: 'A verified candidate',
       title: 'The pack you chase for a week,', accent: 'complete on day one.',
@@ -126,6 +138,18 @@ const COPY = {
       ],
       fairLabel: 'Woran wir verdienen',
       fairText: 'Inserat und Leads kosten nichts. Unterschreibt ein Clubmitglied den Mietvertrag, erhalten wir eine Erfolgsvergütung aus Ihrer Provision. Der Mieter zahlt davon nichts.',
+    },
+    crm: {
+      label: 'CRM-Anbindung',
+      title: 'Ihr CRM bleibt.', accent: 'Ihre Wohnungen kommen zu uns.',
+      text: 'onOffice, Propstack, FlowFact und andere Maklersoftware exportieren Inserate im OpenImmo-Standard. Wir richten die Anbindung gemeinsam mit Ihnen ein, kostenlos.',
+      items: [
+        ['01', 'Sie behalten Ihr CRM', 'Sie pflegen Ihre Wohnungen dort, wo Sie es heute tun.'],
+        ['02', 'Export einschalten', 'Ihr CRM erstellt einen OpenImmo-Export für book.immo, wie für ein Portal.'],
+        ['03', 'Wir richten es gemeinsam ein', 'In einem kurzen Gespräch klären wir den Zugang und prüfen die ersten Wohnungen zusammen.'],
+        ['04', 'Als Exklusiv angezeigt', 'Sie wählen, welche Wohnungen zuerst zu uns kommen. Bewerbungen erscheinen in Ihrem Arbeitsbereich.'],
+      ],
+      button: 'Registrieren und Anbindung anfragen',
     },
     pack: {
       label: 'Ein geprüfter Bewerber',
@@ -322,6 +346,38 @@ function Steps({ t }) {
   )
 }
 
+function Integration({ t }) {
+  return (
+    <section style={{ ...section, backgroundColor: CREAM }}>
+      <div style={inner}>
+        <div style={{ textAlign: 'center', marginBottom: 36 }}>
+          <Label center>{t.crm.label}</Label>
+          <h2 className="framer-text framer-styles-preset-utqn72" style={{ '--framer-text-alignment': 'center', marginTop: 14 }}>
+            {t.crm.title} <span className="framer-text ag-accent" style={{ '--framer-text-color': ORANGE_VAR }}>{t.crm.accent}</span>
+          </h2>
+          <p style={{ margin: '14px auto 0', maxWidth: 620, fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: SOFT, textWrap: 'balance' }}>{t.crm.text}</p>
+        </div>
+        <div className="ag-crm" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
+          {t.crm.items.map(([n, title, text]) => (
+            <div key={n} style={card}>
+              <p style={{ margin: 0, width: 36, height: 36, borderRadius: '50%', backgroundColor: ORANGE, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontSize: 13, fontWeight: 600 }}>{n}</p>
+              <p style={{ margin: '16px 0 0', fontFamily: FONT, fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: INK }}>{title}</p>
+              <p style={{ margin: '8px 0 0', fontFamily: FONT, fontSize: 14.5, lineHeight: 1.55, color: SOFT }}>{text}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 28 }}>
+          <Button href={langHref('agent-sign-up')} tone="orange">{t.crm.button}</Button>
+        </div>
+      </div>
+      <style>{`
+        @media (max-width: 1000px) { .ag-crm { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+        @media (max-width: 640px) { .ag-crm { grid-template-columns: minmax(0, 1fr) !important; } }
+      `}</style>
+    </section>
+  )
+}
+
 function Pack({ t }) {
   return (
     <section style={{ ...section, backgroundColor: CREAM }}>
@@ -420,6 +476,7 @@ export default function ForAgenciesPage() {
       <Hero t={t} />
       <Comparison t={t} />
       <Steps t={t} />
+      <Integration t={t} />
       <Pack t={t} />
       <Questions t={t} />
       <Closing t={t} />
