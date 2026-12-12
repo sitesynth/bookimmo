@@ -51,32 +51,49 @@ export function renderEmail(kind, { language = 'en', url = '', values = {} } = {
   const font = "font-family:Lexend,'Helvetica Neue',Arial,sans-serif;"
   const button = url && copy.cta ? `
           <tr><td align="center" style="padding:28px 32px 0;">
-            <a href="${url}" style="display:inline-block;background:#ff6625;color:#ffffff;text-decoration:none;${font}font-size:15px;font-weight:600;padding:14px 28px;border-radius:4px;">${copy.cta}</a>
+            <a href="${url}" style="display:inline-block;background:#ff6625;background-image:linear-gradient(#ff6625,#ff6625);color:#ffffff;text-decoration:none;${font}font-size:15px;font-weight:600;border-radius:4px;"><div class="gm-screen"><div class="gm-diff" style="padding:14px 28px;color:#ffffff;">${copy.cta}</div></div></a>
           </td></tr>
-          <tr><td align="center" style="padding:18px 32px 0;${font}font-size:12px;line-height:1.6;color:#8b8c90;">
-            ${copy.fallback || base.fallback}<br /><a href="${url}" style="color:#55565c;word-break:break-all;">${url}</a>
+          <tr><td align="center" class="m-muted" style="padding:18px 32px 0;${font}font-size:12px;line-height:1.6;color:#8b8c90;">
+            ${copy.fallback || base.fallback}<br /><a class="m-link" href="${url}" style="color:#55565c;word-break:break-all;">${url}</a>
           </td></tr>` : ''
 
   const html = `<!doctype html>
 <html lang="${lang}">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>${title}</title></head>
-  <body style="margin:0;padding:0;background:#f5f1ea;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f1ea;padding:32px 12px;">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" /><meta name="supported-color-schemes" content="light dark" />
+    <title>${title}</title>
+    <style>
+      :root { color-scheme: light dark; supported-color-schemes: light dark; }
+      u + .body .gm-screen { background: #000; mix-blend-mode: screen; }
+      u + .body .gm-diff { background: #000; mix-blend-mode: difference; }
+      @media (prefers-color-scheme: dark) {
+        .body, .m-page { background: #141416 !important; }
+        .m-card { background: #1f2024 !important; border-color: #33343a !important; }
+        .m-title { color: #ffffff !important; }
+        .m-text { color: #d3d4d8 !important; }
+        .m-muted, .m-muted a, .m-link { color: #9a9ba1 !important; }
+        .m-line { border-color: #33343a !important; }
+      }
+    </style>
+  </head>
+  <body class="body" style="margin:0;padding:0;background:#f5f1ea;">
+    <table role="presentation" class="m-page" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f1ea;padding:32px 12px;">
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
           <tr><td align="center" style="padding:0 0 20px;">
-            <a href="${APP_URL}/${lang}"><img src="${APP_URL}/email-logo.png" width="180" alt="book.immo" style="display:inline-block;width:180px;height:auto;border:0;" /></a>
+            <a href="${APP_URL}/${lang}"><img src="${APP_URL}/assets/email/v2/logo.png" width="224" height="56" alt="book.immo" style="display:inline-block;width:224px;height:56px;border:0;" /></a>
           </td></tr>
         </table>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #ebe7df;border-radius:16px;">
-          <tr><td align="center" style="padding:28px 32px 0;"><img src="${APP_URL}/assets/email/${copy.art}.png" width="112" height="112" alt="" style="display:block;border:0;" /></td></tr>
-          <tr><td align="center" style="padding:12px 32px 0;${font}font-size:24px;line-height:1.25;font-weight:600;color:#191a20;">${title}</td></tr>
-          <tr><td align="center" style="padding:14px 32px 0;${font}font-size:15px;line-height:1.7;color:#55565c;">${escapeHtml(fill(copy.intro, values))}</td></tr>${button}
+        <table role="presentation" class="m-card" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #ebe7df;border-radius:16px;">
+          <tr><td align="center" style="padding:28px 32px 0;"><img src="${APP_URL}/assets/email/v2/${copy.art}.png" width="128" height="128" alt="" style="display:block;border:0;" /></td></tr>
+          <tr><td align="center" class="m-title" style="padding:12px 32px 0;${font}font-size:24px;line-height:1.25;font-weight:600;color:#191a20;">${title}</td></tr>
+          <tr><td align="center" class="m-text" style="padding:14px 32px 0;${font}font-size:15px;line-height:1.7;color:#55565c;">${escapeHtml(fill(copy.intro, values))}</td></tr>${button}
           <tr><td style="padding:24px 32px 28px;">
-            <div style="border-top:1px solid #efece6;padding-top:16px;text-align:center;${font}font-size:12px;line-height:1.6;color:#8b8c90;">${copy.note}</div>
+            <div class="m-line m-muted" style="border-top:1px solid #efece6;padding-top:16px;text-align:center;${font}font-size:12px;line-height:1.6;color:#8b8c90;">${copy.note}</div>
           </td></tr>
         </table>
-        <p style="${font}font-size:12px;line-height:1.7;color:#8b8c90;margin:18px 0 0;text-align:center;">
+        <p class="m-muted" style="${font}font-size:12px;line-height:1.7;color:#8b8c90;margin:18px 0 0;text-align:center;">
           ${base.footer}<br />
           Digihub OÜ · <a href="${APP_URL}/${lang}/imprint" style="color:#8b8c90;">${base.imprint}</a> · <a href="${APP_URL}/${lang}/privacy-policy" style="color:#8b8c90;">${base.privacy}</a>
         </p>
