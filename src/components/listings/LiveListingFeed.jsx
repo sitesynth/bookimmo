@@ -6,6 +6,8 @@ import { useProfile } from '../../hooks/useProfile.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
 import { formatPublished, formatRooms } from '../../lib/listingLabels.js'
 import ExclusiveBadge from './ExclusiveBadge.jsx'
+import OnlineTimer, { publishedAt } from './OnlineTimer.jsx'
+import Pill from './Pill.jsx'
 
 const FALLBACK_GEOCODES = [
   '0200000005056',
@@ -110,11 +112,10 @@ function matchesSoftSeed(listing, tokens = []) {
 
 function buildMeta(listing, lang) {
   return [
-    listing?.priceLabel || (lang === 'de' ? 'Preis auf Anfrage' : 'Price on request'),
-    formatRooms(listing, lang),
-    listing?.areaLabel,
-    listing?.district || listing?.postcode || '',
-  ].filter(Boolean)
+    ['rooms', formatRooms(listing, lang)],
+    ['area', listing?.areaLabel],
+    ['district', listing?.district || listing?.postcode],
+  ].filter(([, text]) => text)
 }
 
 function isRecentlyImported(listing) {
@@ -128,6 +129,7 @@ function RailCard({ listing, lang, compact = false }) {
   const meta = buildMeta(listing, lang)
   const de = lang === 'de'
   const isNew = isRecentlyImported(listing)
+  const since = publishedAt(listing?.published, listing?.seenAt || listing?.importedAt)
 
   return (
     <article
@@ -213,19 +215,6 @@ function RailCard({ listing, lang, compact = false }) {
                   {de ? 'Neu' : 'New'}
                 </span>
               ) : null}
-              {listing?.published ? (
-                <span style={{
-                  display: 'inline-flex',
-                  padding: '8px 12px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(25,26,32,0.78)',
-                  color: 'rgb(245,245,245)',
-                  fontFamily: '"Lexend", sans-serif',
-                  fontSize: 12,
-                }}>
-                  {formatPublished(listing.published, lang)}
-                </span>
-              ) : null}
             </div>
           </div>
         </div>
@@ -268,21 +257,9 @@ function RailCard({ listing, lang, compact = false }) {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
-            {meta.map((item) => (
-              <span
-                key={`${listing?.id}-${item}`}
-                style={{
-                  padding: compact ? '8px 11px' : '9px 12px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgb(248,246,241)',
-                  color: 'rgb(25,26,32)',
-                  fontFamily: '"Lexend", sans-serif',
-                  fontSize: compact ? 12 : 13,
-                }}
-              >
-                {item}
-              </span>
-            ))}
+            {since ? <OnlineTimer since={since} lang={lang} />
+              : listing?.published ? <Pill icon="time">{formatPublished(listing.published, lang)}</Pill> : null}
+            {meta.map(([icon, text]) => <Pill key={icon} icon={icon}>{text}</Pill>)}
           </div>
 
           <div style={{
