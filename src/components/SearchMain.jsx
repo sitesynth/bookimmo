@@ -11,6 +11,7 @@ import { formatPublished, formatRooms } from '../lib/listingLabels.js'
 import ExclusiveBadge from './listings/ExclusiveBadge.jsx'
 import AuthGateModal from './AuthGateModal.jsx'
 import Is24MapView from './maps/Is24MapView.jsx'
+import MapSketch from './maps/MapSketch.jsx'
 
 const COPY = {
   en: {
@@ -1226,7 +1227,7 @@ export default function SearchMain() {
               <div className="sm-mapcard" style={{ minWidth: 0 }}>
               <SearchWorkspaceCard style={{ padding: 0, overflow: 'hidden' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, position: narrow ? 'static' : 'sticky', top: 24, alignSelf: 'start' }}>
-                  <div style={{ padding: 24, borderBottom: narrow && !mapOpen ? 'none' : '1px solid rgba(25,26,32,0.08)' }}>
+                  <div style={{ padding: narrow && !mapOpen ? '24px 24px 16px' : 24, borderBottom: narrow && !mapOpen ? 'none' : '1px solid rgba(25,26,32,0.08)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                       <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 22, color: 'rgb(25,26,32)', margin: 0 }}>
                         {t.map}
@@ -1253,6 +1254,14 @@ export default function SearchMain() {
                     </div>
 
                   </div>
+
+                  {narrow && !mapOpen ? (
+                    <button type="button" onClick={() => setMapOpen(true)} aria-label={t.showMap}
+                      style={{ position: 'relative', display: 'grid', placeItems: 'center', height: 132, margin: '0 20px 20px', padding: 0, border: '1px solid rgba(25,26,32,0.08)', borderRadius: 14, overflow: 'hidden', cursor: 'pointer', background: '#eceef1' }}>
+                      <MapSketch />
+                      <span style={{ position: 'relative', padding: '9px 16px', borderRadius: 4, backgroundColor: '#fff', boxShadow: '0 2px 10px rgba(25,26,32,0.12)', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600, color: 'rgb(25,26,32)' }}>{t.showMap}</span>
+                    </button>
+                  ) : null}
 
                   {!narrow || mapOpen ? (
                   <div style={{ padding: 20, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 18 }}>

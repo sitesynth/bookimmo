@@ -1,3 +1,4 @@
+import MapSketch from './MapSketch.jsx'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
@@ -472,9 +473,12 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
           fontFamily: '"Lexend", sans-serif',
           color: 'rgba(25,26,32,0.72)',
           lineHeight: 1.6,
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        {mapText.unavailable}
+        <MapSketch />
+        <span style={{ position: 'relative', padding: '8px 14px', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)', boxShadow: '0 2px 8px rgba(25,26,32,0.08)' }}>{mapText.unavailable}</span>
       </div>
     )
   }
