@@ -228,6 +228,9 @@ function Hero({ t }) {
 }
 
 function Comparison({ t }) {
+  // stronger lines and a filled club column: on cream the pale table disappeared
+  const line = '1px solid rgba(25,26,32,0.12)'
+  const winCell = { margin: 0, padding: '18px 20px', backgroundColor: 'rgb(255,236,226)', borderLeft: `2px solid ${ORANGE}`, fontWeight: 600 }
   return (
     <section style={{ ...section, backgroundColor: CREAM }}>
       <div style={inner}>
@@ -239,17 +242,17 @@ function Comparison({ t }) {
             {t.compare.text}
           </p>
         </div>
-        <div style={{ borderRadius: 18, border: BORDER, overflow: 'hidden', backgroundColor: '#fff' }}>
-          <div className="ag-row ag-head" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr 1.2fr', backgroundColor: CREAM, borderBottom: BORDER }}>
+        <div style={{ borderRadius: 18, border: '1px solid rgba(25,26,32,0.16)', overflow: 'hidden', backgroundColor: '#fff', boxShadow: '0 24px 60px rgba(25,26,32,0.1)' }}>
+          <div className="ag-row ag-head" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr 1.2fr', borderBottom: line }}>
             {['', t.compare.portal, 'book.immo'].map((label, index) => (
-              <p key={index} className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, padding: '14px 20px', color: index === 2 ? ORANGE : INK }}>{label || t.compare.corner}</p>
+              <p key={index} className="framer-text framer-styles-preset-91ry8n" style={{ margin: 0, padding: '16px 20px', color: index === 2 ? '#fff' : INK, backgroundColor: index === 2 ? ORANGE : 'rgb(243,240,237)', ...(index === 2 ? { '--framer-text-color': '#fff' } : null) }}>{label || t.compare.corner}</p>
             ))}
           </div>
           {t.compare.rows.map(([label, portal, club], index) => (
-            <div key={label} className="ag-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr 1.2fr', borderTop: index ? BORDER : 'none' }}>
+            <div key={label} className="ag-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr 1.2fr', borderTop: index ? line : 'none' }}>
               <p className="framer-text framer-styles-preset-ia5eoh ag-task" style={{ margin: 0, padding: '18px 20px', fontWeight: 600 }}>{label}</p>
-              <p className="framer-text framer-styles-preset-ia5eoh ag-cell" data-label={t.compare.portal} style={{ margin: 0, padding: '18px 20px', color: SOFT }}>{portal}</p>
-              <p className="framer-text framer-styles-preset-ia5eoh ag-cell ag-cell-win" data-label="book.immo" style={{ margin: 0, padding: '18px 20px', backgroundColor: CREAM }}>{club}</p>
+              <p className="framer-text framer-styles-preset-ia5eoh ag-cell" data-label={t.compare.portal} style={{ margin: 0, padding: '18px 20px', color: 'rgba(25,26,32,0.66)' }}>{portal}</p>
+              <p className="framer-text framer-styles-preset-ia5eoh ag-cell ag-cell-win" data-label="book.immo" style={winCell}>{club}</p>
             </div>
           ))}
         </div>
@@ -273,7 +276,7 @@ function Comparison({ t }) {
             text-transform: uppercase;
             color: rgba(25,26,32,0.45);
           }
-          .ag-cell-win { padding: 12px 14px !important; background: rgb(255,248,244) !important; border-radius: 12px; }
+          .ag-cell-win { padding: 12px 14px !important; background: rgb(255,236,226) !important; border-left: 0 !important; border-radius: 12px; }
           .ag-cell-win::before { color: rgb(255,102,37); }
         }
       `}</style>
