@@ -207,7 +207,7 @@ function Hero({ t }) {
       <div style={{ ...inner, maxWidth: 820 }}>
         <Label center>{t.hero.label}</Label>
         <h1 className="framer-text framer-styles-preset-utqn72" style={{ '--framer-text-alignment': 'center', marginTop: 16 }}>
-          {t.hero.title} <span className="framer-text" style={{ '--framer-text-color': ORANGE_VAR }}>{t.hero.accent}</span>
+          {t.hero.title} <span className="framer-text ag-accent" style={{ '--framer-text-color': ORANGE_VAR }}>{t.hero.accent}</span>
         </h1>
         <p style={{ margin: '20px auto 0', maxWidth: 560, fontFamily: FONT, fontSize: 'clamp(17px, 2vw, 19px)', lineHeight: 1.55, color: SOFT, textWrap: 'balance' }}>
           {t.hero.text}
@@ -238,7 +238,7 @@ function Comparison({ t }) {
       <div style={inner}>
         <div style={{ textAlign: 'center', marginBottom: 36 }}>
           <h2 className="framer-text framer-styles-preset-utqn72" style={{ '--framer-text-alignment': 'center' }}>
-            {t.compare.title} <span className="framer-text" style={{ '--framer-text-color': ORANGE_VAR }}>{t.compare.accent}</span>
+            {t.compare.title} <span className="framer-text ag-accent" style={{ '--framer-text-color': ORANGE_VAR }}>{t.compare.accent}</span>
           </h2>
           <p style={{ margin: '14px auto 0', maxWidth: 520, fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: SOFT, textWrap: 'balance' }}>
             {t.compare.text}
@@ -293,7 +293,7 @@ function Steps({ t }) {
         <div style={{ marginBottom: 36 }}>
           <Label>{t.steps.label}</Label>
           <h2 className="framer-text framer-styles-preset-utqn72" style={{ marginTop: 14 }}>
-            {t.steps.title} <span className="framer-text" style={{ '--framer-text-color': ORANGE_VAR }}>{t.steps.accent}</span>
+            {t.steps.title} <span className="framer-text ag-accent" style={{ '--framer-text-color': ORANGE_VAR }}>{t.steps.accent}</span>
           </h2>
         </div>
         <div className="ag-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
@@ -329,7 +329,7 @@ function Pack({ t }) {
         <div>
           <Label>{t.pack.label}</Label>
           <h2 className="framer-text framer-styles-preset-utqn72" style={{ marginTop: 14 }}>
-            {t.pack.title} <span className="framer-text" style={{ '--framer-text-color': ORANGE_VAR }}>{t.pack.accent}</span>
+            {t.pack.title} <span className="framer-text ag-accent" style={{ '--framer-text-color': ORANGE_VAR }}>{t.pack.accent}</span>
           </h2>
           <p style={{ margin: '18px 0 0', fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: SOFT }}>
             {t.pack.text}
@@ -388,7 +388,7 @@ function Closing({ t }) {
       <div style={{ ...inner, maxWidth: 720 }}>
         <AgencyArt name="keys" style={{ maxWidth: 320, margin: '0 auto 20px' }} />
         <h2 className="framer-text framer-styles-preset-utqn72" style={{ '--framer-text-alignment': 'center' }}>
-          {t.closing.title} <span className="framer-text" style={{ '--framer-text-color': ORANGE_VAR }}>{t.closing.accent}</span>
+          {t.closing.title} <span className="framer-text ag-accent" style={{ '--framer-text-color': ORANGE_VAR }}>{t.closing.accent}</span>
         </h2>
         <p style={{ margin: '16px auto 0', maxWidth: 460, fontFamily: FONT, fontSize: 17, lineHeight: 1.55, color: SOFT, textWrap: 'balance' }}>
           {t.closing.text}
@@ -413,6 +413,8 @@ export default function ForAgenciesPage() {
       className="framer-f8vvx framer-HOibb framer-77SxD framer-Sscx1 framer-YPkpu framer-43ZH4 framer-KnW9u framer-rEghC framer-72rtr7"
       style={{ minHeight: '100vh', width: 'auto' }}
     >
+      {/* the two sentences of a headline start on their own lines */}
+      <style>{'.ag-accent { display: block; } h1, h2 { text-wrap: balance; }'}</style>
       <SvgSprites />
       <Section0 />
       <Hero t={t} />
