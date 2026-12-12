@@ -7,19 +7,21 @@ import { CSS, Heading, ui } from '../profile/ui.jsx'
 
 const COPY = {
   en: {
+    brand: { title: 'Your agency', logo: 'Logo (PNG, JPG or SVG)', name: 'Agency name', about: 'One or two sentences about you, shown with your flats', website: 'Website (only for us)', phone: 'Phone (only for us)', save: 'Save', saved: 'Saved. Your flats show it now.' },
     title: 'Your flats', add: 'Add a flat', close: 'Close', paste: 'Paste the exposé text or a link to your advert', pdf: 'or choose the exposé as PDF (up to 3 MB)',
     read: 'Read the exposé', reading: 'Reading…', manual: 'Fill in by hand', check: 'Check what we read, then add photos.', photos: 'Photos (the first one is the cover)',
     publish: 'Publish on book.immo', publishing: 'Publishing…', done: 'Your flat is live.', view: 'View', down: 'Take down', up: 'Put online', live: 'Online', off: 'Not online', none: 'No flats yet.',
     missing: 'Please fill in', chosen: 'chosen',
-    errors: { pdf_too_big: 'The PDF is larger than 3 MB. Paste the text instead.', nothing_to_read: 'There is too little text to read. Paste the description, or a PDF with text in it.', read_failed: 'We could not read it. Try again or fill in by hand.', photo_too_big: 'This photo is too large.', other: 'That did not work. Please try again.' },
+    errors: { pdf_too_big: 'The PDF is larger than 3 MB. Paste the text instead.', nothing_to_read: 'There is too little text to read. Paste the description, or a PDF with text in it.', read_failed: 'We could not read it. Try again or fill in by hand.', photo_too_big: 'This photo is too large.', logo_not_usable: 'This logo could not be used. Try a PNG.', other: 'That did not work. Please try again.' },
     fields: { titleDe: 'Title (German)', titleEn: 'Title (English)', rent: 'Cold rent, € per month', warmRent: 'Warm rent, €', deposit: 'Deposit, €', rooms: 'Rooms', areaSqm: 'Area, m²', street: 'Street and number', postcode: 'Postcode', city: 'City', district: 'District', availableFrom: 'Available from', descriptionDe: 'Description (German)', descriptionEn: 'Description (English)' },
   },
   de: {
+    brand: { title: 'Ihre Agentur', logo: 'Logo (PNG, JPG oder SVG)', name: 'Name der Agentur', about: 'Ein bis zwei Sätze über Sie, sichtbar bei Ihren Wohnungen', website: 'Website (nur für uns)', phone: 'Telefon (nur für uns)', save: 'Speichern', saved: 'Gespeichert. Ihre Wohnungen zeigen es jetzt.' },
     title: 'Ihre Wohnungen', add: 'Wohnung hinzufügen', close: 'Schließen', paste: 'Exposé-Text oder Link zu Ihrem Inserat einfügen', pdf: 'oder das Exposé als PDF wählen (bis 3 MB)',
     read: 'Exposé auslesen', reading: 'Wird gelesen…', manual: 'Selbst ausfüllen', check: 'Bitte prüfen Sie die Angaben und fügen Sie Fotos hinzu.', photos: 'Fotos (das erste ist das Titelbild)',
     publish: 'Auf book.immo veröffentlichen', publishing: 'Wird veröffentlicht…', done: 'Ihre Wohnung ist online.', view: 'Ansehen', down: 'Offline nehmen', up: 'Online stellen', live: 'Online', off: 'Nicht online', none: 'Noch keine Wohnungen.',
     missing: 'Bitte ausfüllen', chosen: 'gewählt',
-    errors: { pdf_too_big: 'Das PDF ist größer als 3 MB. Fügen Sie stattdessen den Text ein.', nothing_to_read: 'Zu wenig Text. Fügen Sie die Beschreibung ein oder ein PDF mit Text.', read_failed: 'Auslesen nicht möglich. Bitte erneut versuchen oder selbst ausfüllen.', photo_too_big: 'Dieses Foto ist zu groß.', other: 'Das hat nicht geklappt. Bitte erneut versuchen.' },
+    errors: { pdf_too_big: 'Das PDF ist größer als 3 MB. Fügen Sie stattdessen den Text ein.', nothing_to_read: 'Zu wenig Text. Fügen Sie die Beschreibung ein oder ein PDF mit Text.', read_failed: 'Auslesen nicht möglich. Bitte erneut versuchen oder selbst ausfüllen.', photo_too_big: 'Dieses Foto ist zu groß.', logo_not_usable: 'Dieses Logo geht nicht. Bitte als PNG versuchen.', other: 'Das hat nicht geklappt. Bitte erneut versuchen.' },
     fields: { titleDe: 'Titel (Deutsch)', titleEn: 'Titel (Englisch)', rent: 'Kaltmiete, € pro Monat', warmRent: 'Warmmiete, €', deposit: 'Kaution, €', rooms: 'Zimmer', areaSqm: 'Fläche, m²', street: 'Straße und Hausnummer', postcode: 'PLZ', city: 'Stadt', district: 'Stadtteil', availableFrom: 'Verfügbar ab', descriptionDe: 'Beschreibung (Deutsch)', descriptionEn: 'Beschreibung (Englisch)' },
   },
 }
@@ -44,12 +46,77 @@ async function shrink(file) {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82))
 }
 
+// whatever was chosen (SVG too) goes up as a small PNG that keeps its transparency
+async function logoPng(file) {
+  const url = URL.createObjectURL(file)
+  const image = new Image()
+  image.src = url
+  await image.decode()
+  const scale = 400 / Math.max(image.naturalWidth || 400, image.naturalHeight || 400)
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round((image.naturalWidth || 400) * Math.min(1, scale))
+  canvas.height = Math.round((image.naturalHeight || 400) * Math.min(1, scale))
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+  URL.revokeObjectURL(url)
+  return base64(await new Promise((resolve) => canvas.toBlob(resolve, 'image/png')))
+}
+
 const post = (body) => apiRequest('/api/agent/listing', { method: 'POST', body: JSON.stringify(body) })
+
+function AgencyBrand({ t, initial, onSaved }) {
+  const [profile, setProfile] = useState(initial)
+  const [file, setFile] = useState(null)
+  const [preview, setPreview] = useState(initial.logo)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function save(event) {
+    event.preventDefault()
+    setBusy(true); setMessage('')
+    try {
+      const { name, about, website, phone } = profile
+      await post({ action: 'profile', profile: { name, about, website, phone, logo: file ? await logoPng(file) : '' } })
+      setFile(null)
+      setMessage(t.brand.saved)
+      onSaved()
+    } catch (error) { setMessage(t.errors[error.message] || t.errors.other) }
+    setBusy(false)
+  }
+
+  const input = (name, props) => (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: ui.muted, gridColumn: name === 'about' ? '1 / -1' : 'auto', minWidth: 0 }}>
+      {t.brand[name]}
+      <input className="pk-input" value={profile[name]} onChange={(event) => setProfile({ ...profile, [name]: event.target.value })} {...props} />
+    </label>
+  )
+
+  return (
+    <form onSubmit={save} className="pk" style={{ background: '#fff', border: `1px solid ${ui.line}`, borderRadius: 20, padding: 20, marginBottom: 20 }}>
+      <Heading icon="letter">{t.brand.title}</Heading>
+      <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', margin: '14px 0' }}>
+        {preview ? <img src={preview} alt="" style={{ maxWidth: 160, maxHeight: 64, objectFit: 'contain' }} /> : null}
+        <label style={{ fontSize: 13, color: ui.muted }}>{t.brand.logo}
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style={{ display: 'block', marginTop: 8 }}
+            onChange={(event) => { const chosen = event.target.files[0]; if (!chosen) return; setFile(chosen); setPreview(URL.createObjectURL(chosen)) }} />
+        </label>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 12 }}>
+        {input('name', { required: true, maxLength: 120 })}
+        {input('website', { maxLength: 200 })}
+        {input('phone', { type: 'tel', maxLength: 60 })}
+        {input('about', { maxLength: 400 })}
+      </div>
+      <button type="submit" className="pk-primary" disabled={busy} style={{ marginTop: 16 }}>{t.brand.save}</button>
+      {message ? <p role="status" style={{ fontSize: 13, marginTop: 12, color: ui.accentText }}>{message}</p> : null}
+    </form>
+  )
+}
 
 export default function AgentFlats() {
   const lang = /^\/de(\/|$)/.test(useLocation().pathname) ? 'de' : 'en'
   const t = COPY[lang]
   const [items, setItems] = useState(null)
+  const [profile, setProfile] = useState(null)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [pdf, setPdf] = useState(null)
@@ -59,7 +126,7 @@ export default function AgentFlats() {
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState('')
 
-  const load = () => apiRequest('/api/agent/listing').then((data) => setItems(data.items || []))
+  const load = () => apiRequest('/api/agent/listing').then((data) => { setItems(data.items || []); setProfile(data.profile) })
   // not an approved agent: the workspace below already says so
   useEffect(() => { load().catch(() => {}) }, [])
   if (!items) return null
@@ -113,6 +180,8 @@ export default function AgentFlats() {
   }
 
   return (
+    <>
+    {profile ? <AgencyBrand t={t} initial={profile} onSaved={load} /> : null}
     <section className="pk" style={{ background: '#fff', border: `1px solid ${ui.line}`, borderRadius: 20, padding: 20, marginBottom: 20 }}>
       <style>{CSS}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -160,5 +229,6 @@ export default function AgentFlats() {
         </div>
       ))}
     </section>
+    </>
   )
 }

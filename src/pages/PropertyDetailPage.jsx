@@ -257,6 +257,7 @@ export default function PropertyDetailPage() {
                 <div style={{ minWidth: 0 }}>
                   <p style={{ margin: 0, fontFamily: FONT, fontSize: 12, color: MUTED }}>{t.contact}</p>
                   <p style={{ margin: '2px 0 0', fontFamily: FONT, fontSize: 15, fontWeight: 600, color: INK }}>{agentName}</p>
+                  {agent.about ? <p style={{ margin: '4px 0 0', fontFamily: FONT, fontSize: 13, lineHeight: 1.45, color: MUTED }}>{agent.about}</p> : null}
                 </div>
               </div>
             ) : null}

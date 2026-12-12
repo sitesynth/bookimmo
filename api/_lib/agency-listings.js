@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { query } from './db.js'
+import { newId, query } from './db.js'
 import { sniffType } from './documents.js'
 import { fetchImmoweltExpose } from './immowelt.js'
 import { fetchIs24Expose } from './is24.js'
@@ -12,6 +12,7 @@ import { fetchIs24Expose } from './is24.js'
 export const MAX_PDF_BYTES = 3 * 1024 * 1024
 export const MAX_PHOTO_BYTES = 1.4 * 1024 * 1024
 export const MAX_PHOTOS = 20
+const MAX_LOGO_BYTES = 600 * 1024
 const MEDIA = () => process.env.BOOKIMMO_MEDIA_DIR || '/var/lib/bookimmo-media'
 
 const TEXT_FIELDS = ['titleDe', 'titleEn', 'descriptionDe', 'descriptionEn', 'street', 'postcode', 'city', 'district', 'availableFrom']
@@ -88,7 +89,7 @@ const decimal = (value) => value.toLocaleString('de-DE')
 const photoUrl = (id, file) => (file.startsWith('https://') ? file : `/api/agent/listing?photo=${id}/${file}`)
 
 // what the site's lists and map read; everything here is public
-function payload(id, fields, photos, agency, place) {
+function payload(id, fields, photos, brand, place) {
   return {
     id, source: 'agency', slug: `agency-${id}`, url: '',
     title: fields.titleDe,
@@ -100,7 +101,7 @@ function payload(id, fields, photos, agency, place) {
     imageUrl: photos[0] ? photoUrl(id, photos[0]) : '',
     listingType: 'XL', published: '', isPrivate: false,
     lat: place?.lat ?? null, lon: place?.lon ?? null,
-    realtorName: agency,
+    ...brandFields(brand),
     fields, photos,
   }
 }
@@ -113,6 +114,53 @@ async function store(row, data) {
     [row.id, data.title || 'Wohnung', data.address, data.postcode, data.district, data.price, data.priceLabel, data.areaSqm, data.areaLabel,
       data.rooms, data.roomsLabel, data.imageUrl, data.lat, data.lon, data.fields.city, JSON.stringify(data)],
   )
+}
+
+const logoUrl = (logo) => (!logo ? '' : logo.startsWith('https://') ? logo : `/api/agent/listing?logo=${logo}`)
+const brandFields = (brand) => ({ realtorName: brand.name, realtorLogo: logoUrl(brand.logo), realtorAbout: brand.about })
+
+// how the agency presents itself; phone and website are for the club, not for the public page
+export async function getProfile(userId) {
+  const { rows } = await query(
+    `SELECT ap.organization_id, COALESCE(o.name, ap.display_name, '') AS name, COALESCE(o.website, '') AS website, o.metadata
+     FROM public.agent_profiles ap LEFT JOIN public.organizations o ON o.id = ap.organization_id WHERE ap.user_id = $1`,
+    [userId],
+  )
+  const row = rows[0] || {}
+  const extra = row.metadata || {}
+  return { organizationId: row.organization_id || null, name: row.name || '', website: row.website || '', phone: extra.phone || '', about: extra.about || '', logo: extra.logo || '' }
+}
+
+export const publicProfile = ({ organizationId, logo, ...rest }) => ({ ...rest, logo: logoUrl(logo) })
+
+export async function saveProfile(userId, input) {
+  const before = await getProfile(userId)
+  const text = (name, max) => String(input[name] ?? before[name]).trim().slice(0, max)
+  const brand = { name: text('name', 120) || before.name, website: text('website', 200), phone: text('phone', 60), about: text('about', 400), logo: before.logo }
+  if (input.logo) {
+    const bytes = Buffer.from(String(input.logo), 'base64')
+    if (sniffType(bytes) !== 'image/png' || bytes.length > MAX_LOGO_BYTES) throw new Error('logo_not_usable')
+    brand.logo = `${randomUUID()}.png`
+    await mkdir(path.join(MEDIA(), 'logos'), { recursive: true })
+    await writeFile(path.join(MEDIA(), 'logos', brand.logo), bytes)
+  }
+  const organizationId = before.organizationId || newId()
+  await query(
+    `INSERT INTO public.organizations (id, name, website, metadata) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, website = EXCLUDED.website, metadata = organizations.metadata || EXCLUDED.metadata, updated_at = NOW()`,
+    [organizationId, brand.name, brand.website || null, JSON.stringify({ phone: brand.phone, about: brand.about, logo: brand.logo })],
+  )
+  await query('UPDATE public.agent_profiles SET organization_id = $2, display_name = $3, updated_at = NOW() WHERE user_id = $1', [userId, organizationId, brand.name])
+  // flats already online change with it
+  await query(
+    `UPDATE public.listings_cache SET raw_payload = raw_payload || $2::jsonb, imported_at = NOW() WHERE source = 'agency' AND agent_user_id = $1`,
+    [userId, JSON.stringify(brandFields(brand))],
+  )
+  return publicProfile(brand)
+}
+
+export async function readLogo(name) {
+  return /^[a-f0-9-]{36}\.png$/.test(name) ? readFile(path.join(MEDIA(), 'logos', name)).catch(() => null) : null
 }
 
 export async function ownListing(id, userId) {
@@ -145,7 +193,8 @@ export async function saveDraft(userId, agency, input, id) {
     )
     row = rows[0]
   }
-  await store(row, payload(row.external_id, fields, row.raw_payload?.photos || [], agency, await locate(fields)))
+  const brand = await getProfile(userId)
+  await store(row, payload(row.external_id, fields, row.raw_payload?.photos || [], { ...brand, name: brand.name || agency }, await locate(fields)))
   return row.external_id
 }
 
@@ -192,7 +241,7 @@ export async function agencyDetail(id) {
     topAttributes: [attribute('Price', data.priceLabel || 'Price on request'), attribute('Rooms', fields.rooms && decimal(fields.rooms)), attribute('Area', data.areaLabel), attribute('Availability', fields.availableFrom)].filter(Boolean),
     priceInfo: { items: [attribute('Cold rent', data.priceLabel), attribute('Warm rent', fields.warmRent && euro(fields.warmRent)), attribute('Deposit', fields.deposit && euro(fields.deposit))].filter(Boolean) },
     textSections: fields.descriptionDe ? [{ title: 'Description', text: fields.descriptionDe }] : [],
-    agent: { company: data.realtorName },
+    agent: { company: data.realtorName, logoUrl: data.realtorLogo || '', about: data.realtorAbout || '' },
     // both languages were written when the flat was added, so the page needs no translator
     translations: Object.fromEntries([[fields.titleDe, fields.titleEn], [fields.descriptionDe, fields.descriptionEn]].filter(([de, en]) => de && en)),
   }

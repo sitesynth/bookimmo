@@ -1,4 +1,4 @@
-import { agencyDetail, addPhoto, linkText, listOwn, MAX_PDF_BYTES, MAX_PHOTO_BYTES, missingFields, ownListing, pdfText, readExpose, readPhoto, saveDraft, setLive } from '../_lib/agency-listings.js'
+import { agencyDetail, addPhoto, getProfile, linkText, publicProfile, readLogo, saveProfile, listOwn, MAX_PDF_BYTES, MAX_PHOTO_BYTES, missingFields, ownListing, pdfText, readExpose, readPhoto, saveDraft, setLive } from '../_lib/agency-listings.js'
 import { requireAgent } from '../_lib/auth.js'
 import { proxyToBridge } from '../_lib/bridge.js'
 
@@ -16,9 +16,17 @@ export default async function handler(req, res) {
     return res.status(200).send(photo)
   }
 
+  if (req.method === 'GET' && req.query?.logo) {
+    const logo = await readLogo(String(req.query.logo))
+    if (!logo) return res.status(404).json({ error: 'Not found' })
+    res.setHeader('Content-Type', 'image/png')
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    return res.status(200).send(logo)
+  }
+
   const agent = await requireAgent(req, res)
   if (!agent) return
-  if (req.method === 'GET') return res.status(200).json({ items: await listOwn(agent.id) })
+  if (req.method === 'GET') return res.status(200).json({ items: await listOwn(agent.id), profile: publicProfile(await getProfile(agent.id)) })
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
   const { action, id } = req.body || {}
@@ -35,6 +43,15 @@ export default async function handler(req, res) {
     } catch (error) {
       console.error('expose_read_failed', error.message)
       return res.status(502).json({ error: 'read_failed' })
+    }
+  }
+
+  if (action === 'profile') {
+    try {
+      return res.status(200).json({ profile: await saveProfile(agent.id, req.body.profile || {}) })
+    } catch (error) {
+      if (error.message !== 'logo_not_usable') throw error
+      return res.status(400).json({ error: error.message })
     }
   }
 

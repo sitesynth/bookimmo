@@ -497,10 +497,15 @@ function ListingCard({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 'auto' }}>
-          <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: compact ? 20 : 22, fontWeight: 700, color: 'rgb(25,26,32)', whiteSpace: 'nowrap' }}>
               {property.priceLabel || t.priceOnRequest}
             </p>
+            {property.source === 'agency' && property.realtorLogo ? (
+              <img src={property.realtorLogo} alt={property.realtorName} title={property.realtorName} style={{ maxWidth: 110, height: 32, objectFit: 'contain', objectPosition: 'right', minWidth: 0 }} />
+            ) : property.source === 'agency' && property.realtorName ? (
+              <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, fontWeight: 600, color: 'rgba(25,26,32,0.54)', textAlign: 'right', minWidth: 0 }}>{property.realtorName}</span>
+            ) : null}
           </div>
           <div className="sm-cardactions" style={{ display: 'flex', gap: 10 }}>
             <a className="btn-shine on-light"
