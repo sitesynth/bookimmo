@@ -28,7 +28,7 @@ const COPY = {
       },
       {
         q: 'What do agencies pay?',
-        a: 'Nothing. Agencies and brokers list flats and receive leads for free. In return they put a flat on book.immo first, before the portals.',
+        a: 'Listing and leads are free. A success fee is due only when a lease is signed, out of the agency’s commission; the tenant pays nothing of it. In return agencies and brokers put a flat on book.immo first, before the portals.',
       },
       {
         q: 'Can I use the search without joining?',
@@ -58,7 +58,7 @@ const COPY = {
       },
       {
         q: "Was zahlen Agenturen?",
-        a: "Nichts. Agenturen und Makler inserieren und bekommen Leads kostenlos. Dafür stellen sie eine Wohnung zuerst bei book.immo ein, vor den Portalen.",
+        a: "Inserate und Leads sind kostenlos. Eine Erfolgsvergütung fällt nur bei unterschriebenem Mietvertrag an, aus der Provision der Agentur; der Mieter zahlt davon nichts. Dafür stellen Agenturen und Makler eine Wohnung zuerst bei book.immo ein, vor den Portalen.",
       },
       {
         q: "Kann ich die Suche ohne Beitritt nutzen?",
