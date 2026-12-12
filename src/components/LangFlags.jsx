@@ -26,7 +26,7 @@ export default function LangFlags() {
   const lang = /^\/(de|en|fr|it|nl)(\/|$)/.exec(location.pathname)?.[1] || 'en'
 
   return (
-    <nav aria-label="Language" style={{ display: 'flex', gap: 12 }}>
+    <nav aria-label="Language" style={{ display: 'flex', gap: 16, padding: 4 }}>
       {[['de', 'Deutsch'], ['en', 'English']].map(([code, label]) => (
         <Link
           key={code}
@@ -34,7 +34,7 @@ export default function LangFlags() {
           aria-label={label}
           title={label}
           aria-current={lang === code ? 'true' : undefined}
-          style={{ display: 'inline-flex', lineHeight: 0, borderRadius: 3, overflow: 'hidden', boxShadow: '0 0 0 1px rgba(255,255,255,0.25)', opacity: lang === code ? 1 : 0.45, transition: 'opacity 0.2s ease' }}
+          style={{ display: 'inline-flex', lineHeight: 0, borderRadius: 3, overflow: 'hidden', outline: lang === code ? '2px solid rgb(255,102,37)' : '1px solid rgba(255,255,255,0.25)', outlineOffset: lang === code ? 2 : 0 }}
         >
           {FLAGS[code]}
         </Link>
