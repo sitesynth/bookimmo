@@ -5,10 +5,11 @@ import {
   buildPhoneDisplayValue,
   splitPhoneValue,
 } from '../../shared/phone.js'
+import Select, { flag } from './profile/Select.jsx'
 
 const WRAPPER_STYLE = {
   display: 'grid',
-  gridTemplateColumns: '144px minmax(0, 1fr)',
+  gridTemplateColumns: '116px minmax(0, 1fr)',
   gap: '10px',
   width: '100%',
 }
@@ -20,6 +21,7 @@ export default function PhoneField({
   required = false,
   disabled = false,
   placeholder = 'Phone number',
+  search = 'Search country',
   style = {},
 }) {
   const [selectedCode, setSelectedCode] = useState(countryCodeHint || 'DE')
@@ -38,7 +40,8 @@ export default function PhoneField({
     }
   }, [countryCodeHint, selectedCode, value])
 
-  const selectOptions = useMemo(() => PHONE_COUNTRIES, [])
+  const options = useMemo(() => PHONE_COUNTRIES.map((item) => ({ value: item.code, label: `${flag(item.code)}  ${item.label}`, hint: item.dialCode })), [])
+  const current = PHONE_COUNTRIES.find((item) => item.code === selectedCode)
 
   function emit(nextCode, nextLocalNumber) {
     onChange(buildPhoneDisplayValue(nextCode, nextLocalNumber))
@@ -46,23 +49,18 @@ export default function PhoneField({
 
   return (
     <div style={WRAPPER_STYLE}>
-      <select
+      <Select
+        label="Country code"
         value={selectedCode}
-        onChange={(event) => {
-          const nextCode = event.target.value
+        shown={current ? `${flag(current.code)}  ${current.dialCode}` : selectedCode}
+        search={search}
+        options={options}
+        onChange={(nextCode) => {
           setSelectedCode(nextCode)
           emit(nextCode, localNumber)
         }}
-        required={required}
-        disabled={disabled}
         style={style}
-      >
-        {selectOptions.map((item) => (
-          <option key={`${item.code}-${item.dialCode}`} value={item.code}>
-            {item.code} {item.dialCode}
-          </option>
-        ))}
-      </select>
+      />
       <input
         type="tel"
         value={localNumber}
