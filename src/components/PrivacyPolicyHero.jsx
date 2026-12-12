@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 
 const COPY = {
   en: {
+    updated: 'Last update: 7/20/26',
     title: 'Privacy Policy',
     body: [
       { h: 'Introduction' },
@@ -41,6 +42,7 @@ const COPY = {
     ],
   },
   de: {
+    updated: 'Letzte Aktualisierung: 20.07.2026',
     title: 'Datenschutz\u00ADerklärung',
     body: [
       'Diese Übersetzung dient der Information. Rechtlich verbindlich ist die englische Fassung.',
@@ -101,7 +103,7 @@ export default function PrivacyPolicyHero() {
 
   return (
     <>
-      <section className="framer-ihu88y" name="Hero"><div className="framer-lz1p6t" data-framer-appear-id="lz1p6t" name="Hero Texts" style={{}}><div className="framer-15xvpcw" style={{transform: "none"}}></div><div className="framer-3v9n9p" style={{transform: "none"}}><h2 className="framer-text framer-styles-preset-utqn72">{t.title}</h2></div></div><div className="framer-c20eij" data-framer-appear-id="c20eij" name="Body" style={{}}><div className="framer-1icfqh" style={{transform: "none"}}>{t.body.map(renderBlock)}</div></div></section>
+      <section className="framer-ihu88y" name="Hero"><div className="framer-lz1p6t" data-framer-appear-id="lz1p6t" name="Hero Texts" style={{}}><div className="framer-15xvpcw" style={{transform: "none"}}></div><div className="framer-3v9n9p" style={{transform: "none"}}><p className="framer-text framer-styles-preset-14npl34" style={{'--framer-text-alignment': "center", '--framer-text-color': "rgba(25, 26, 32, 0.5)"}}>{t.updated}</p><h2 className="framer-text framer-styles-preset-utqn72">{t.title}</h2></div></div><div className="framer-c20eij" data-framer-appear-id="c20eij" name="Body" style={{}}><div className="framer-1icfqh" style={{transform: "none"}}>{t.body.map(renderBlock)}</div></div></section>
     </>
   )
 }

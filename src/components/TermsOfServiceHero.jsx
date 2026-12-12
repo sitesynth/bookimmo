@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 
 const COPY = {
   en: {
+    updated: 'Last update: 7/20/26',
     title: 'Terms & Condition',
     body: [
       { h: 'Introduction' },
@@ -34,6 +35,7 @@ const COPY = {
     ],
   },
   de: {
+    updated: 'Letzte Aktualisierung: 20.07.2026',
     title: 'Allgemeine Geschäfts\u00ADbedingungen',
     body: [
       'Diese Übersetzung dient der Information. Rechtlich verbindlich ist die englische Fassung.',
@@ -87,7 +89,7 @@ export default function TermsOfServiceHero() {
 
   return (
     <>
-      <section className="framer-1n4wucw" name="Hero"><div className="framer-192emlq" data-framer-appear-id="192emlq" name="Hero Texts" style={{}}><div className="framer-zg4ci3" style={{transform: "none"}}></div><div className="framer-wg1okc" style={{transform: "none"}}><h2 className="framer-text framer-styles-preset-utqn72">{t.title}</h2></div></div><div className="framer-397knp" data-framer-appear-id="397knp" name="Body" style={{}}><div className="framer-1er21j4" style={{transform: "none"}}>{t.body.map(renderBlock)}</div></div></section>
+      <section className="framer-1n4wucw" name="Hero"><div className="framer-192emlq" data-framer-appear-id="192emlq" name="Hero Texts" style={{}}><div className="framer-zg4ci3" style={{transform: "none"}}></div><div className="framer-wg1okc" style={{transform: "none"}}><p className="framer-text framer-styles-preset-14npl34" style={{'--framer-text-alignment': "center", '--framer-text-color': "rgba(25, 26, 32, 0.5)"}}>{t.updated}</p><h2 className="framer-text framer-styles-preset-utqn72">{t.title}</h2></div></div><div className="framer-397knp" data-framer-appear-id="397knp" name="Body" style={{}}><div className="framer-1er21j4" style={{transform: "none"}}>{t.body.map(renderBlock)}</div></div></section>
     </>
   )
 }
