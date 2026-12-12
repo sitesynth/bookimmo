@@ -53,5 +53,7 @@ h1 > span.framer-text, h2 > span.framer-text, .sentence { display: inline-block;
 .agent-column > * { width: 100% !important; max-width: 560px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
 .agent-column { margin-left: auto !important; margin-right: auto !important; }
 .agent-column { padding-top: 64px !important; padding-bottom: 96px !important; }
-/* negative margin, not less padding: the logo slides in from below and must stay inside its box */
-.agent-column > [name="Logo"] { margin-bottom: -40px !important; }
+.agent-column > [name="Logo"] { padding-bottom: 0 !important; }
+/* sign-up and log-in: the logo does not slide in. Its box is as high as the logo itself, so the
+   slide started outside it, was clipped away and never played */
+[name="Page Details"] [name="Logo"] [data-framer-appear-id] { opacity: 1 !important; transform: none !important; }
