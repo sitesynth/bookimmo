@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 
 const COPY = {
   en: {
-    updated: 'Last update: 7/20/26',
+    updated: 'Last update: 12 December 2026',
     title: 'Privacy Policy',
     body: [
       { h: 'Who is responsible' },
@@ -67,7 +67,7 @@ const COPY = {
     ],
   },
   de: {
-    updated: 'Letzte Aktualisierung: 20.07.2026',
+    updated: 'Letzte Aktualisierung: 12.12.2026',
     title: 'Datenschutz\u00ADerklärung',
     body: [
       { h: 'Verantwortlicher' },

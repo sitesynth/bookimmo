@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 
 const COPY = {
   en: {
-    updated: 'Last update: 7/20/26',
+    updated: 'Last update: 20 July 2026',
     title: 'Terms & Condition',
     body: [
       { h: 'Introduction' },

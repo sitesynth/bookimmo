@@ -35,11 +35,6 @@ export default function ImprintPage() {
           </p>
           <h2 style={{ marginTop: 48, color: '#191a20', fontSize: 26 }}>{isGerman ? 'Verantwortlich für den Inhalt' : 'Responsible for content'}</h2>
           <p>Digihub OÜ, {isGerman ? 'vertreten durch' : 'represented by'} Mikhail Aprosin.</p>
-          <p style={{ marginTop: 56, fontSize: 14, color: 'rgba(25,26,32,0.56)' }}>
-            {isGerman
-              ? 'Bitte beachten Sie: Diese Anbieterkennzeichnung ersetzt keine individuelle Rechtsberatung. Angaben sollten vor dem produktiven Start rechtlich geprüft werden.'
-              : 'This information is provided for transparency and should be reviewed by qualified counsel before production launch.'}
-          </p>
         </div>
       </div>
     </main>
