@@ -184,7 +184,8 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
             source: 'countries',
             'source-layer': 'country_boundaries',
             filter: ['all', ['!=', ['get', 'iso_3166_1'], 'DE'], ['any', ['==', ['get', 'worldview'], 'all'], ['in', 'US', ['get', 'worldview']]]],
-            paint: { 'fill-color': '#fdf9f3' },
+            // just under 1: an opaque fill is drawn early and the labels would show through it
+            paint: { 'fill-color': '#fdf9f3', 'fill-opacity': 0.999 },
           })
 
           map.addSource(SOURCE_ID, {
