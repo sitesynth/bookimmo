@@ -32,7 +32,6 @@ const COPY = {
       title: 'Portals charge for every listing.', accent: 'With us listing is free.',
       text: 'Put a flat on book.immo first. It is marked exclusive and shown on top, and club members apply with a complete document pack. Listing and leads cost you nothing; a success fee applies only when a lease is signed.',
       chips: ['Free listing', 'Free leads', 'Exclusives on top'],
-      working: '3 agencies from the Berlin area already work with us',
     },
     partner: 'List a flat for free',
     compare: {
@@ -98,7 +97,6 @@ const COPY = {
       title: 'Portale kosten pro Inserat.', accent: 'Bei uns ist das Inserat kostenlos.',
       text: 'Stellen Sie eine Wohnung zuerst bei book.immo ein. Sie steht mit Exklusiv-Zeichen ganz oben, Clubmitglieder bewerben sich mit vollständiger Mappe. Inserat und Leads kosten Sie nichts, eine Erfolgsvergütung fällt nur bei unterschriebenem Mietvertrag an.',
       chips: ['Kostenlos inserieren', 'Kostenlose Leads', 'Exklusiv ganz oben'],
-      working: '3 Agenturen aus dem Raum Berlin arbeiten bereits mit uns',
     },
     partner: 'Kostenlos inserieren',
     compare: {
@@ -159,13 +157,6 @@ const COPY = {
     },
   },
 }
-
-// agencies that already work with the club and may be named
-const WORKING_AGENCIES = [
-  { name: 'Berolinum Immobilien', url: 'https://berolinum-immobilien.de' },
-  { name: 'Berlin Home Stories', url: 'https://berlinhomestories.de' },
-  { name: 'HH Home & Living', url: 'https://www.hhhomeandliving.com' },
-]
 
 function readLang(pathname) {
   return /^\/(de|en|fr|it|nl)(\/|$)/.exec(pathname)?.[1] || 'en'
@@ -231,22 +222,6 @@ function Hero({ t }) {
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 30 }}>
           <Button href={langHref('agent-sign-up')} tone="orange">{t.partner}</Button>
           <Button href="mailto:hello@book.immo" tone="light">hello@book.immo</Button>
-        </div>
-        {/* the three agencies that already work with the club; the names we have are listed */}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', justifyContent: 'center', marginTop: 32, padding: '12px 20px', borderRadius: 16, backgroundColor: '#fff', border: '1px solid rgba(25,26,32,0.1)', boxShadow: '0 10px 26px rgba(25,26,32,0.07)' }}>
-          <span aria-hidden="true" style={{ display: 'inline-flex' }}>
-            {[0, 1, 2].map((index) => (
-              <span key={index} style={{ width: 40, height: 40, marginLeft: index ? -10 : 0, borderRadius: '50%', backgroundColor: CREAM, border: `2px solid ${ORANGE}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 21V5l8-2v18M12 9l8 2v10M2 21h20M7.5 8h1M7.5 12h1M7.5 16h1M15.5 14h1M15.5 17h1" /></svg>
-              </span>
-            ))}
-          </span>
-          <span style={{ fontFamily: FONT, fontSize: 15, color: INK, textAlign: 'left' }}>
-            <b style={{ display: 'block' }}>{t.hero.working}</b>
-            {WORKING_AGENCIES.map((agency) => (
-              <a key={agency.url} href={agency.url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginRight: 12, marginTop: 2, fontSize: 13, color: ORANGE, textDecoration: 'none' }}>{agency.name}</a>
-            ))}
-          </span>
         </div>
         <AgencyArt name="journey" style={{ marginTop: 44 }} />
       </div>
