@@ -51,7 +51,7 @@ export default function ListingCarousel({ items, renderItem }) {
   return (
     <div
       ref={track}
-      className="listing-carousel"
+      className={loops ? 'listing-carousel listing-carousel-fade' : 'listing-carousel'}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') hover.current = true }}
       onPointerLeave={() => { hover.current = false }}
       onFocus={() => { focus.current = true }}
@@ -72,6 +72,8 @@ export default function ListingCarousel({ items, renderItem }) {
       <style>{`
         .listing-carousel { position: relative; display: flex; gap: 18px; overflow-x: auto; padding: 10px 4px 34px; scrollbar-width: none; }
         .listing-carousel::-webkit-scrollbar { display: none; }
+        /* the cards fade out at both sides instead of being cut off */
+        .listing-carousel-fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 clamp(24px, 9%, 120px), #000 calc(100% - clamp(24px, 9%, 120px)), transparent); mask-image: linear-gradient(90deg, transparent, #000 clamp(24px, 9%, 120px), #000 calc(100% - clamp(24px, 9%, 120px)), transparent); }
         .listing-slide { flex: 0 0 min(340px, 82vw); display: flex; }
         .listing-slide > article { flex: 1; }
         .listing-slide > article.listing-fresh { box-shadow: 0 0 0 4px rgba(255,102,37,0.18), 0 14px 30px rgba(255,102,37,0.2) !important; }

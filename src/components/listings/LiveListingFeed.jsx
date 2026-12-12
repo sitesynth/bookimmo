@@ -287,6 +287,9 @@ function RailCard({ listing, lang, compact = false, highlightFresh = false, clon
             }}>
               {listing?.priceLabel || (de ? 'Details ansehen' : 'View details')}
             </div>
+            {listing?.source === 'agency' && listing.realtorLogo ? (
+              <img src={listing.realtorLogo} alt={listing.realtorName} title={listing.realtorName} style={{ flex: '1 1 0', minWidth: 0, height: 30, objectFit: 'contain', objectPosition: 'right' }} />
+            ) : null}
             <span className="btn-shine" style={{
               display: 'inline-flex',
               alignItems: 'center',

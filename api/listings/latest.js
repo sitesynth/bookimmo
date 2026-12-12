@@ -28,6 +28,7 @@ function normalizeRows(rows = []) {
     published: row.published_label || '',
     importedAt: row.imported_at,
     exclusive: Boolean(row.is_exclusive),
+    ...(row.source === 'agency' ? { realtorName: row.raw_payload?.realtorName || '', realtorLogo: row.raw_payload?.realtorLogo || '' } : {}),
   }))
 }
 
