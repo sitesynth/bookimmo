@@ -210,7 +210,7 @@ export default function PropertyDetailPage() {
           </Card>
             {place ? (
               <Card title={t.map} style={{ order: 3 }}>
-                <Is24MapView listings={place} height={360} />
+                <Is24MapView listings={place} height={360} single />
               </Card>
             ) : null}
             {sections.length ? (

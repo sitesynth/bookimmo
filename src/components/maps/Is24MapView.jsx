@@ -91,7 +91,7 @@ const MAP_COPY = {
     failedTitle: 'Karte nicht verfügbar', pinned: (n) => `${n} Wohnungen`, noWebgl: 'Dieser Browser kann die interaktive Karte nicht anzeigen (WebGL ist aus).', failed: 'Die Karte wurde nicht geladen.', failedHint: 'Lade die Seite neu, um es noch einmal zu versuchen. Alle Wohnungen bleiben in der Liste.', noAddress: 'Lage auf Anfrage', all: 'Alle Wohnungen', selected: 'Auswahl', overview: 'Übersicht', unavailable: 'Die Karte ist gerade nicht verfügbar.' },
 }
 
-export default function Is24MapView({ listings = [], center, activeId, onSelect, onHover, height = 420, fullscreen = false }) {
+export default function Is24MapView({ listings = [], center, activeId, onSelect, onHover, height = 420, fullscreen = false, single = false }) {
   const mapLang = typeof window !== 'undefined' && /^\/de(\/|$)/.test(window.location.pathname) ? 'de' : 'en'
   const mapText = MAP_COPY[mapLang]
   const mapElementRef = useRef(null)
@@ -580,7 +580,7 @@ export default function Is24MapView({ listings = [], center, activeId, onSelect,
           pointerEvents: 'none',
         }}
       >
-        {[
+        {single ? null : [
           { label: mapText.all, onClick: fitToResults, disabled: !validPoints.length },
           { label: mapText.selected, onClick: focusSelected, disabled: !activeId || !pointsById.get(String(activeId)) },
           { label: mapText.overview, onClick: resetToGermany, disabled: false },
