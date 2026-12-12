@@ -461,7 +461,7 @@ function ListingCard({
       <div className="sm-cardbody" style={{ padding: compact ? '16px 16px 16px 0' : 20, display: 'flex', flexDirection: 'column', gap: compact ? 10 : 12, flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
           <div>
-            <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: compact ? 17 : 18, fontWeight: 600, lineHeight: 1.2, color: 'rgb(25,26,32)' }}>
+            <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: compact ? 17 : 18, fontWeight: 600, lineHeight: 1.2, color: 'rgb(25,26,32)', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3, overflow: 'hidden' }} title={property.title}>
               {property.title}
             </h3>
             <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.54)', marginTop: 8 }}>
@@ -923,6 +923,23 @@ export default function SearchMain() {
   }
 
   // the club offer sits in the list, after the first row of homes
+  const featuredListings = enrichedListings.filter((item) => item.featured)
+  const otherListings = enrichedListings.filter((item) => !item.featured)
+  const card = (property) => (
+    <ListingCard
+      key={property.id}
+      property={property}
+      onApply={handleApply}
+      onFavorite={handleFavorite}
+      isFavorite={isFavorite(property.id)}
+      favoriteBusy={favoriteBusyId === String(property.id)}
+      onPreview={setSelectedListing}
+      lang={lang}
+      t={t}
+      active={String(property.id) === String(activeListing?.id)}
+    />
+  )
+
   const promo = (
     <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', padding: '18px 22px', borderRadius: 12, backgroundColor: 'rgba(255,102,37,0.07)', border: '1px solid rgba(255,102,37,0.18)' }}>
       {isAuthenticated ? (
@@ -1230,22 +1247,23 @@ export default function SearchMain() {
                         {t.empty}
                       </div>
                     ) : (
-                      enrichedListings.map((property, index) => (
-                        <React.Fragment key={property.id}>
-                        {index === Math.min(3, enrichedListings.length - 1) ? promo : null}
-                        <ListingCard
-                          property={property}
-                          onApply={handleApply}
-                          onFavorite={handleFavorite}
-                          isFavorite={isFavorite(property.id)}
-                          favoriteBusy={favoriteBusyId === String(property.id)}
-                          onPreview={setSelectedListing}
-                          lang={lang}
-                          t={t}
-                          active={String(property.id) === String(activeListing?.id)}
-                        />
-                        </React.Fragment>
-                      ))
+                      <>
+                        {featuredListings.length ? (
+                          // the selected ones get a row of their own, so no empty column is left beside them
+                          <div style={{ gridColumn: '1 / -1', containerType: 'inline-size' }}>
+                            {/* all in one row or one per row, never two and a leftover */}
+                            <style>{`.sm-featured { display: grid; grid-template-columns: repeat(${featuredListings.length}, minmax(0, 1fr)); gap: 20px; } @container (max-width: 719px) { .sm-featured { grid-template-columns: minmax(0, 1fr); } }`}</style>
+                            <div className="sm-featured">{featuredListings.map(card)}</div>
+                          </div>
+                        ) : null}
+                        {otherListings.map((property, index) => (
+                          <React.Fragment key={property.id}>
+                            {index === (featuredListings.length ? 0 : Math.min(3, otherListings.length - 1)) ? promo : null}
+                            {card(property)}
+                          </React.Fragment>
+                        ))}
+                        {otherListings.length ? null : promo}
+                      </>
                     )}
                   </div>
 
