@@ -5,9 +5,13 @@ import { useLatestListings } from '../../hooks/useLatestListings.js'
 import { useProfile } from '../../hooks/useProfile.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
 import { formatPublished, formatRooms } from '../../lib/listingLabels.js'
+import ListingCarousel from './ListingCarousel.jsx'
 import ExclusiveBadge from './ExclusiveBadge.jsx'
 import OnlineTimer, { publishedAt } from './OnlineTimer.jsx'
 import Pill from './Pill.jsx'
+
+// "just listed": went online on the portal less than this long ago
+const FRESH_MS = 60 * 60 * 1000
 
 const FALLBACK_GEOCODES = [
   '0200000005056',
@@ -125,15 +129,18 @@ function isRecentlyImported(listing) {
   return (Date.now() - imported) <= 7 * 24 * 60 * 60 * 1000
 }
 
-function RailCard({ listing, lang, compact = false }) {
+function RailCard({ listing, lang, compact = false, highlightFresh = false, clone = false }) {
   const meta = buildMeta(listing, lang)
   const de = lang === 'de'
   const isNew = isRecentlyImported(listing)
   const since = publishedAt(listing?.published, listing?.seenAt || listing?.importedAt)
 
+  const fresh = highlightFresh && since > 0 && Date.now() - since < FRESH_MS
+
   return (
     <article
-      tabIndex={0}
+      tabIndex={clone ? -1 : 0}
+      className={fresh ? 'listing-fresh' : undefined}
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -143,13 +150,14 @@ function RailCard({ listing, lang, compact = false }) {
         borderRadius: compact ? 22 : 28,
         overflow: 'hidden',
         backgroundColor: 'rgba(255,255,255,0.94)',
-        border: '1px solid rgba(25,26,32,0.08)',
+        border: fresh ? '2px solid rgb(255,102,37)' : '1px solid rgba(25,26,32,0.08)',
         boxShadow: compact ? '0 16px 42px rgba(25,26,32,0.08)' : '0 24px 60px rgba(25,26,32,0.1)',
       }}
     >
       <Link
         to={buildListingDetailHref(lang, listing)}
         className="shine-host"
+        tabIndex={clone ? -1 : undefined}
         style={{
           color: 'inherit',
           textDecoration: 'none',
@@ -212,7 +220,7 @@ function RailCard({ listing, lang, compact = false }) {
                   fontSize: 12,
                   fontWeight: 700,
                 }}>
-                  {de ? 'Neu' : 'New'}
+                  {fresh ? (de ? 'Gerade online' : 'Just listed') : de ? 'Neu' : 'New'}
                 </span>
               ) : null}
             </div>
@@ -314,6 +322,7 @@ export default function LiveListingFeed({
   ctaLabel = 'Open search',
   ctaHref = null,
   sourceMode = 'live-search',
+  carousel = false,
 }) {
   const location = useLocation()
   const lang = readLang(location.pathname)
@@ -480,6 +489,12 @@ export default function LiveListingFeed({
         </div>
       ) : null}
 
+      {carousel ? (
+        <ListingCarousel
+          items={cards}
+          renderItem={(listing, clone) => <RailCard listing={listing} lang={lang} compact={compact} highlightFresh clone={clone} />}
+        />
+      ) : (
       <div style={{
         display: 'grid',
         gridTemplateColumns: compact ? 'repeat(auto-fit, minmax(260px, 1fr))' : 'repeat(auto-fit, minmax(300px, 1fr))',
@@ -496,6 +511,7 @@ export default function LiveListingFeed({
           />
         ))}
       </div>
+      )}
 
       {!loading && !cards.length && !error ? (
         <div style={{
