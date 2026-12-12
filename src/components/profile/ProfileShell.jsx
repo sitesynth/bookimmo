@@ -110,8 +110,8 @@ function PickField({ label, children }) {
 
 // common jobs; any other can be typed in
 const JOBS = {
-  en: ['Accountant', 'Architect', 'Consultant', 'Designer', 'Doctor', 'Engineer', 'Entrepreneur', 'Lawyer', 'Manager', 'Marketing specialist', 'Nurse', 'Researcher', 'Sales specialist', 'Software developer', 'Student', 'Teacher'],
-  de: ['Arzt/Ärztin', 'Architektur', 'Beratung', 'Buchhaltung', 'Design', 'Forschung', 'Ingenieurwesen', 'Lehrkraft', 'Management', 'Marketing', 'Pflege', 'Recht', 'Softwareentwicklung', 'Studium', 'Unternehmer/in', 'Vertrieb'],
+  en: ['Accountant', 'Architect', 'Consultant', 'Designer', 'Doctor', 'Engineer', 'Entrepreneur', 'Lawyer', 'Manager', 'Marketing specialist', 'Nurse', 'Researcher', 'Retired', 'Sales specialist', 'Self-employed', 'Software developer', 'Student', 'Teacher'],
+  de: ['Arzt/Ärztin', 'Architektur', 'Beratung', 'Buchhaltung', 'Design', 'Forschung', 'Ingenieurwesen', 'Lehrkraft', 'Management', 'Marketing', 'Pflege', 'Recht', 'Rente', 'Selbstständig', 'Softwareentwicklung', 'Studium', 'Unternehmer/in', 'Vertrieb'],
 }
 
 function readLang(pathname) {
