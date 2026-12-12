@@ -188,22 +188,10 @@ function RailCard({ listing, lang, compact = false }) {
             position: 'absolute',
             inset: 'auto 16px 16px 16px',
             display: 'flex',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-end',
             alignItems: 'flex-end',
             gap: 12,
           }}>
-            <span style={{
-              display: 'inline-flex',
-              padding: '8px 12px',
-              borderRadius: 999,
-              backgroundColor: 'rgba(255,255,255,0.9)',
-              color: 'rgb(25,26,32)',
-              fontFamily: '"Lexend", sans-serif',
-              fontSize: 12,
-              fontWeight: 600,
-            }}>
-              {(listing?.source || 'listing').toUpperCase()}
-            </span>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               {isNew ? (
                 <span style={{
