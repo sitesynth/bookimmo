@@ -15,7 +15,9 @@ window.addEventListener('vite:preloadError', (event) => {
 })
 
 const root = document.getElementById('root')
-const app = (
+// look.immo prototype: its own app on look.book.immo (and on /look for previews)
+const isLook = window.location.hostname.startsWith('look.') || /^\/look(\/|$)/.test(window.location.pathname)
+const app = isLook ? null : (
   <React.StrictMode>
     <BrowserRouter>
       <App />
@@ -24,7 +26,10 @@ const app = (
 )
 
 // Use hydrateRoot when the shell was server-prerendered (avoids FOUC)
-if (root.hasChildNodes()) {
+if (isLook) {
+  root.innerHTML = ''
+  import('./look/LookApp.jsx').then(({ default: LookApp }) => ReactDOM.createRoot(root).render(<LookApp />))
+} else if (root.hasChildNodes()) {
   ReactDOM.hydrateRoot(root, app)
 } else {
   ReactDOM.createRoot(root).render(app)
