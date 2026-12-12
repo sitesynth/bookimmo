@@ -121,7 +121,7 @@ function ActionCard({ title, body, to, cta }) {
       <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 22, color: 'rgb(25,26,32)' }}>
         {title}
       </h3>
-      <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.65, color: 'rgba(25,26,32,0.66)', marginTop: 12 }}>
+      <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.65, color: 'rgba(25,26,32,0.66)', marginTop: 12, marginBottom: 24 }}>
         {body}
       </p>
       <Link
@@ -183,7 +183,7 @@ export default function DashboardHomeMain() {
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 16, lineHeight: 1.65, color: 'rgba(25,26,32,0.66)', marginTop: 14, maxWidth: 760 }}>
             {t.lead}
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 20 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 32 }}>
             <Link
               to={`/${lang}/search`}
               style={{

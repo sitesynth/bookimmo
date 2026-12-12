@@ -54,8 +54,8 @@ const FOOT = {
   marginTop: 'auto',
   display: 'flex',
   flexDirection: 'column',
-  gap: 10,
-  paddingTop: 12,
+  gap: 16,
+  paddingTop: 16,
   borderTop: '1px solid rgba(25,26,32,0.08)',
 }
 
@@ -79,7 +79,7 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
           .cab-side .cab-brand { grid-column: 1; grid-row: 1; padding: 0 !important; border-bottom: none !important; }
           .cab-side .cab-foot { grid-column: 2; grid-row: 1; margin: 0 !important; padding: 0 !important; border-top: none !important; flex-direction: row !important; align-items: center; }
           .cab-side .cab-foot-hint { display: none; }
-          .cab-side .cab-foot > div { gap: 8px !important; }
+          .cab-side .cab-foot > div { gap: 8px !important; flex-direction: row !important; }
           .cab-side .cab-foot a, .cab-side .cab-foot button { padding: 9px 14px !important; font-size: 13px !important; white-space: nowrap; flex: 0 0 auto !important; }
           .cab-side .cab-foot a:first-child { background: transparent !important; color: rgb(25,26,32) !important; border: 1px solid rgba(25,26,32,0.16) !important; }
           .cab-side .cab-foot a:last-child { background: rgb(255,102,37) !important; color: #fff !important; border: 1px solid rgb(255,102,37) !important; }
@@ -165,7 +165,7 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
             <p className="cab-foot-hint" style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.68)' }}>
               {t.hint}
             </p>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <NavLink
                 to={`/${lang}/log-in`}
                 style={{
@@ -173,9 +173,10 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
                   textAlign: 'center',
                   textDecoration: 'none',
                   borderRadius: 4,
-                  padding: '10px 12px',
-                  backgroundColor: 'rgb(25,26,32)',
-                  color: 'rgb(245,245,245)',
+                  padding: '12px 22px',
+                  border: '1px solid rgba(25,26,32,0.16)',
+                  backgroundColor: 'transparent',
+                  color: 'rgb(25,26,32)',
                   fontFamily: '"Lexend", sans-serif',
                   fontSize: 13,
                   fontWeight: 600,
@@ -190,10 +191,10 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
                   textAlign: 'center',
                   textDecoration: 'none',
                   borderRadius: 4,
-                  padding: '10px 12px',
-                  border: '1px solid rgba(25,26,32,0.12)',
-                  backgroundColor: 'white',
-                  color: 'rgb(25,26,32)',
+                  padding: '12px 22px',
+                  border: '1px solid rgb(255,102,37)',
+                  backgroundColor: 'rgb(255,102,37)',
+                  color: '#fff',
                   fontFamily: '"Lexend", sans-serif',
                   fontSize: 13,
                   fontWeight: 600,

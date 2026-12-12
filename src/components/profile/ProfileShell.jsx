@@ -312,7 +312,7 @@ export default function ProfileShell() {
         <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, lineHeight: 1.65, color: 'rgba(25,26,32,0.68)', marginTop: 12, maxWidth: 720 }}>
           {t.guestBody}
         </p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 28 }}>
           <Link
             to={`/${lang}/sign-up`}
             style={{

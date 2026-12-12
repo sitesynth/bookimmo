@@ -445,7 +445,7 @@ export default function ApplicationsShell() {
         <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, lineHeight: 1.65, color: 'rgba(25,26,32,0.68)', marginTop: 12, maxWidth: 760 }}>
           {t.emptyBody}
         </p>
-        <Link to={`/${lang}/search`} style={{ display: 'inline-flex', marginTop: 18, textDecoration: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}>
+        <Link to={`/${lang}/search`} style={{ display: 'inline-flex', marginTop: 28, textDecoration: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}>
           {t.browse}
         </Link>
       </section>
@@ -580,7 +580,7 @@ export default function ApplicationsShell() {
 
             <div style={{ marginTop: 20 }}>
               {currentStep === 'profile' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 16, color: 'rgb(25,26,32)' }}>{t.readiness} <strong>{completionPercent}%</strong></p>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)' }}>
                     {t.profileText}
@@ -592,7 +592,7 @@ export default function ApplicationsShell() {
               ) : null}
 
               {currentStep === 'documents' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)' }}>
                     {t.docsText}
                   </p>
@@ -613,7 +613,7 @@ export default function ApplicationsShell() {
               ) : null}
 
               {currentStep === 'letter' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                   <div style={{ padding: 18, borderRadius: 18, backgroundColor: 'rgb(248,246,241)', border: '1px solid rgba(25,26,32,0.06)' }}>
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>{t.letterTitle}</p>
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)', marginTop: 8 }}>
@@ -643,7 +643,7 @@ export default function ApplicationsShell() {
               ) : null}
 
               {currentStep === 'review' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                   <div style={{ padding: 18, borderRadius: 18, backgroundColor: stepState.reviewDone ? 'rgba(39,174,96,0.08)' : 'rgba(255,184,0,0.12)', border: '1px solid rgba(25,26,32,0.06)' }}>
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, fontWeight: 600, color: 'rgb(25,26,32)' }}>
                       {stepState.reviewDone ? t.readyTitle : t.missingTitle}
