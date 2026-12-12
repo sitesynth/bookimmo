@@ -19,7 +19,7 @@ const COPY = {
     promoText: 'The club writes to the agency for you. First month free, no card needed.', join: 'Join the club',
     yourProfile: 'Your profile', profileDone: 'Complete. The club can apply for you.',
     profileTodo: 'Complete it so the club can apply for you.', completeProfile: 'Complete profile',
-    refine: 'Refine', filters: 'Filters', searchText: 'Keyword', keywordPlaceholder: 'Street, district, keyword',
+    refine: 'Refine', filters: 'Filters',
     rooms: 'Rooms', any: 'Any', budget: 'Budget', anyBudget: 'Any budget', reset: 'Reset filters',
     upTo: (n) => `Up to €${n.toLocaleString('en-US')}`, over: 'Over €4,000',
     savedEyebrow: 'Saved searches', savedTitle: 'My searches',
@@ -52,7 +52,7 @@ const COPY = {
     promoText: 'Der Club schreibt die Agentur für dich an. Erster Monat gratis, ohne Karte.', join: 'Club beitreten',
     yourProfile: 'Dein Profil', profileDone: 'Vollständig. Der Club kann sich für dich bewerben.',
     profileTodo: 'Vervollständige es, damit sich der Club für dich bewerben kann.', completeProfile: 'Profil vervollständigen',
-    refine: 'Verfeinern', filters: 'Filter', searchText: 'Stichwort', keywordPlaceholder: 'Straße, Stadtteil, Stichwort',
+    refine: 'Verfeinern', filters: 'Filter',
     rooms: 'Zimmer', any: 'Alle', budget: 'Budget', anyBudget: 'Beliebig', reset: 'Filter zurücksetzen',
     upTo: (n) => `Bis €${n.toLocaleString('de-DE')}`, over: 'Über €4.000',
     savedEyebrow: 'Gespeicherte Suchen', savedTitle: 'Meine Suchen',
@@ -113,7 +113,7 @@ function sanitizeSavedSearchFilters(filters) {
   return {
     text: filters.text || '',
     geocodes: Array.isArray(filters.geocodes) && filters.geocodes.length ? filters.geocodes : [...DEFAULT_GEOCODES],
-    roomsMin: filters.roomsMin || '3',
+    roomsMin: filters.roomsMin || '',
     roomsMax: filters.roomsMax || '',
     priceMin: filters.priceMin ?? null,
     priceMax: filters.priceMax ?? null,
@@ -475,7 +475,7 @@ export default function SearchMain() {
   const [filters, setFilters] = useState(() => ({
     text: query.get('q') || '',
     geocodes: query.get('geocodes') ? query.get('geocodes').split(',').filter(Boolean) : [...DEFAULT_GEOCODES],
-    roomsMin: query.get('roomsMin') || '3',
+    roomsMin: query.get('roomsMin') || '',
     roomsMax: query.get('roomsMax') || '',
     priceMin: query.get('priceMin') ? Number(query.get('priceMin')) : null,
     priceMax: query.get('priceMax') ? Number(query.get('priceMax')) : null,
@@ -695,7 +695,7 @@ export default function SearchMain() {
     setFilters({
       text: '',
       geocodes: [...DEFAULT_GEOCODES],
-      roomsMin: '3',
+      roomsMin: '',
       roomsMax: '',
       priceMin: null,
       priceMax: null,
@@ -989,24 +989,6 @@ export default function SearchMain() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <SearchWorkspaceCard className="sm-filtercard" style={{ padding: 20 }}>
               <div className="sm-filters" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 28px', alignItems: 'flex-end' }}>
-                <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-                  <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.62)', marginBottom: 8 }}>{t.searchText}</p>
-                  <input
-                    value={filters.text}
-                    onChange={(event) => setFilters((current) => ({ ...current, text: event.target.value, page: 1 }))}
-                    placeholder={t.keywordPlaceholder}
-                    style={{
-                      width: '100%',
-                      padding: '10px 14px',
-                      borderRadius: 8,
-                      border: '1px solid rgba(25,26,32,0.12)',
-                      fontFamily: '"Lexend", sans-serif',
-                      fontSize: 14,
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-
                 <div>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.62)', marginBottom: 8 }}>{t.rooms}</p>
                   <div className="sm-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
