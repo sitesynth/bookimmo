@@ -93,6 +93,9 @@ async function createSchema() {
     ALTER TABLE public.app_users
       ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'client';
 
+    ALTER TABLE public.app_users
+      ADD COLUMN IF NOT EXISTS notify_updates BOOLEAN NOT NULL DEFAULT TRUE;
+
     CREATE TABLE IF NOT EXISTS public.auth_sessions (
       token_hash TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES public.app_users(id) ON DELETE CASCADE,
@@ -106,6 +109,14 @@ async function createSchema() {
     CREATE TABLE IF NOT EXISTS public.email_verification_tokens (
       token_hash TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES public.app_users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS public.email_change_tokens (
+      token_hash TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES public.app_users(id) ON DELETE CASCADE,
+      new_email TEXT NOT NULL,
       expires_at TIMESTAMPTZ NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );

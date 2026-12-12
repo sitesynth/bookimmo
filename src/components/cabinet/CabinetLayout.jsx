@@ -2,6 +2,7 @@ import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuthUser } from '../../hooks/useAuthUser.js'
 import CabinetSidebar from './CabinetSidebar.jsx'
+import AccountMenu from './AccountMenu.jsx'
 import ClubFooter from '../ClubFooter.jsx'
 import { apiRequest } from '../../lib/api.js'
 
@@ -21,8 +22,14 @@ export default function CabinetLayout({ title, subtitle, children, aside = null 
     navigate(`/${lang}`)
   }
 
+  const account = isAuthenticated && !loading
+    ? <AccountMenu lang={lang} email={user?.email} name={user?.name} onSignOut={handleSignOut} />
+    : null
+
   return (
     <>
+    {/* the menu sits by the title on wide screens and by the logo on phones */}
+    <style>{`.cab-account-phone { display: none; } @media (max-width: 900px) { .cab-account-phone { display: block; } .cab-account-wide { display: none; } }`}</style>
     <div style={{
       minHeight: '100vh',
       background: 'linear-gradient(180deg, #fffdf8 0%, #f2ede4 100%)',
@@ -41,6 +48,7 @@ export default function CabinetLayout({ title, subtitle, children, aside = null 
           isAuthenticated={isAuthenticated}
           userEmail={user?.email}
           onSignOut={handleSignOut}
+          account={account ? <div className="cab-account-phone">{account}</div> : null}
         />
 
         <main style={{
@@ -66,11 +74,7 @@ export default function CabinetLayout({ title, subtitle, children, aside = null 
                 ) : null}
               </div>
 
-              {isAuthenticated && !loading ? (
-                <p style={{ margin: 0, fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.5)' }}>
-                  {user?.email || 'Signed in'}
-                </p>
-              ) : null}
+              {account ? <div className="cab-account-wide">{account}</div> : null}
             </div>
           </header>
 

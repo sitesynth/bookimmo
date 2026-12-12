@@ -16,6 +16,7 @@ import mapListingsHandler from '../api/listings/map.js'
 import searchListingsHandler from '../api/listings/search.js'
 import profileHandler from '../api/profile.js'
 import savedSearchesHandler from '../api/saved-searches.js'
+import accountHandler from '../api/auth/account.js'
 import forgotPasswordHandler from '../api/auth/forgot-password.js'
 import loginHandler from '../api/auth/login.js'
 import logoutHandler from '../api/auth/logout.js'
@@ -54,6 +55,7 @@ app.get('/health', (_req, res) => {
   res.status(200).json({ ok: true })
 })
 
+app.all('/api/auth/account', wrap(accountHandler))
 app.all('/api/auth/register', wrap(registerHandler))
 app.all('/api/auth/login', wrap(loginHandler))
 app.all('/api/auth/logout', wrap(logoutHandler))

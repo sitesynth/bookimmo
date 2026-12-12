@@ -59,7 +59,7 @@ const FOOT = {
   borderTop: '1px solid rgba(25,26,32,0.08)',
 }
 
-export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }) {
+export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut, account }) {
   const location = useLocation()
   const lang = readLang(location.pathname)
   const t = COPY[lang] || COPY.en
@@ -82,8 +82,9 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
           .cab-side .cab-foot { grid-column: 2; grid-row: 1; margin: 0 !important; padding: 0 !important; border-top: none !important; flex-direction: row !important; align-items: center; }
           .cab-side .cab-foot-hint, .cab-side .cab-foot-user, .cab-side .cab-label { display: none !important; }
           .cab-side .cab-ico { display: block !important; }
+          .cab-side .cab-signout { display: none !important; }
           .cab-side .cab-foot > div:not(.cab-foot-user) { gap: 8px !important; flex-direction: row !important; }
-          .cab-side .cab-foot a, .cab-side .cab-foot button { width: 44px; height: 44px; padding: 0 !important; flex: 0 0 44px !important; display: flex; align-items: center; justify-content: center; }
+          .cab-side .cab-foot > div > a { width: 44px; height: 44px; padding: 0 !important; flex: 0 0 44px !important; display: flex; align-items: center; justify-content: center; }
           .cab-side .cab-nav { grid-column: 1 / -1; grid-row: 2; flex-direction: row !important; justify-content: space-between; gap: 4px !important; padding-top: 12px; border-top: 1px solid rgba(25,26,32,0.08); }
           .cab-side .cab-nav a { flex: 1 1 0; justify-content: center; height: 44px; padding: 0 !important; }
         }
@@ -138,8 +139,10 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
                 {userEmail || 'User'}
               </p>
             </div>
+            {account}
             <button
               type="button"
+              className="cab-signout"
               onClick={onSignOut}
               aria-label={t.signOut}
               title={t.signOut}

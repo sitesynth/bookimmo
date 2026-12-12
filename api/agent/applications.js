@@ -1,9 +1,34 @@
 import { requireAgent } from '../_lib/auth.js'
 import { proxyToBridge } from '../_lib/bridge.js'
 import { newId, query } from '../_lib/db.js'
+import { appUrl, sendNotice, stageLabel } from '../_lib/email-auth.js'
 
 function normalizeStage(stage) {
   return String(stage || '').trim().toLowerCase() || null
+}
+
+// Tell the member that their application moved on, unless they switched these e-mails off.
+async function notifyStage(applicationId, stage) {
+  const { rows } = await query(
+    `SELECT u.email, u.preferred_language, u.notify_updates, lc.title
+     FROM public.applications a
+     JOIN public.app_users u ON u.id = a.user_id
+     LEFT JOIN LATERAL (
+       SELECT title FROM public.listings_cache
+       WHERE external_id = COALESCE(a.provider_expose_id, a.property_id)
+       ORDER BY imported_at DESC LIMIT 1
+     ) lc ON TRUE
+     WHERE a.id = $1`,
+    [applicationId],
+  )
+  const row = rows[0]
+  if (!row || row.notify_updates === false) return
+  const language = row.preferred_language
+  await sendNotice(row.email, 'application', {
+    language,
+    url: appUrl(language, '/applications'),
+    values: { stage: stageLabel(stage, language), listing: row.title || (language === 'de' ? 'deine Wohnung' : 'your flat') },
+  })
 }
 
 export default async function handler(req, res) {
@@ -126,6 +151,10 @@ export default async function handler(req, res) {
 
     if (!id) return res.status(400).json({ error: 'id is required' })
 
+    const before = normalizeStage(stage)
+      ? (await query('SELECT stage FROM public.applications WHERE id = $1 AND assigned_agent_id = $2', [String(id), agent.id])).rows[0]?.stage
+      : null
+
     const updateResult = await query(
       `UPDATE public.applications
        SET stage = COALESCE($3, stage),
@@ -166,6 +195,8 @@ export default async function handler(req, res) {
         ],
       )
     }
+
+    if (normalizeStage(stage) && normalizeStage(stage) !== before) await notifyStage(String(id), normalizeStage(stage))
 
     return res.status(200).json({ ok: true })
   }

@@ -2,101 +2,93 @@ import { loadLocalEnv } from './env.js'
 
 loadLocalEnv()
 
-const APP_URL = process.env.BOOKIMMO_APP_URL || 'https://book.immo'
+const APP_URL = (process.env.BOOKIMMO_APP_URL || 'https://book.immo').replace(/\/$/, '')
 const FROM_EMAIL = process.env.BOOKIMMO_FROM_EMAIL || 'Bookimmo <noreply@book.immo>'
 const RESEND_API_KEY = process.env.RESEND_API_KEY || process.env.RESEND_API || ''
-const LOGO_URL = `${APP_URL.replace(/\/$/, '')}/email-logo.png`
 
+// One layout for every e-mail: our drawing, a title, a few lines, an optional button and a note.
+// German is "du" for members and "Sie" for agencies. {x} placeholders are filled per message.
 const COPY = {
   en: {
-    brand: 'Bookimmo',
-    footer: 'Bookimmo real estate workspace',
-    verify: {
-      subject: 'Confirm your Bookimmo account',
-      title: 'Confirm your email',
-      intro: 'Your Bookimmo real estate workspace is almost ready. Confirm your email address to activate your account.',
-      cta: 'Confirm account',
-      secondary: 'If the button does not open, use this direct link:',
-      directLinkLabel: 'Open secure Bookimmo confirmation',
-      ignore: 'If you did not request this email, you can safely ignore it.',
-    },
-    reset: {
-      subject: 'Reset your Bookimmo password',
-      title: 'Reset your password',
-      intro: 'Use the secure link below to set a new password for your Bookimmo account.',
-      cta: 'Reset password',
-      secondary: 'If the button does not open, use this direct link:',
-      directLinkLabel: 'Open secure Bookimmo reset',
-      ignore: 'If you did not request this email, you can safely ignore it.',
-    },
+    footer: 'book.immo · The housing club for expats', imprint: 'Legal notice', privacy: 'Privacy',
+    fallback: 'If the button does not work, copy this link into your browser:',
+    verify: { art: 'member', subject: 'Confirm your e-mail for book.immo', title: 'Confirm your e-mail', intro: 'One click and your account is active.', cta: 'Confirm account', note: 'If you did not sign up, you can ignore this e-mail.' },
+    welcome: { art: 'member', subject: 'Welcome to the club', title: 'Welcome to the club', intro: 'Your account is active. Complete your profile and upload your documents once, then every application is ready to go. The first month is free, no card needed.', cta: 'Complete my profile', note: 'Questions? Just write to hello@book.immo.' },
+    agentVerify: { art: 'agent', subject: 'Confirm your agency account', title: 'Confirm your agency account', intro: 'Confirm your e-mail address to activate your account. Listing your flats and receiving leads is free.', cta: 'Activate account', note: 'If you did not sign up, you can ignore this e-mail.' },
+    reset: { art: 'verified', subject: 'Reset your book.immo password', title: 'Reset your password', intro: 'Use the button to set a new password. The link is valid for one hour.', cta: 'Set a new password', note: 'If you did not ask for this, you can ignore this e-mail. Your password stays as it is.' },
+    change: { art: 'ai-applies', subject: 'Confirm your new e-mail', title: 'Confirm your new e-mail', intro: 'You asked to use this address for your book.immo account. Confirm it to finish the change. The link is valid for 24 hours.', cta: 'Confirm new e-mail', note: 'If you did not ask for this, you can ignore this e-mail.' },
+    passwordChanged: { art: 'verified', subject: 'Your password was changed', title: 'Your password was changed', intro: 'The password of your book.immo account has just been changed. Other devices were signed out.', note: 'Was this not you? Reset your password right away and write to hello@book.immo.' },
+    emailChanged: { art: 'verified', subject: 'Your e-mail address was changed', title: 'Your e-mail address was changed', intro: 'Your book.immo account now uses {newEmail}.', note: 'Was this not you? Write to hello@book.immo right away.' },
+    deleted: { art: 'member', subject: 'Your account has been deleted', title: 'Your account has been deleted', intro: 'Your profile, favourites, saved searches and applications have been removed. Thank you for having been with us.', note: 'Was this not you? Write to hello@book.immo.' },
+    application: { art: 'ai-applies', subject: 'Your application: {stage}', title: '{stage}', intro: 'There is news on your application for “{listing}”.', cta: 'Open my applications', note: 'You can switch these e-mails off under Settings, Notifications.' },
+    stages: { queued_for_agent: 'Waiting for your agent', assigned: 'Agent assigned', agent_review: 'Agent is reviewing', outreach_sent: 'Your application was sent', contact_requested: 'Contact requested', reply_received: 'You got a reply', docs_requested: 'Documents requested', viewing_requested: 'Viewing requested', viewing_confirmed: 'Viewing confirmed', closed: 'Application closed', rejected: 'Not successful this time', accepted: 'Accepted', other: 'New status' },
   },
   de: {
-    brand: 'Bookimmo',
-    footer: 'Bookimmo Immobilien-Workspace',
-    verify: {
-      subject: 'Bestaetige dein Bookimmo Konto',
-      title: 'E-Mail bestaetigen',
-      intro: 'Dein Bookimmo Immobilien-Workspace ist fast bereit. Bestaetige deine E-Mail-Adresse, um dein Konto zu aktivieren.',
-      cta: 'Konto bestaetigen',
-      secondary: 'Falls der Button nicht funktioniert, nutze bitte diesen direkten Link:',
-      directLinkLabel: 'Sichere Bookimmo-Bestaetigung oeffnen',
-      ignore: 'Wenn du diese E-Mail nicht angefordert hast, kannst du sie ignorieren.',
-    },
-    reset: {
-      subject: 'Setze dein Bookimmo Passwort zurueck',
-      title: 'Passwort zuruecksetzen',
-      intro: 'Nutze den sicheren Link unten, um ein neues Passwort fuer dein Bookimmo Konto festzulegen.',
-      cta: 'Passwort zuruecksetzen',
-      secondary: 'Falls der Button nicht funktioniert, nutze bitte diesen direkten Link:',
-      directLinkLabel: 'Sicheren Reset-Link oeffnen',
-      ignore: 'Wenn du diese E-Mail nicht angefordert hast, kannst du sie ignorieren.',
-    },
+    footer: 'book.immo · Der Wohnungsclub für Expats', imprint: 'Impressum', privacy: 'Datenschutz',
+    fallback: 'Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:',
+    verify: { art: 'member', subject: 'Bestätige deine E-Mail für book.immo', title: 'E-Mail bestätigen', intro: 'Ein Klick, und dein Konto ist aktiv.', cta: 'Konto bestätigen', note: 'Wenn du dich nicht registriert hast, kannst du diese E-Mail ignorieren.' },
+    welcome: { art: 'member', subject: 'Willkommen im Club', title: 'Willkommen im Club', intro: 'Dein Konto ist aktiv. Vervollständige dein Profil und lade deine Unterlagen einmal hoch, dann ist jede Bewerbung startklar. Der erste Monat ist gratis, ohne Karte.', cta: 'Profil vervollständigen', note: 'Fragen? Schreib uns an hello@book.immo.' },
+    agentVerify: { art: 'agent', subject: 'Bestätigen Sie Ihr Agenturkonto', title: 'Agenturkonto bestätigen', intro: 'Bestätigen Sie Ihre E-Mail-Adresse, um Ihr Konto zu aktivieren. Inserieren und Leads sind kostenlos.', cta: 'Konto aktivieren', note: 'Wenn Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.', fallback: 'Falls der Button nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:' },
+    reset: { art: 'verified', subject: 'Passwort für book.immo zurücksetzen', title: 'Passwort zurücksetzen', intro: 'Über den Button legst du ein neues Passwort fest. Der Link gilt eine Stunde.', cta: 'Neues Passwort festlegen', note: 'Wenn du das nicht angefordert hast, ignoriere diese E-Mail. Dein Passwort bleibt, wie es ist.' },
+    change: { art: 'ai-applies', subject: 'Bestätige deine neue E-Mail', title: 'Neue E-Mail bestätigen', intro: 'Du möchtest diese Adresse für dein book.immo Konto verwenden. Bestätige sie, um die Änderung abzuschließen. Der Link gilt 24 Stunden.', cta: 'Neue E-Mail bestätigen', note: 'Wenn du das nicht angefordert hast, kannst du die E-Mail ignorieren.' },
+    passwordChanged: { art: 'verified', subject: 'Dein Passwort wurde geändert', title: 'Passwort geändert', intro: 'Das Passwort deines book.immo Kontos wurde gerade geändert. Andere Geräte wurden abgemeldet.', note: 'Warst du das nicht? Setze dein Passwort sofort zurück und schreib an hello@book.immo.' },
+    emailChanged: { art: 'verified', subject: 'Deine E-Mail-Adresse wurde geändert', title: 'E-Mail-Adresse geändert', intro: 'Dein book.immo Konto verwendet jetzt {newEmail}.', note: 'Warst du das nicht? Schreib sofort an hello@book.immo.' },
+    deleted: { art: 'member', subject: 'Dein Konto wurde gelöscht', title: 'Konto gelöscht', intro: 'Profil, Favoriten, gespeicherte Suchen und Bewerbungen wurden entfernt. Schön, dass du bei uns warst.', note: 'Warst du das nicht? Schreib an hello@book.immo.' },
+    application: { art: 'ai-applies', subject: 'Deine Bewerbung: {stage}', title: '{stage}', intro: 'Es gibt Neues zu deiner Bewerbung für „{listing}“.', cta: 'Bewerbungen öffnen', note: 'Diese E-Mails kannst du unter Einstellungen, Benachrichtigungen abschalten.' },
+    stages: { queued_for_agent: 'Wartet auf deinen Agenten', assigned: 'Agent zugewiesen', agent_review: 'Agent prüft', outreach_sent: 'Deine Bewerbung ist raus', contact_requested: 'Kontakt angefragt', reply_received: 'Du hast eine Antwort', docs_requested: 'Unterlagen angefragt', viewing_requested: 'Besichtigung angefragt', viewing_confirmed: 'Besichtigung bestätigt', closed: 'Bewerbung abgeschlossen', rejected: 'Diesmal nicht geklappt', accepted: 'Zusage', other: 'Neuer Status' },
   },
 }
 
-function languageCopy(language = 'en') {
-  return COPY[language] || COPY.en
-}
+const langOf = (language) => (language === 'de' ? 'de' : 'en')
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]))
+const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '')
 
-function renderEmailHtml({ language, mode, url }) {
-  const copy = languageCopy(language)[mode]
-  const base = languageCopy(language)
+export function renderEmail(kind, { language = 'en', url = '', values = {} } = {}) {
+  const lang = langOf(language)
+  const base = COPY[lang]
+  const copy = base[kind]
+  const title = escapeHtml(fill(copy.title, values))
+  const font = "font-family:Lexend,'Helvetica Neue',Arial,sans-serif;"
+  const button = url && copy.cta ? `
+          <tr><td align="center" style="padding:28px 32px 0;">
+            <a href="${url}" style="display:inline-block;background:#ff6625;color:#ffffff;text-decoration:none;${font}font-size:15px;font-weight:600;padding:14px 28px;border-radius:4px;">${copy.cta}</a>
+          </td></tr>
+          <tr><td align="center" style="padding:18px 32px 0;${font}font-size:12px;line-height:1.6;color:#8b8c90;">
+            ${copy.fallback || base.fallback}<br /><a href="${url}" style="color:#55565c;word-break:break-all;">${url}</a>
+          </td></tr>` : ''
 
-  return `<!doctype html>
-  <html lang="${language}">
-    <head>
-      <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>${copy.subject}</title>
-    </head>
-    <body style="margin:0;padding:0;background:#f5f2ea;font-family:Inter,Arial,sans-serif;color:#191a20;">
-      <div style="max-width:640px;margin:0 auto;padding:40px 20px;">
-        <div style="background:#ffffff;border:1px solid rgba(25,26,32,0.08);border-radius:24px;overflow:hidden;box-shadow:0 24px 64px rgba(25,26,32,0.08);">
-          <div style="padding:32px 32px 20px;background:linear-gradient(135deg,#fffaf0 0%,#efe7d8 100%);border-bottom:1px solid rgba(25,26,32,0.08);">
-            <img src="${LOGO_URL}" alt="${base.brand}" width="315" height="44" style="display:block;width:220px;height:auto;" />
-            <h1 style="margin:12px 0 0;font-size:15px;line-height:1.2;font-family:'Bricolage Grotesque',Inter,Arial,sans-serif;font-weight:600;color:#191a20;">${copy.title}</h1>
-          </div>
-          <div style="padding:28px 32px 32px;">
-            <p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:rgba(25,26,32,0.74);">${copy.intro}</p>
-            <a href="${url}" style="display:inline-block;padding:14px 20px;border-radius:14px;background:#191a20;color:#f5f5f5;text-decoration:none;font-size:14px;font-weight:600;">
-              ${copy.cta}
-            </a>
-            <p style="margin:24px 0 10px;font-size:13px;line-height:1.6;color:rgba(25,26,32,0.6);">${copy.secondary}</p>
-            <p style="margin:0 0 24px;font-size:13px;line-height:1.6;">
-              <a href="${url}" style="color:#191a20;font-weight:600;text-decoration:underline;">${copy.directLinkLabel}</a>
-            </p>
-            <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:rgba(25,26,32,0.54);">${copy.ignore}</p>
-          </div>
-        </div>
-        <p style="margin:16px 4px 0;font-size:12px;line-height:1.5;color:rgba(25,26,32,0.45);text-align:center;">
-          ${base.footer}
+  const html = `<!doctype html>
+<html lang="${lang}">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>${title}</title></head>
+  <body style="margin:0;padding:0;background:#f5f1ea;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f1ea;padding:32px 12px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+          <tr><td align="center" style="padding:0 0 20px;">
+            <a href="${APP_URL}/${lang}"><img src="${APP_URL}/email-logo.png" width="180" alt="book.immo" style="display:inline-block;width:180px;height:auto;border:0;" /></a>
+          </td></tr>
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #ebe7df;border-radius:16px;">
+          <tr><td align="center" style="padding:28px 32px 0;"><img src="${APP_URL}/assets/email/${copy.art}.png" width="112" height="112" alt="" style="display:block;border:0;" /></td></tr>
+          <tr><td align="center" style="padding:12px 32px 0;${font}font-size:24px;line-height:1.25;font-weight:600;color:#191a20;">${title}</td></tr>
+          <tr><td align="center" style="padding:14px 32px 0;${font}font-size:15px;line-height:1.7;color:#55565c;">${escapeHtml(fill(copy.intro, values))}</td></tr>${button}
+          <tr><td style="padding:24px 32px 28px;">
+            <div style="border-top:1px solid #efece6;padding-top:16px;text-align:center;${font}font-size:12px;line-height:1.6;color:#8b8c90;">${copy.note}</div>
+          </td></tr>
+        </table>
+        <p style="${font}font-size:12px;line-height:1.7;color:#8b8c90;margin:18px 0 0;text-align:center;">
+          ${base.footer}<br />
+          Digihub OÜ · <a href="${APP_URL}/${lang}/imprint" style="color:#8b8c90;">${base.imprint}</a> · <a href="${APP_URL}/${lang}/privacy-policy" style="color:#8b8c90;">${base.privacy}</a>
         </p>
-      </div>
-    </body>
-  </html>`
+      </td></tr>
+    </table>
+  </body>
+</html>`
+
+  return { subject: fill(copy.subject, values), html }
 }
 
-async function sendEmail({ to, subject, html }) {
+async function send(to, kind, options) {
   if (!RESEND_API_KEY) {
     throw new Error('RESEND_API_KEY missing')
   }
@@ -107,12 +99,7 @@ async function sendEmail({ to, subject, html }) {
       Authorization: `Bearer ${RESEND_API_KEY}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      from: FROM_EMAIL,
-      to: [to],
-      subject,
-      html,
-    }),
+    body: JSON.stringify({ from: FROM_EMAIL, to: [to], ...renderEmail(kind, options) }),
   })
 
   if (!response.ok) {
@@ -120,74 +107,36 @@ async function sendEmail({ to, subject, html }) {
   }
 }
 
+// Notices that must never make the action itself fail.
+export async function sendNotice(to, kind, options) {
+  try {
+    await send(to, kind, options)
+  } catch (error) {
+    console.error('email_notice_failed', kind, error.message)
+  }
+}
+
+export function stageLabel(stage, language) {
+  const stages = COPY[langOf(language)].stages
+  return stages[stage] || stages.other
+}
+
+export const appUrl = (language, path) => `${APP_URL}/${langOf(language)}${path}`
+
+const callbackUrl = (language, token, extra = '') => appUrl(language, `/auth/callback?token=${encodeURIComponent(token)}${extra}`)
+
 export async function sendVerifyEmail({ email, language = 'en', token }) {
-  const url = `${APP_URL.replace(/\/$/, '')}/${language}/auth/callback?token=${encodeURIComponent(token)}`
-  const html = renderEmailHtml({ language, mode: 'verify', url })
-  await sendEmail({
-    to: email,
-    subject: languageCopy(language).verify.subject,
-    html,
-  })
+  await send(email, 'verify', { language, url: callbackUrl(language, token) })
+}
+
+export async function sendEmailChangeEmail({ email, language = 'en', token }) {
+  await send(email, 'change', { language, url: callbackUrl(language, token) })
 }
 
 export async function sendAgentVerifyEmail({ email, language = 'en', token }) {
-  const url = `${APP_URL.replace(/\/$/, '')}/${language}/auth/callback?token=${encodeURIComponent(token)}&portal=agent`
-  const copy = languageCopy(language)
-  const subject = language === 'de'
-    ? 'Bestaetige deinen Bookimmo Agenten-Account'
-    : 'Confirm your Bookimmo agent account'
-  const intro = language === 'de'
-    ? 'Dein Bookimmo Agenten-Workspace ist fast bereit. Bestaetige deine E-Mail-Adresse, um deinen Agenten-Account zu aktivieren.'
-    : 'Your Bookimmo agent workspace is almost ready. Confirm your email address to activate your agent account.'
-
-  const html = `<!doctype html>
-  <html lang="${language}">
-    <head>
-      <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>${subject}</title>
-    </head>
-    <body style="margin:0;padding:0;background:#f5f2ea;font-family:Inter,Arial,sans-serif;color:#191a20;">
-      <div style="max-width:640px;margin:0 auto;padding:40px 20px;">
-        <div style="background:#ffffff;border:1px solid rgba(25,26,32,0.08);border-radius:24px;overflow:hidden;box-shadow:0 24px 64px rgba(25,26,32,0.08);">
-          <div style="padding:32px 32px 20px;background:linear-gradient(135deg,#fffaf0 0%,#efe7d8 100%);border-bottom:1px solid rgba(25,26,32,0.08);">
-            <img src="${LOGO_URL}" alt="${copy.brand}" width="315" height="44" style="display:block;width:220px;height:auto;" />
-            <h1 style="margin:12px 0 0;font-size:15px;line-height:1.2;font-family:'Bricolage Grotesque',Inter,Arial,sans-serif;font-weight:600;color:#191a20;">
-              ${language === 'de' ? 'Agenten-Account bestaetigen' : 'Confirm your agent account'}
-            </h1>
-          </div>
-          <div style="padding:28px 32px 32px;">
-            <p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:rgba(25,26,32,0.74);">${intro}</p>
-            <a href="${url}" style="display:inline-block;padding:14px 20px;border-radius:14px;background:#191a20;color:#f5f5f5;text-decoration:none;font-size:14px;font-weight:600;">
-              ${language === 'de' ? 'Agenten-Account aktivieren' : 'Activate agent account'}
-            </a>
-            <p style="margin:24px 0 10px;font-size:13px;line-height:1.6;color:rgba(25,26,32,0.6);">${copy.verify.secondary}</p>
-            <p style="margin:0 0 24px;font-size:13px;line-height:1.6;">
-              <a href="${url}" style="color:#191a20;font-weight:600;text-decoration:underline;">${copy.verify.directLinkLabel}</a>
-            </p>
-            <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:rgba(25,26,32,0.54);">${copy.verify.ignore}</p>
-          </div>
-        </div>
-        <p style="margin:16px 4px 0;font-size:12px;line-height:1.5;color:rgba(25,26,32,0.45);text-align:center;">
-          ${copy.footer}
-        </p>
-      </div>
-    </body>
-  </html>`
-
-  await sendEmail({
-    to: email,
-    subject,
-    html,
-  })
+  await send(email, 'agentVerify', { language, url: callbackUrl(language, token, '&portal=agent') })
 }
 
 export async function sendPasswordResetEmail({ email, language = 'en', token }) {
-  const url = `${APP_URL.replace(/\/$/, '')}/${language}/update-password?token=${encodeURIComponent(token)}`
-  const html = renderEmailHtml({ language, mode: 'reset', url })
-  await sendEmail({
-    to: email,
-    subject: languageCopy(language).reset.subject,
-    html,
-  })
+  await send(email, 'reset', { language, url: appUrl(language, `/update-password?token=${encodeURIComponent(token)}`) })
 }
