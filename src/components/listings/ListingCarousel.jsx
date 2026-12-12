@@ -17,6 +17,12 @@ export default function ListingCarousel({ items, renderItem }) {
     let frame = 0
     let last = performance.now()
     let position = el.scrollLeft
+    // measured once and on resize, not on every frame
+    let copy = 0
+    const measure = () => { copy = el.children[items.length]?.offsetLeft - el.children[0]?.offsetLeft }
+    measure()
+    const resize = new ResizeObserver(measure)
+    resize.observe(el)
 
     function step(time) {
       const dt = Math.min(time - last, 100)
@@ -26,15 +32,18 @@ export default function ListingCarousel({ items, renderItem }) {
       if (!hover.current && !focus.current && time - touchedAt.current > 2500) {
         position += (SPEED * dt) / 1000
         // the second copy starts here; jumping back by one copy is invisible
-        const copy = el.children[items.length]?.offsetLeft - el.children[0]?.offsetLeft
         if (copy > 0 && position >= copy) position -= copy
         el.scrollLeft = position
       }
       frame = requestAnimationFrame(step)
     }
 
-    frame = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(frame)
+    const seen = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame)
+      if (entry.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(step) }
+    })
+    seen.observe(el)
+    return () => { cancelAnimationFrame(frame); seen.disconnect(); resize.disconnect() }
   }, [items.length, loops])
 
   const touch = () => { touchedAt.current = performance.now() }
@@ -65,9 +74,7 @@ export default function ListingCarousel({ items, renderItem }) {
         .listing-carousel::-webkit-scrollbar { display: none; }
         .listing-slide { flex: 0 0 min(340px, 82vw); display: flex; }
         .listing-slide > article { flex: 1; }
-        @keyframes listing-fresh { 0%, 100% { box-shadow: 0 0 0 3px rgba(255,102,37,0.22), 0 16px 42px rgba(255,102,37,0.16); } 50% { box-shadow: 0 0 0 6px rgba(255,102,37,0.12), 0 18px 48px rgba(255,102,37,0.28); } }
-        .listing-fresh { animation: listing-fresh 2.6s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .listing-fresh { animation: none; } }
+        .listing-slide > article.listing-fresh { box-shadow: 0 0 0 4px rgba(255,102,37,0.18), 0 14px 30px rgba(255,102,37,0.2) !important; }
       `}</style>
     </div>
   )

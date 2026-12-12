@@ -99,10 +99,12 @@ function Ring({ phrases }) {
   const itemsRef = useRef([])
   const frameRef = useRef(0)
   const pausedRef = useRef(false)
+  const ringRef = useRef(null)
 
   useEffect(() => {
     let start = performance.now()
     let pausedAt = 0
+    let visible = true
 
     const radiusFor = () => 540
 
@@ -117,6 +119,7 @@ function Ring({ phrases }) {
       const clock = pausedAt ? pausedAt : now
       const radius = radiusFor()
       const base = ((clock - start) / 1000 / TURN_SECONDS) * Math.PI * 2
+      if (!visible) { frameRef.current = 0; return }
       itemsRef.current.forEach((el, index) => {
         if (!el) return
         const angle = index * STEP - base
@@ -130,18 +133,23 @@ function Ring({ phrases }) {
         }
         const eased = depth ** 1.6
         el.style.opacity = String(0.08 + 0.92 * eased)
-        el.style.filter = `blur(${((1 - depth) * 3.2).toFixed(2)}px)`
         el.style.transform = `translate3d(${x}px, 0, ${z}px)`
       })
       frameRef.current = requestAnimationFrame(render)
     }
 
     frameRef.current = requestAnimationFrame(render)
-    return () => cancelAnimationFrame(frameRef.current)
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !frameRef.current) frameRef.current = requestAnimationFrame(render)
+    })
+    seen.observe(ringRef.current)
+    return () => { seen.disconnect(); cancelAnimationFrame(frameRef.current) }
   }, [])
 
   return (
     <div
+      ref={ringRef}
       onMouseEnter={() => { pausedRef.current = true }}
       onMouseLeave={() => { pausedRef.current = false }}
       style={{
@@ -172,7 +180,7 @@ function Ring({ phrases }) {
               fontWeight: 500,
               letterSpacing: '-0.01em',
               color: 'rgb(25,26,32)',
-              willChange: 'transform, opacity, filter',
+              willChange: 'transform, opacity',
               opacity: 0,
               transform: 'translate3d(0, 0, 0)',
             }}
