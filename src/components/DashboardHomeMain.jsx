@@ -130,8 +130,8 @@ function ActionCard({ title, body, to, cta }) {
           display: 'inline-flex',
           marginTop: 'auto',
           alignSelf: 'flex-start',
-          padding: '12px 16px',
-          borderRadius: 16,
+          padding: '12px 22px',
+          borderRadius: 4,
           textDecoration: 'none',
           backgroundColor: 'rgb(25,26,32)',
           color: 'rgb(245,245,245)',
@@ -188,8 +188,8 @@ export default function DashboardHomeMain() {
               to={`/${lang}/search`}
               style={{
                 display: 'inline-flex',
-                padding: '14px 18px',
-                borderRadius: 16,
+                padding: '14px 22px',
+                borderRadius: 4,
                 textDecoration: 'none',
                 backgroundColor: 'rgb(25,26,32)',
                 color: 'rgb(245,245,245)',
@@ -204,8 +204,8 @@ export default function DashboardHomeMain() {
               to={`/${lang}/account`}
               style={{
                 display: 'inline-flex',
-                padding: '14px 18px',
-                borderRadius: 16,
+                padding: '14px 22px',
+                borderRadius: 4,
                 textDecoration: 'none',
                 border: '1px solid rgba(25,26,32,0.12)',
                 backgroundColor: 'white',

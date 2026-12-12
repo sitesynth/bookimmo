@@ -467,7 +467,7 @@ export default function LiveListingFeed({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '14px 18px',
+            padding: '14px 22px',
             borderRadius: 4,
             textDecoration: 'none',
             backgroundColor: 'rgb(25,26,32)',

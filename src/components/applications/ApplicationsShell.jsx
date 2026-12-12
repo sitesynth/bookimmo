@@ -175,8 +175,8 @@ function StepPill({ active, done, children, onClick }) {
       onClick={onClick}
       style={{
         border: active ? '1px solid rgb(25,26,32)' : '1px solid rgba(25,26,32,0.08)',
-        borderRadius: 999,
-        padding: '10px 14px',
+        borderRadius: 4,
+        padding: '11px 18px',
         backgroundColor: active ? 'rgb(25,26,32)' : done ? 'rgba(255,184,0,0.14)' : 'white',
         color: active ? 'rgb(245,245,245)' : 'rgb(25,26,32)',
         fontFamily: '"Lexend", sans-serif',
@@ -445,7 +445,7 @@ export default function ApplicationsShell() {
         <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 15, lineHeight: 1.65, color: 'rgba(25,26,32,0.68)', marginTop: 12, maxWidth: 760 }}>
           {t.emptyBody}
         </p>
-        <Link to={`/${lang}/search`} style={{ display: 'inline-flex', marginTop: 18, textDecoration: 'none', borderRadius: 14, padding: '11px 14px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}>
+        <Link to={`/${lang}/search`} style={{ display: 'inline-flex', marginTop: 18, textDecoration: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}>
           {t.browse}
         </Link>
       </section>
@@ -585,7 +585,7 @@ export default function ApplicationsShell() {
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, lineHeight: 1.6, color: 'rgba(25,26,32,0.68)' }}>
                     {t.profileText}
                   </p>
-                  <Link to={`/${lang}/account`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 14, padding: '11px 14px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, width: 'fit-content' }}>
+                  <Link to={`/${lang}/account`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, width: 'fit-content' }}>
                     {t.openProfile}
                   </Link>
                 </div>
@@ -606,7 +606,7 @@ export default function ApplicationsShell() {
                       </div>
                     ))}
                   </div>
-                  <Link to={`/${lang}/account`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 14, padding: '11px 14px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, width: 'fit-content' }}>
+                  <Link to={`/${lang}/account`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 4, padding: '12px 22px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, width: 'fit-content' }}>
                     {t.manageDocs}
                   </Link>
                 </div>
@@ -625,7 +625,7 @@ export default function ApplicationsShell() {
                       type="button"
                       onClick={generateCoverLetter}
                       disabled={generatingLetter}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 8, border: 'none', borderRadius: 14, padding: '11px 14px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: generatingLetter ? 'default' : 'pointer', opacity: generatingLetter ? 0.7 : 1 }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 8, border: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: generatingLetter ? 'default' : 'pointer', opacity: generatingLetter ? 0.7 : 1 }}
                     >
                       <MagicWandIcon />
                       <span>{generatingLetter ? t.generating : t.generate(profile.preferredLanguage || lang)}</span>
@@ -633,7 +633,7 @@ export default function ApplicationsShell() {
                     <button
                       type="button"
                       onClick={() => setCoverDraft(profile.coverLetterTemplate || '')}
-                      style={{ border: '1px solid rgba(25,26,32,0.12)', borderRadius: 14, padding: '11px 14px', backgroundColor: 'white', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                      style={{ border: '1px solid rgba(25,26,32,0.12)', borderRadius: 4, padding: '12px 22px', backgroundColor: 'white', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                     >
                       {t.useBase}
                     </button>
@@ -657,11 +657,11 @@ export default function ApplicationsShell() {
                       type="button"
                       onClick={submitApplication}
                       disabled={saving || !stepState.reviewDone}
-                      style={{ border: 'none', borderRadius: 14, padding: '12px 16px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: saving || !stepState.reviewDone ? 'default' : 'pointer', opacity: saving || !stepState.reviewDone ? 0.65 : 1 }}
+                      style={{ border: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'rgb(245,245,245)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: saving || !stepState.reviewDone ? 'default' : 'pointer', opacity: saving || !stepState.reviewDone ? 0.65 : 1 }}
                     >
                       {saving ? t.saving : selectedApplication.status === 'submitted' ? t.submittedBtn : t.markSubmitted}
                     </button>
-                    <Link to={selectedProperty ? buildListingDetailHref(lang, selectedProperty) : `/${lang}/search`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 14, padding: '12px 16px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}>
+                    <Link to={selectedProperty ? buildListingDetailHref(lang, selectedProperty) : `/${lang}/search`} style={{ display: 'inline-flex', textDecoration: 'none', borderRadius: 4, padding: '12px 22px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}>
                       {t.openListing}
                     </Link>
                   </div>

@@ -149,8 +149,8 @@ function StepPill({ active, done, children, onClick }) {
       onClick={onClick}
       style={{
         border: active ? '1px solid rgb(25,26,32)' : '1px solid rgba(25,26,32,0.08)',
-        borderRadius: 999,
-        padding: '10px 14px',
+        borderRadius: 4,
+        padding: '11px 18px',
         backgroundColor: active ? 'rgb(25,26,32)' : done ? 'rgba(255,184,0,0.14)' : 'white',
         color: active ? 'rgb(245,245,245)' : 'rgb(25,26,32)',
         fontFamily: '"Lexend", sans-serif',
@@ -188,8 +188,8 @@ function DocumentRow({ item, onUpload, onRemove, t }) {
         <label style={{
           display: 'inline-flex',
           alignItems: 'center',
-          borderRadius: 14,
-          padding: '11px 14px',
+          borderRadius: 4,
+          padding: '12px 22px',
           backgroundColor: 'rgb(25,26,32)',
           color: 'rgb(245,245,245)',
           fontFamily: '"Lexend", sans-serif',
@@ -211,8 +211,8 @@ function DocumentRow({ item, onUpload, onRemove, t }) {
               onClick={onRemove}
               style={{
                 border: '1px solid rgba(25,26,32,0.12)',
-                borderRadius: 14,
-                padding: '10px 12px',
+                borderRadius: 4,
+                padding: '12px 22px',
                 backgroundColor: 'white',
                 color: 'rgb(25,26,32)',
                 fontFamily: '"Lexend", sans-serif',
@@ -317,8 +317,8 @@ export default function ProfileShell() {
             to={`/${lang}/sign-up`}
             style={{
               textDecoration: 'none',
-              borderRadius: 14,
-              padding: '11px 14px',
+              borderRadius: 4,
+              padding: '12px 22px',
               backgroundColor: 'rgb(25,26,32)',
               color: 'rgb(245,245,245)',
               fontFamily: '"Lexend", sans-serif',
@@ -332,8 +332,8 @@ export default function ProfileShell() {
             to={`/${lang}/log-in`}
             style={{
               textDecoration: 'none',
-              borderRadius: 14,
-              padding: '11px 14px',
+              borderRadius: 4,
+              padding: '12px 22px',
               border: '1px solid rgba(25,26,32,0.12)',
               backgroundColor: 'white',
               color: 'rgb(25,26,32)',
@@ -600,8 +600,8 @@ export default function ProfileShell() {
             disabled={saving}
             style={{
               border: 'none',
-              borderRadius: 14,
-              padding: '12px 16px',
+              borderRadius: 4,
+              padding: '12px 22px',
               backgroundColor: 'rgb(25,26,32)',
               color: 'rgb(245,245,245)',
               fontFamily: '"Lexend", sans-serif',

@@ -132,7 +132,7 @@ export default function PropertyDetailPage() {
         <p style={{ fontFamily: '"Lexend", sans-serif', color: 'rgba(25,26,32,0.64)' }}>Listing not found.</p>
         <Link
           to={`/${lang}/search`}
-          style={{ textDecoration: 'none', borderRadius: 14, padding: '12px 16px', backgroundColor: 'rgb(25,26,32)', color: 'white', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
+          style={{ textDecoration: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'white', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
         >
           Back to search
         </Link>
@@ -219,13 +219,13 @@ export default function PropertyDetailPage() {
                 <button
                   type="button"
                   onClick={handleApply}
-                  style={{ border: 'none', borderRadius: 14, padding: '12px 16px', backgroundColor: 'rgb(25,26,32)', color: 'white', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                  style={{ border: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(25,26,32)', color: 'white', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                 >
                   Start application
                 </button>
                 <Link
                   to={`/${lang}/search`}
-                  style={{ textDecoration: 'none', borderRadius: 14, padding: '12px 16px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
+                  style={{ textDecoration: 'none', borderRadius: 4, padding: '12px 22px', border: '1px solid rgba(25,26,32,0.12)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
                 >
                   Back to search
                 </Link>
@@ -234,7 +234,7 @@ export default function PropertyDetailPage() {
                     href={property.sourceUrl}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ textDecoration: 'none', borderRadius: 14, padding: '12px 16px', backgroundColor: 'rgb(248,246,241)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
+                    style={{ textDecoration: 'none', borderRadius: 4, padding: '12px 22px', backgroundColor: 'rgb(248,246,241)', color: 'rgb(25,26,32)', fontFamily: '"Lexend", sans-serif', fontSize: 13, fontWeight: 600 }}
                   >
                     Open original source
                   </a>

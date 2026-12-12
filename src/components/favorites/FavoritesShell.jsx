@@ -49,7 +49,7 @@ function EmptyCard({ lang, t }) {
           marginTop: 18,
           textDecoration: 'none',
           borderRadius: 4,
-          padding: '12px 20px',
+          padding: '12px 22px',
           backgroundColor: 'rgb(255,102,37)',
           color: '#fff',
           fontFamily: '"Lexend", sans-serif',
@@ -154,7 +154,7 @@ export default function FavoritesShell() {
                       style={{
                         textDecoration: 'none',
                         borderRadius: 4,
-                        padding: '11px 14px',
+                        padding: '12px 22px',
                         border: '1px solid rgba(25,26,32,0.12)',
                         color: 'rgb(25,26,32)',
                         fontFamily: '"Lexend", sans-serif',
@@ -171,7 +171,7 @@ export default function FavoritesShell() {
                       style={{
                         border: '1px solid rgba(25,26,32,0.12)',
                         borderRadius: 4,
-                        padding: '11px 14px',
+                        padding: '12px 22px',
                         backgroundColor: 'white',
                         color: 'rgb(25,26,32)',
                         fontFamily: '"Lexend", sans-serif',

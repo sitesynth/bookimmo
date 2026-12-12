@@ -204,8 +204,8 @@ function FilterChip({ active, children, onClick }) {
       onClick={onClick}
       style={{
         border: active ? '1px solid rgb(25,26,32)' : '1px solid rgba(25,26,32,0.12)',
-        borderRadius: 999,
-        padding: '10px 14px',
+        borderRadius: 4,
+        padding: '10px 16px',
         backgroundColor: active ? 'rgb(25,26,32)' : 'white',
         color: active ? 'rgb(245,245,245)' : 'rgb(25,26,32)',
         fontFamily: '"Lexend", sans-serif',
@@ -276,7 +276,7 @@ function SavedSearchCard({ item, active, onApply, onDelete, t }) {
         style={{
           border: 'none',
           borderRadius: 4,
-          padding: '11px 14px',
+          padding: '12px 22px',
           backgroundColor: active ? 'rgb(25,26,32)' : 'white',
           color: active ? 'rgb(245,245,245)' : 'rgb(25,26,32)',
           fontFamily: '"Lexend", sans-serif',
@@ -362,7 +362,7 @@ function ListingCard({
             style={{
               width: 40,
               height: 40,
-              borderRadius: 8,
+              borderRadius: 4,
               border: 'none',
               backgroundColor: 'rgba(248,246,241,1)',
               color: isFavorite ? 'rgb(255,102,37)' : 'rgb(25,26,32)',
@@ -409,7 +409,7 @@ function ListingCard({
               style={{
                 textDecoration: 'none',
                 borderRadius: 4,
-                padding: '11px 14px',
+                padding: '12px 22px',
                 border: '1px solid rgba(25,26,32,0.12)',
                 backgroundColor: 'white',
                 color: 'rgb(25,26,32)',
@@ -426,7 +426,7 @@ function ListingCard({
               style={{
                 border: 'none',
                 borderRadius: 4,
-                padding: '11px 18px',
+                padding: '12px 22px',
                 backgroundColor: 'rgb(255,102,37)',
                 color: '#fff',
                 fontFamily: '"Lexend", sans-serif',
@@ -930,7 +930,7 @@ export default function SearchMain() {
                     </p>
                   </div>
                   {completionPercent < 100 ? (
-                    <Link to={`/${lang}/account`} className="btn-shine" style={{ display: 'inline-flex', alignItems: 'center', padding: '12px 20px', borderRadius: 4, backgroundColor: 'rgb(255,102,37)', color: '#fff', textDecoration: 'none', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600 }}>
+                    <Link to={`/${lang}/account`} className="btn-shine" style={{ display: 'inline-flex', alignItems: 'center', padding: '12px 22px', borderRadius: 4, backgroundColor: 'rgb(255,102,37)', color: '#fff', textDecoration: 'none', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600 }}>
                       {t.completeProfile}
                     </Link>
                   ) : null}
@@ -945,7 +945,7 @@ export default function SearchMain() {
                       {t.promoText}
                     </p>
                   </div>
-                  <Link to={`/${lang}/sign-up`} className="btn-shine" style={{ display: 'inline-flex', alignItems: 'center', padding: '12px 20px', borderRadius: 4, backgroundColor: 'rgb(255,102,37)', color: '#fff', textDecoration: 'none', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600 }}>
+                  <Link to={`/${lang}/sign-up`} className="btn-shine" style={{ display: 'inline-flex', alignItems: 'center', padding: '12px 22px', borderRadius: 4, backgroundColor: 'rgb(255,102,37)', color: '#fff', textDecoration: 'none', fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 600 }}>
                     {t.join}
                   </Link>
                 </>
@@ -1012,7 +1012,7 @@ export default function SearchMain() {
                   style={{
                     border: '1px solid rgba(25,26,32,0.12)',
                     borderRadius: 4,
-                    padding: '11px 16px',
+                    padding: '12px 22px',
                     backgroundColor: 'rgb(248,246,241)',
                     color: 'rgb(25,26,32)',
                     fontFamily: '"Lexend", sans-serif',
