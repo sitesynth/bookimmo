@@ -23,7 +23,7 @@ const FLAGS = {
 const LANGS = [['de', 'Deutsch'], ['en', 'English']]
 const ROUND = { display: 'inline-flex', lineHeight: 0, borderRadius: '50%', overflow: 'hidden', boxShadow: '0 0 0 1px rgba(25,26,32,0.18)' }
 
-// Language switch: both flags are visible, the other language is muted. The visitor stays on the same page.
+// Language switch: both flags are visible, the current one is ringed. The visitor stays on the same page.
 export default function LangFlags() {
   const location = useLocation()
   const lang = /^\/de(\/|$)/.test(location.pathname) ? 'de' : 'en'
@@ -32,7 +32,7 @@ export default function LangFlags() {
   return (
     <nav aria-label="Language" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {LANGS.map(([code, label]) => (
-        <Link key={code} to={hrefFor(code)} aria-label={label} title={label} aria-current={lang === code ? 'true' : undefined} style={{ ...ROUND, opacity: lang === code ? 1 : 0.55 }}>
+        <Link key={code} to={hrefFor(code)} aria-label={label} title={label} aria-current={lang === code ? 'true' : undefined} style={{ ...ROUND, ...(lang === code ? { boxShadow: '0 0 0 2px #fff, 0 0 0 4px rgb(255,102,37)' } : null) }}>
           {FLAGS[code]}
         </Link>
       ))}
