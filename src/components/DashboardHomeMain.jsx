@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import CabinetLayout from './cabinet/CabinetLayout.jsx'
+import CardArt from './CardArt.jsx'
 import LiveListingFeed from './listings/LiveListingFeed.jsx'
 import { useAuthUser } from '../hooks/useAuthUser.js'
 import { useProfile } from '../hooks/useProfile.js'
@@ -106,7 +107,7 @@ function StatCard({ label, value, accent = 'rgb(248,246,241)', hint }) {
   )
 }
 
-function ActionCard({ title, body, to, cta }) {
+function ActionCard({ art, title, body, to, cta }) {
   return (
     <article style={{
       display: 'flex',
@@ -117,6 +118,7 @@ function ActionCard({ title, body, to, cta }) {
       border: '1px solid rgba(25,26,32,0.08)',
       boxShadow: '0 18px 48px rgba(25,26,32,0.06)',
     }}>
+      <CardArt name={art} />
       <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 22, color: 'rgb(25,26,32)' }}>
         {title}
       </h3>
@@ -254,18 +256,21 @@ export default function DashboardHomeMain() {
         gap: 16,
       }}>
         <ActionCard
+          art="search"
           title={t.aTitle1}
           body={t.aBody1}
           to={`/${lang}/search`}
           cta={t.aCta1}
         />
         <ActionCard
+          art="profile"
           title={t.aTitle2}
           body={t.aBody2}
           to={`/${lang}/account`}
           cta={t.aCta2}
         />
         <ActionCard
+          art="applications"
           title={t.aTitle3}
           body={t.aBody3}
           to={`/${lang}/applications`}
