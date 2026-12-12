@@ -32,7 +32,7 @@ const COPY = {
       title: 'Portals charge for every listing.', accent: 'With us listing is free.',
       text: 'Put a flat on book.immo first. It is marked exclusive and shown on top, and club members apply with a complete document pack. Listing and leads cost you nothing; a success fee applies only when a lease is signed.',
       chips: ['Free listing', 'Free leads', 'Exclusives on top'],
-      working: '3 agencies in Berlin already work with us',
+      working: '3 agencies from the Berlin area already work with us',
     },
     partner: 'List a flat for free',
     compare: {
@@ -98,7 +98,7 @@ const COPY = {
       title: 'Portale kosten pro Inserat.', accent: 'Bei uns ist das Inserat kostenlos.',
       text: 'Stellen Sie eine Wohnung zuerst bei book.immo ein. Sie steht mit Exklusiv-Zeichen ganz oben, Clubmitglieder bewerben sich mit vollständiger Mappe. Inserat und Leads kosten Sie nichts, eine Erfolgsvergütung fällt nur bei unterschriebenem Mietvertrag an.',
       chips: ['Kostenlos inserieren', 'Kostenlose Leads', 'Exklusiv ganz oben'],
-      working: '3 Agenturen aus Berlin arbeiten bereits mit uns',
+      working: '3 Agenturen aus dem Raum Berlin arbeiten bereits mit uns',
     },
     partner: 'Kostenlos inserieren',
     compare: {
@@ -164,6 +164,7 @@ const COPY = {
 const WORKING_AGENCIES = [
   { name: 'Berolinum Immobilien', url: 'https://berolinum-immobilien.de' },
   { name: 'Berlin Home Stories', url: 'https://berlinhomestories.de' },
+  { name: 'HH Home & Living', url: 'https://www.hhhomeandliving.com' },
 ]
 
 function readLang(pathname) {
