@@ -45,10 +45,11 @@
     <path d="M77 99 H83 L85.5 106 L82 128 H78 L74.5 106 Z" fill="url(#orangeG)"/>
     <!-- neck -->
     <path d="M70 80 H90 V94 C90 100 70 100 70 94 Z" fill="#ecac8c"/>
+    <!-- ears, outlined outside; the head covers their inner edge -->
+    <ellipse cx="54" cy="62" rx="5" ry="7" fill="#f0b393" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5"/>
+    <ellipse cx="106" cy="62" rx="5" ry="7" fill="#f0b393" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5"/>
     <!-- head -->
     <ellipse cx="80" cy="60" rx="25" ry="28" fill="url(#skinG)" stroke="#191a20" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
-    <ellipse cx="54" cy="62" rx="5" ry="7" fill="#f0b393"/>
-    <ellipse cx="106" cy="62" rx="5" ry="7" fill="#f0b393"/>
     <!-- hair -->
     <path d="M55 58 C54 38 66 28 80 28 C96 28 106 38 105 58 C101 48 94 44 88 46 C84 47 82 50 80 50 C70 50 62 46 55 58 Z" fill="url(#hairG)"/>
     <path d="M62 40 C68 32 78 30 86 32 C78 33 70 36 62 40 Z" fill="#ffffff" opacity="0.14"/>
