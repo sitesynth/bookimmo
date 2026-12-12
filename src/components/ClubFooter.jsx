@@ -7,21 +7,48 @@ const FONT = '"Lexend", sans-serif'
 const INK = 'rgb(25,26,32)'
 const ORANGE = 'rgb(255,102,37)'
 
-const link = { fontFamily: FONT, fontSize: 14, color: 'rgba(255,255,255,0.72)', textDecoration: 'none' }
-const label = { margin: '0 0 6px', fontFamily: FONT, fontSize: 12, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }
+const link = { fontFamily: FONT, fontSize: 14, color: 'rgba(25,26,32,0.74)', textDecoration: 'none', padding: '6px 0' }
+const label = { margin: '0 0 8px', fontFamily: FONT, fontSize: 15, fontWeight: 700, color: INK }
+const column = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }
+
+// A street in line art: ties the footer to the drawings in the cabinet.
+function Street() {
+  const house = (x, w, h, fill = '#fff') => (
+    <path d={`M${x} 88V${88 - h}l${w / 2} ${-w / 3} ${w / 2} ${w / 3}V88z`} fill={fill} />
+  )
+  return (
+    <svg viewBox="0 0 1100 90" aria-hidden="true" preserveAspectRatio="xMidYMax slice" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"
+      style={{ display: 'block', width: '100%', height: 'clamp(60px, 9vw, 90px)' }}>
+      {house(40, 70, 34)}
+      {house(130, 52, 24, 'rgb(255,214,194)')}
+      <path d="M214 88V30h62v58z" fill="#fff" />
+      <path d="M228 44h10M252 44h10M228 60h10M252 60h10" />
+      {house(318, 80, 40)}
+      <path d="M430 88V70M430 70c-13 0-17-11-12-20 3-8 8-16 12-16s9 8 12 16c5 9 1 20-12 20z" fill="#fff" />
+      {house(486, 96, 46, 'rgb(255,214,194)')}
+      <path d="M525 88V66h18v22" fill={ORANGE} />
+      <path d="M618 88V46h70v42M618 46h70M634 60h12M660 60h12M634 74h12M660 74h12" />
+      {house(724, 60, 30)}
+      <path d="M822 88V72M822 72c-10 0-13-9-9-15 2-6 6-12 9-12s7 6 9 12c4 6 1 15-9 15z" fill="#fff" />
+      {house(866, 84, 42)}
+      {house(978, 56, 26, 'rgb(255,214,194)')}
+      <path d="M0 88h1100" />
+    </svg>
+  )
+}
 
 const COPY = {
   en: {
     tagline: 'The housing club for expats. We find it, we apply, you move in.',
     how: 'How it works', membership: 'Membership', search: 'Live search', agencies: 'For agencies',
     account: 'Account', join: 'Join the club', login: 'Log in', partner: 'Become a partner', agencyLogin: 'Agency log in',
-    legal: 'Legal', imprint: 'Imprint', privacy: 'Privacy policy', terms: 'Terms of service', rights: 'All rights reserved.',
+    contact: 'Contact', legal: 'Legal', imprint: 'Imprint', privacy: 'Privacy policy', terms: 'Terms of service', rights: 'All rights reserved.',
   },
   de: {
     tagline: 'Der Wohnungsclub für Expats. Wir finden, wir bewerben, du ziehst ein.',
     how: 'So funktioniert es', membership: 'Mitgliedschaft', search: 'Wohnungssuche', agencies: 'Für Agenturen',
     account: 'Konto', join: 'Club beitreten', login: 'Anmelden', partner: 'Partner werden', agencyLogin: 'Login für Agenturen',
-    legal: 'Rechtliches', imprint: 'Impressum', privacy: 'Datenschutz', terms: 'AGB', rights: 'Alle Rechte vorbehalten.',
+    contact: 'Kontakt', legal: 'Rechtliches', imprint: 'Impressum', privacy: 'Datenschutz', terms: 'AGB', rights: 'Alle Rechte vorbehalten.',
   },
 }
 
@@ -36,25 +63,20 @@ export default function ClubFooter() {
   const home = `/${lang}`
 
   return (
-    <footer style={{ width: '100%', alignSelf: 'stretch', boxSizing: 'border-box', backgroundColor: INK, color: '#fff', padding: 'clamp(48px, 6vw, 72px) clamp(20px, 4vw, 40px) 28px' }}>
+    <footer style={{ width: '100%', alignSelf: 'stretch', boxSizing: 'border-box', backgroundColor: 'rgb(244,239,231)', color: INK, padding: '32px clamp(20px, 4vw, 40px) 24px' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        <div className="club-foot-grid" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr 1fr', gap: 'clamp(24px, 4vw, 48px)' }}>
-          <div>
-            <Link to={home} aria-label="BookImmo" style={{ display: 'inline-block', lineHeight: 0 }}>
-              <BookImmoLogo height={30} wordColor="#FFFFFF" />
-            </Link>
-            <p style={{ margin: '14px 0 0', maxWidth: 280, fontFamily: FONT, fontSize: 14, lineHeight: 1.6, color: 'rgba(255,255,255,0.6)' }}>
-              {t.tagline}
-            </p>
-            <p style={{ margin: '18px 0 0', fontFamily: FONT, fontSize: 13, lineHeight: 1.7, color: 'rgba(255,255,255,0.5)' }}>
-              <a href="mailto:hello@book.immo" style={{ color: '#fff', textDecoration: 'none' }}>hello@book.immo</a>
-            </p>
-            <div style={{ marginTop: 20 }}>
-              <LangFlags />
-            </div>
-          </div>
+        <Street />
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: '32px 0', borderBottom: '1px solid rgba(25,26,32,0.12)' }}>
+          <Link to={home} aria-label="BookImmo" style={{ display: 'inline-block', lineHeight: 0 }}>
+            <BookImmoLogo height={30} />
+          </Link>
+          <p style={{ margin: 0, maxWidth: 420, fontFamily: FONT, fontSize: 14, lineHeight: 1.6, color: 'rgba(25,26,32,0.64)' }}>
+            {t.tagline}
+          </p>
+        </div>
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="club-foot-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '28px 20px', paddingTop: 32 }}>
+          <nav style={column}>
             <p style={label}>Club</p>
             <a href={`${home}#how-it-works`} style={link}>{t.how}</a>
             <a href={`${home}#membership`} style={link}>{t.membership}</a>
@@ -62,7 +84,7 @@ export default function ClubFooter() {
             <Link to={`/${lang}/for-agencies`} style={link}>{t.agencies}</Link>
           </nav>
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <nav style={column}>
             <p style={label}>{t.account}</p>
             <Link to={`/${lang}/sign-up`} style={link}>{t.join}</Link>
             <Link to={`/${lang}/log-in`} style={link}>{t.login}</Link>
@@ -70,22 +92,27 @@ export default function ClubFooter() {
             <Link to={`/${lang}/agent-log-in`} style={link}>{t.agencyLogin}</Link>
           </nav>
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <nav style={column}>
             <p style={label}>{t.legal}</p>
             <Link to={`/${lang}/imprint`} style={link}>{t.imprint}</Link>
             <Link to={`/${lang}/privacy-policy`} style={link}>{t.privacy}</Link>
             <Link to={`/${lang}/terms-of-service`} style={link}>{t.terms}</Link>
           </nav>
+
+          <div style={column}>
+            <p style={label}>{t.contact}</p>
+            <a href="mailto:hello@book.immo" style={link}>hello@book.immo</a>
+            <div style={{ marginTop: 10 }}>
+              <LangFlags />
+            </div>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', borderTop: '1px solid rgba(255,255,255,0.12)', marginTop: 44, paddingTop: 22 }}>
-          <p style={{ margin: 0, fontFamily: FONT, fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>© 2026 book.immo. {t.rights}</p>
-        </div>
+        <p style={{ margin: '32px 0 0', fontFamily: FONT, fontSize: 13, color: 'rgba(25,26,32,0.5)' }}>© 2026 book.immo. {t.rights}</p>
       </div>
       <style>{`
         @media (max-width: 809px) {
           .club-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-          .club-foot-grid > div:first-child { grid-column: 1 / -1; }
         }
       `}</style>
     </footer>

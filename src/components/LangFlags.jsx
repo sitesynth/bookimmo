@@ -21,7 +21,7 @@ const FLAGS = {
 }
 
 const LANGS = [['de', 'Deutsch'], ['en', 'English']]
-const ROUND = { display: 'inline-flex', lineHeight: 0, borderRadius: '50%', overflow: 'hidden', boxShadow: '0 0 0 1px rgba(255,255,255,0.3)' }
+const ROUND = { display: 'inline-flex', lineHeight: 0, borderRadius: '50%', overflow: 'hidden', boxShadow: '0 0 0 1px rgba(25,26,32,0.18)' }
 
 // Language switch: both flags are visible, the other language is muted. The visitor stays on the same page.
 export default function LangFlags() {
