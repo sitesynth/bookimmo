@@ -95,7 +95,8 @@ function getBedroomOptions(t) {
 function getPriceOptions(t) {
   return [
     { label: t.anyBudget, min: null, max: null },
-    { label: t.upTo(1500), min: null, max: 1500 },
+    { label: t.upTo(1000), min: null, max: 1000 },
+    { label: `€${(1000).toLocaleString(t.locale)}–${(1500).toLocaleString(t.locale)}`, min: 1000, max: 1500 },
     { label: `€${(1500).toLocaleString(t.locale)}–${(2500).toLocaleString(t.locale)}`, min: 1500, max: 2500 },
     { label: `€${(2500).toLocaleString(t.locale)}–${(4000).toLocaleString(t.locale)}`, min: 2500, max: 4000 },
     { label: t.over, min: 4000, max: null },
