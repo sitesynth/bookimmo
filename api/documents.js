@@ -22,18 +22,6 @@ const log = (documentId, userId, action) => query(
   [documentId, userId, action],
 )
 
-// the owner, or the agent who handles one of the owner's applications
-async function mayRead(user, ownerId) {
-  if (user.id === ownerId) return true
-  const { rows } = await query(
-    `SELECT 1 FROM public.applications a
-     JOIN public.agent_profiles ap ON ap.id = a.assigned_agent_id AND ap.is_active IS NOT FALSE
-     WHERE a.user_id = $1 AND ap.user_id = $2 LIMIT 1`,
-    [ownerId, user.id],
-  )
-  return rows.length > 0
-}
-
 async function findDocument(id) {
   const { rows } = await query(`SELECT ${COLUMNS} FROM public.user_documents WHERE id = $1`, [String(id || '')])
   return rows[0] || null
@@ -47,7 +35,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET' && req.query.id) {
     const doc = await findDocument(req.query.id)
-    if (!doc || !doc.ready || !(await mayRead(user, doc.user_id))) return res.status(404).json({ error: 'Not found' })
+    if (!doc || !doc.ready || doc.user_id !== user.id) return res.status(404).json({ error: 'Not found' })
     const part = Math.max(0, Math.min(Number(req.query.part) || 0, doc.parts - 1))
     const bytes = await readPart(doc.id, part)
     if (part === 0) await log(doc.id, user.id, 'download')
@@ -57,11 +45,9 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    const owner = String(req.query.client || user.id)
-    if (!(await mayRead(user, owner))) return res.status(403).json({ error: 'No access' })
     const { rows } = await query(
       `SELECT ${COLUMNS} FROM public.user_documents WHERE user_id = $1 AND ready ORDER BY uploaded_at`,
-      [owner],
+      [user.id],
     )
     return res.status(200).json({ documents: rows.map(present) })
   }

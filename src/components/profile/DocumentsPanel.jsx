@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../../lib/api.js'
 import { Icon, ui } from './ui.jsx'
@@ -12,7 +13,8 @@ const COPY = {
     you: 'Applicant 1', second: 'Applicant 2', drop: 'Drop files here or choose', formats: 'PDF, JPG, PNG or HEIC, up to 15 MB each',
     consent: 'book.immo may store these documents and use them to apply for flats for me. For a second applicant: I have their permission.',
     privacy: 'Privacy policy', consentFirst: 'Please tick the consent box first.',
-    safe: 'Stored encrypted on our server in the EU. Only you and the agent handling your application can open them. Delete them at any time.',
+    safe: 'Stored encrypted on our server in the EU. In your account only you can open them. Delete them at any time.',
+    view: 'Preview', close: 'Close', noPreview: 'No preview for this format. Download the file to open it.',
     idHint: 'On ID copies you may black out the access number (CAN) and serial number.',
     download: 'Download', remove: 'Delete', confirm: 'Delete this file for good?', uploading: 'Uploading',
     errors: { too_large: 'The file is larger than 15 MB.', bad_type: 'Only PDF, JPG, PNG or HEIC files.', too_many: 'You have reached the limit of 30 files.', other: 'Upload failed. Please try again.' },
@@ -21,7 +23,8 @@ const COPY = {
     you: 'Bewerber 1', second: 'Bewerber 2', drop: 'Dateien hierher ziehen oder auswählen', formats: 'PDF, JPG, PNG oder HEIC, je bis 15 MB',
     consent: 'book.immo darf diese Unterlagen speichern und damit Wohnungsbewerbungen für mich einreichen. Für eine zweite Person: Ich habe ihr Einverständnis.',
     privacy: 'Datenschutz­erklärung', consentFirst: 'Bitte zuerst die Einwilligung ankreuzen.',
-    safe: 'Verschlüsselt auf unserem Server in der EU gespeichert. Öffnen können sie nur du und die Person, die deine Bewerbung betreut. Jederzeit löschbar.',
+    safe: 'Verschlüsselt auf unserem Server in der EU gespeichert. Im Konto kannst nur du sie öffnen. Jederzeit löschbar.',
+    view: 'Ansehen', close: 'Schließen', noPreview: 'Für dieses Format gibt es keine Vorschau. Lade die Datei herunter.',
     idHint: 'Auf Ausweiskopien darfst du Zugangsnummer (CAN) und Seriennummer schwärzen.',
     download: 'Herunterladen', remove: 'Löschen', confirm: 'Diese Datei endgültig löschen?', uploading: 'Wird hochgeladen',
     errors: { too_large: 'Die Datei ist größer als 15 MB.', bad_type: 'Nur PDF, JPG, PNG oder HEIC.', too_many: 'Die Grenze von 30 Dateien ist erreicht.', other: 'Hochladen fehlgeschlagen. Bitte noch einmal versuchen.' },
@@ -37,19 +40,64 @@ const base64 = (blob) => new Promise((resolve, reject) => {
 
 const sizeLabel = (bytes) => (bytes >= PART ? `${(bytes / PART).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 
-async function download(doc) {
+// the file only exists decrypted in this tab: fetched part by part, shown from a temporary address
+async function fileUrl(doc) {
   const parts = []
   for (let part = 0; part < doc.parts; part += 1) {
     const response = await fetch(`/api/documents?id=${doc.id}&part=${part}`, { credentials: 'include' })
     if (!response.ok) throw new Error('download')
     parts.push(await response.arrayBuffer())
   }
-  const url = URL.createObjectURL(new Blob(parts, { type: doc.type }))
+  return URL.createObjectURL(new Blob(parts, { type: doc.type }))
+}
+
+function save(url, name) {
   const link = document.createElement('a')
   link.href = url
-  link.download = doc.name
+  link.download = name
   link.click()
+}
+
+async function download(doc) {
+  const url = await fileUrl(doc)
+  save(url, doc.name)
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function Preview({ doc, onClose, t }) {
+  const [url, setUrl] = useState('')
+  const [failed, setFailed] = useState(false)
+  const shows = doc.type === 'application/pdf' || doc.type === 'image/jpeg' || doc.type === 'image/png'
+
+  useEffect(() => {
+    let alive = true
+    let made = ''
+    fileUrl(doc).then((next) => { made = next; if (alive) setUrl(next); else URL.revokeObjectURL(next) }).catch(() => { if (alive) setFailed(true) })
+    const key = (event) => { if (event.key === 'Escape') onClose() }
+    window.addEventListener('keydown', key)
+    return () => { alive = false; window.removeEventListener('keydown', key); if (made) URL.revokeObjectURL(made) }
+  }, [doc.id])
+
+  return createPortal(
+    <div className="pk" role="dialog" aria-modal="true" aria-label={doc.name} onClick={onClose}
+      style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(25,26,32,0.72)', display: 'grid', placeItems: 'center', padding: 12 }}>
+      <div onClick={(event) => event.stopPropagation()} style={{ width: 'min(920px, 100%)', height: 'min(90vh, 100%)', display: 'flex', flexDirection: 'column', background: '#fff', borderRadius: ui.cardRadius, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: `1px solid ${ui.line}` }}>
+          <p style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{doc.name}</p>
+          <button type="button" className="pk-chip" disabled={!url} aria-label={t.download} onClick={() => save(url, doc.name)} style={{ width: 40, padding: 0, justifyContent: 'center' }}><Icon name="download" size={16} color={ui.ink} /></button>
+          <button type="button" className="pk-chip" autoFocus onClick={onClose}>{t.close}</button>
+        </div>
+        <div style={{ flex: 1, minHeight: 0, display: 'grid', placeItems: 'center', background: ui.cream, overflow: 'auto' }}>
+          {failed ? <p style={{ fontSize: 14 }}>{t.errors.other}</p>
+            : !shows ? <p style={{ fontSize: 14, padding: 20, textAlign: 'center' }}>{t.noPreview}</p>
+              : !url ? <p style={{ fontSize: 14 }}>…</p>
+                : doc.type === 'application/pdf' ? <iframe title={doc.name} src={url} style={{ width: '100%', height: '100%', border: 0 }} />
+                  : <img src={url} alt={doc.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
 }
 
 export default function DocumentsPanel({ labels, documents, onChange, applicants, lang }) {
@@ -59,6 +107,7 @@ export default function DocumentsPanel({ labels, documents, onChange, applicants
   const [busy, setBusy] = useState(null) // { category, name, progress }
   const [error, setError] = useState('')
   const [over, setOver] = useState('')
+  const [shown, setShown] = useState(null)
   const two = applicants > 1 || documents.some((doc) => doc.applicant === 2)
 
   async function upload(category, files) {
@@ -137,10 +186,10 @@ export default function DocumentsPanel({ labels, documents, onChange, applicants
 
               {files.map((doc) => (
                 <div key={doc.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px 8px 12px', borderRadius: ui.radius, background: ui.cream }}>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <p style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{doc.name}</p>
-                    <p style={{ fontSize: 11, color: ui.muted }}>{sizeLabel(doc.size)}</p>
-                  </div>
+                  <button type="button" onClick={() => setShown(doc)} aria-label={`${t.view}: ${doc.name}`} style={{ minWidth: 0, flex: 1, border: 0, background: 'transparent', padding: 0, textAlign: 'left' }}>
+                    <span style={{ display: 'block', fontSize: 13, textDecoration: 'underline', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{doc.name}</span>
+                    <span style={{ display: 'block', fontSize: 11, color: ui.muted }}>{sizeLabel(doc.size)} · {t.view}</span>
+                  </button>
                   <button type="button" className="pk-chip" title={t.download} aria-label={`${t.download}: ${doc.name}`} onClick={() => download(doc).catch(() => setError(t.errors.other))} style={{ width: 40, padding: 0, justifyContent: 'center' }}><Icon name="download" size={16} color={ui.ink} /></button>
                   <button type="button" className="pk-chip" title={t.remove} aria-label={`${t.remove}: ${doc.name}`} onClick={() => remove(doc)} style={{ width: 40, padding: 0, justifyContent: 'center' }}><Icon name="trash" size={16} color={ui.ink} /></button>
                 </div>
@@ -171,6 +220,7 @@ export default function DocumentsPanel({ labels, documents, onChange, applicants
           )
         })}
       </div>
+      {shown ? <Preview doc={shown} onClose={() => setShown(null)} t={t} /> : null}
     </div>
   )
 }
