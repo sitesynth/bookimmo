@@ -180,9 +180,10 @@ function findMatchingLocationOption(query, options = [], fallbackOptions = []) {
   }) || null
 }
 
-function SearchWorkspaceCard({ children, style }) {
+function SearchWorkspaceCard({ children, style, className }) {
   return (
     <section
+      className={className}
       style={{
         padding: 24,
         borderRadius: 16,
@@ -307,6 +308,7 @@ function ListingCard({
 
   return (
     <article
+      className="sm-card"
       onMouseEnter={() => onPreview(property)}
       style={{
         display: 'flex',
@@ -323,6 +325,7 @@ function ListingCard({
       }}
     >
       <div
+        className="sm-cardimg"
         style={{
           position: 'relative',
           minWidth: compact ? 200 : 'auto',
@@ -345,7 +348,7 @@ function ListingCard({
         )}
       </div>
 
-      <div style={{ padding: compact ? '16px 16px 16px 0' : 20, display: 'flex', flexDirection: 'column', gap: compact ? 10 : 12, flex: 1, minWidth: 0 }}>
+      <div className="sm-cardbody" style={{ padding: compact ? '16px 16px 16px 0' : 20, display: 'flex', flexDirection: 'column', gap: compact ? 10 : 12, flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
           <div>
             <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: compact ? 17 : 18, fontWeight: 600, lineHeight: 1.2, color: 'rgb(25,26,32)' }}>
@@ -403,7 +406,7 @@ function ListingCard({
               {formatPublished(property.published, lang) || t.recently}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="sm-cardactions" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <a className="btn-shine on-light"
               href={buildListingDetailHref(lang, property)}
               style={{
@@ -807,6 +810,21 @@ export default function SearchMain() {
             .sm-top, .sm-main, .sm-split { grid-template-columns: minmax(0, 1fr) !important; }
             .sm-mapcard { order: -1; }
           }
+          @media (max-width: 700px) {
+            .sm-filtercard { padding: 16px !important; min-width: 0; }
+            .sm-filters { flex-direction: column; flex-wrap: nowrap !important; align-items: stretch !important; gap: 12px !important; }
+            .sm-filters > div { flex: 0 0 auto !important; min-width: 0; }
+            .sm-filters > div > p { margin-bottom: 6px !important; }
+            .sm-chips { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px !important; }
+            .sm-chips > button { flex: 0 0 auto; padding: 9px 14px !important; white-space: nowrap; }
+            .sm-reset { align-self: flex-start; padding: 9px 16px !important; }
+            .sm-results { padding: 16px !important; }
+            .sm-card .sm-cardimg { aspect-ratio: 1.8 / 1 !important; min-height: 0 !important; }
+            .sm-card .sm-cardbody { padding: 16px !important; gap: 10px !important; }
+            .sm-card h3 { font-size: 17px !important; }
+            .sm-cardactions { width: 100%; }
+            .sm-cardactions > * { flex: 1; text-align: center; }
+          }
         `}</style>
           <div className="sm-top" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -966,8 +984,8 @@ export default function SearchMain() {
 
         <div className="sm-main" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <SearchWorkspaceCard style={{ padding: 20 }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 28px', alignItems: 'flex-end' }}>
+            <SearchWorkspaceCard className="sm-filtercard" style={{ padding: 20 }}>
+              <div className="sm-filters" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 28px', alignItems: 'flex-end' }}>
                 <div style={{ flex: '1 1 220px', minWidth: 0 }}>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.62)', marginBottom: 8 }}>{t.searchText}</p>
                   <input
@@ -988,7 +1006,7 @@ export default function SearchMain() {
 
                 <div>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.62)', marginBottom: 8 }}>{t.rooms}</p>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <div className="sm-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {BEDROOM_OPTIONS.map((option) => (
                       <FilterChip
                         key={option.label}
@@ -1003,7 +1021,7 @@ export default function SearchMain() {
 
                 <div>
                   <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.62)', marginBottom: 8 }}>{t.budget}</p>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <div className="sm-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {PRICE_OPTIONS.map((option) => (
                       <FilterChip
                         key={option.label}
@@ -1016,7 +1034,7 @@ export default function SearchMain() {
                   </div>
                 </div>
 
-                <button className="btn-shine on-light"
+                <button className="btn-shine on-light sm-reset"
                   type="button"
                   onClick={resetFilters}
                   style={{
@@ -1059,7 +1077,7 @@ export default function SearchMain() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div className="sm-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.6fr) minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
-              <SearchWorkspaceCard style={{ padding: 24, minHeight: 0 }}>
+              <SearchWorkspaceCard className="sm-results" style={{ padding: 24, minHeight: 0 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, alignSelf: 'start' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 18 }}>
                     <div>
