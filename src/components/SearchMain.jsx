@@ -33,7 +33,7 @@ const COPY = {
     empty: 'No homes match this search yet. Try a nearby area or a wider budget. Moving somewhere we do not cover? Tell us at hello@book.immo and we will add it.',
     sortBy: 'Sort by', sortNewest: 'Newest first', sortOldest: 'Oldest first', sortCheap: 'Price: low to high', sortExpensive: 'Price: high to low',
     shortNewest: 'Newest', shortOldest: 'Oldest', shortCheap: 'Price', shortExpensive: 'Price',
-    pages: 'Pages', prevPage: 'Previous page', nextPage: 'Next page',
+    pageOf: (a, b) => `Page ${a} of ${b}`, pages: 'Pages', prevPage: 'Previous page', nextPage: 'Next page',
     locale: 'en-US', map: 'Map', showMap: 'Show map', hideMap: 'Hide map',
     locationOnRequest: 'Location on request', priceOnRequest: 'Price on request', recently: 'Recently published',
     details: 'Details', apply: 'Apply', favAdd: 'Save to favorites', favRemove: 'Remove from favorites',
@@ -68,7 +68,7 @@ const COPY = {
     empty: 'Für diese Suche gibt es noch keine Treffer. Probiere ein Nachbargebiet oder ein höheres Budget. Deine Stadt fehlt? Schreib uns an hello@book.immo.',
     sortBy: 'Sortieren', sortNewest: 'Neueste zuerst', sortOldest: 'Älteste zuerst', sortCheap: 'Preis: aufsteigend', sortExpensive: 'Preis: absteigend',
     shortNewest: 'Neueste', shortOldest: 'Älteste', shortCheap: 'Preis', shortExpensive: 'Preis',
-    pages: 'Seiten', prevPage: 'Vorherige Seite', nextPage: 'Nächste Seite',
+    pageOf: (a, b) => `Seite ${a} von ${b}`, pages: 'Seiten', prevPage: 'Vorherige Seite', nextPage: 'Nächste Seite',
     locale: 'de-DE', map: 'Karte', showMap: 'Karte anzeigen', hideMap: 'Karte ausblenden',
     locationOnRequest: 'Lage auf Anfrage', priceOnRequest: 'Preis auf Anfrage', recently: 'Kürzlich veröffentlicht',
     details: 'Details', apply: 'Bewerben', favAdd: 'Zu Favoriten hinzufügen', favRemove: 'Aus Favoriten entfernen',
@@ -222,6 +222,17 @@ function Pagination({ current, last, onPage, t }) {
       )))}
       <button type="button" aria-label={t.nextPage} disabled={current >= last} onClick={() => onPage(current + 1)} style={button(false, current >= last)}>›</button>
     </nav>
+  )
+}
+
+function PagerCompact({ current, last, onPage, t }) {
+  const arrow = (disabled) => ({ width: 32, height: 32, borderRadius: 4, border: '1px solid rgba(25,26,32,0.12)', background: '#fff', color: 'rgb(25,26,32)', opacity: disabled ? 0.35 : 1, fontSize: 16, lineHeight: 1, cursor: disabled ? 'default' : 'pointer', padding: 0 })
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <button type="button" aria-label={t.prevPage} disabled={current <= 1} onClick={() => onPage(current - 1)} style={arrow(current <= 1)}>‹</button>
+      <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.72)', whiteSpace: 'nowrap' }}>{t.pageOf(current, last)}</span>
+      <button type="button" aria-label={t.nextPage} disabled={current >= last} onClick={() => onPage(current + 1)} style={arrow(current >= last)}>›</button>
+    </span>
   )
 }
 
@@ -562,6 +573,11 @@ export default function SearchMain() {
 
   const { items: locationSuggestions, seeds: locationSeeds, loading: locationsLoading } = useIs24Locations(locationQuery)
   const { listings, mapListings, selectedLocations, center, totalResults, numberOfPages, pageNumber, loading, error } = useIs24Search(filters)
+  const goToPage = (page) => {
+    setFilters((current) => ({ ...current, page }))
+    setSelectedListing(null)
+    document.querySelector('.sm-results')?.scrollIntoView({ behavior: 'smooth' })
+  }
   const { isFavorite, toggleFavorite, isAuthenticated } = useFavorites()
   const { createDraftApplication, applicationCount, draftCount } = useApplications()
   const { profile, completionPercent, loading: profileLoading } = useProfile()
@@ -1152,9 +1168,14 @@ export default function SearchMain() {
                       t={t}
                     />
                     </div>
-                      <p style={{ margin: '6px 0 0', fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.6)' }}>
-                        {t.found(summary.results, summary.mapped)}
-                      </p>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
+                        <p style={{ margin: 0, fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.6)' }}>
+                          {t.found(summary.results, summary.mapped)}
+                        </p>
+                        {!loading && !error && numberOfPages > 1 ? (
+                          <PagerCompact current={pageNumber} last={numberOfPages} t={t} onPage={goToPage} />
+                        ) : null}
+                      </div>
                     {uiNotice ? (
                       <div
                         style={{
@@ -1214,11 +1235,7 @@ export default function SearchMain() {
                       current={pageNumber}
                       last={numberOfPages}
                       t={t}
-                      onPage={(page) => {
-                        setFilters((current) => ({ ...current, page }))
-                        setSelectedListing(null)
-                        document.querySelector('.sm-results')?.scrollIntoView({ behavior: 'smooth' })
-                      }}
+                      onPage={goToPage}
                     />
                   ) : null}
                 </div>
