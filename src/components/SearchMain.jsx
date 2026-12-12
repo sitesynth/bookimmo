@@ -30,6 +30,7 @@ const COPY = {
     loading: 'Loading homes…', error: 'Could not load homes right now. Please try again in a moment.',
     empty: 'No homes match this search yet. Try a nearby area or a wider budget. Moving somewhere we do not cover? Tell us at hello@book.immo and we will add it.',
     sortBy: 'Sort by', sortNewest: 'Newest first', sortOldest: 'Oldest first', sortCheap: 'Price: low to high', sortExpensive: 'Price: high to low',
+    shortNewest: 'Newest', shortOldest: 'Oldest', shortCheap: 'Price ↑', shortExpensive: 'Price ↓',
     pages: 'Pages', prevPage: 'Previous page', nextPage: 'Next page',
     locale: 'en-US', map: 'Map', showMap: 'Show map', hideMap: 'Hide map',
     locationOnRequest: 'Location on request', priceOnRequest: 'Price on request', recently: 'Recently published',
@@ -64,6 +65,7 @@ const COPY = {
     loading: 'Wohnungen werden geladen…', error: 'Die Angebote konnten nicht geladen werden. Bitte versuche es gleich noch einmal.',
     empty: 'Für diese Suche gibt es noch keine Treffer. Probiere ein Nachbargebiet oder ein höheres Budget. Deine Stadt fehlt? Schreib uns an hello@book.immo.',
     sortBy: 'Sortieren', sortNewest: 'Neueste zuerst', sortOldest: 'Älteste zuerst', sortCheap: 'Preis: aufsteigend', sortExpensive: 'Preis: absteigend',
+    shortNewest: 'Neueste', shortOldest: 'Älteste', shortCheap: 'Preis ↑', shortExpensive: 'Preis ↓',
     pages: 'Seiten', prevPage: 'Vorherige Seite', nextPage: 'Nächste Seite',
     locale: 'de-DE', map: 'Karte', showMap: 'Karte anzeigen', hideMap: 'Karte ausblenden',
     locationOnRequest: 'Lage auf Anfrage', priceOnRequest: 'Preis auf Anfrage', recently: 'Kürzlich veröffentlicht',
@@ -165,7 +167,7 @@ function SortMenu({ value, onChange, t }) {
 
   return (
     <div
-      style={{ position: 'relative', marginLeft: 'auto' }}
+      style={{ position: 'relative', flexShrink: 0 }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
       onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}
     >
@@ -176,10 +178,10 @@ function SortMenu({ value, onChange, t }) {
         aria-label={t.sortBy}
         // Safari does not focus buttons on click, and without focus the menu could not close on blur
         onClick={(event) => { event.currentTarget.focus(); setOpen((current) => !current) }}
-        style={{ ...text, display: 'flex', alignItems: 'center', gap: 10, height: 44, padding: '0 14px', borderRadius: 4, border: '1px solid rgba(25,26,32,0.16)', background: '#fff', fontWeight: 600, whiteSpace: 'nowrap' }}
+        style={{ ...text, display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 12px', borderRadius: 4, border: '1px solid rgba(25,26,32,0.16)', background: '#fff', fontWeight: 600, whiteSpace: 'nowrap' }}
       >
-        {options.find(([key]) => key === value)?.[1]}
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : 'none' }}><path d="M5 9l7 7 7-7" /></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3.5-3.5M7 20l3.5-3.5M17 20V4M17 4l-3.5 3.5M17 4l3.5 3.5" /></svg>
+        {{ newest: t.shortNewest, oldest: t.shortOldest, price_asc: t.shortCheap, price_desc: t.shortExpensive }[value]}
       </button>
       {open ? (
         <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 20, minWidth: '100%', padding: 6, borderRadius: 8, border: '1px solid rgba(25,26,32,0.1)', background: '#fff', boxShadow: '0 18px 42px rgba(25,26,32,0.14)' }}>
@@ -1136,24 +1138,25 @@ export default function SearchMain() {
             <div className="sm-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.6fr) minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
               <SearchWorkspaceCard className="sm-results" style={{ padding: 24, minHeight: 0 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, alignSelf: 'start' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 18 }}>
-                    <div>
+                  <div style={{ marginBottom: 18 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                       <h3 style={{ fontFamily: '"Lexend", sans-serif', fontSize: 22, color: 'rgb(25,26,32)', margin: 0 }}>
                         {t.homes}
                       </h3>
-                      <p style={{ margin: '6px 0 0', fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.6)' }}>
-                        {t.found(summary.results, summary.mapped)}
-                      </p>
-                    </div>
                     <SortMenu
                       value={filters.sort || 'newest'}
                       onChange={(sort) => setFilters((current) => ({ ...current, sort, page: 1 }))}
                       t={t}
                     />
+                    </div>
+                      <p style={{ margin: '6px 0 0', fontFamily: '"Lexend", sans-serif', fontSize: 13, color: 'rgba(25,26,32,0.6)' }}>
+                        {t.found(summary.results, summary.mapped)}
+                      </p>
                     {uiNotice ? (
                       <div
                         style={{
                           maxWidth: 420,
+                          marginTop: 12,
                           padding: '12px 14px',
                           borderRadius: 8,
                           backgroundColor: 'rgb(248,246,241)',
