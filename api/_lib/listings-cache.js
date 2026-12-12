@@ -170,6 +170,13 @@ export async function deactivateUnseenListings({ source, city, crawlStartedAt })
   return result.rowCount || 0
 }
 
+// What members see: no swap offers (they cannot be rented) and no impossible monthly rents.
+// Exclusives come straight from agencies and are never hidden; an unknown price stays.
+const VISIBLE_SQL = `is_active AND (is_exclusive OR (
+  COALESCE(title, '') !~* '(\\mtausch|\\mwohnungstausch|\\mwohnungsswap)'
+  AND (price IS NULL OR price BETWEEN 100 AND 30000)
+))`
+
 export async function getLatestCachedListings({ limit = 6, text = '' } = {}) {
   const normalizedLimit = Math.max(1, Math.min(Number(limit) || 6, 24))
   const terms = String(text || '')
@@ -185,7 +192,7 @@ export async function getLatestCachedListings({ limit = 6, text = '' } = {}) {
               image_url, source_url, lat, lon, listing_type, published_label,
               imported_at, raw_payload
        FROM public.listings_cache
-       WHERE is_active
+       WHERE ${VISIBLE_SQL}
        ORDER BY first_seen_at DESC, imported_at DESC
        LIMIT $1`,
       [normalizedLimit],
@@ -215,7 +222,7 @@ export async function getLatestCachedListings({ limit = 6, text = '' } = {}) {
             image_url, source_url, lat, lon, listing_type, published_label,
             imported_at, raw_payload
      FROM public.listings_cache
-     WHERE is_active AND ${whereParts.join(' AND ')}
+     WHERE ${VISIBLE_SQL} AND ${whereParts.join(' AND ')}
      ORDER BY first_seen_at DESC, imported_at DESC
      LIMIT $${params.length}`,
     params,
@@ -276,7 +283,7 @@ function parseBbox(value) {
 }
 
 function buildSearchWhere(filters = {}) {
-  const where = ['is_active']
+  const where = [VISIBLE_SQL]
   const params = []
   const add = (sql, value) => {
     params.push(value)
