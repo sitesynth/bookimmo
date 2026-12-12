@@ -25,10 +25,14 @@ export default function AnnouncementBar() {
 
   useEffect(() => {
     if (!innerRef.current) return
-    const measure = () => setBarHeight(innerRef.current.getBoundingClientRect().height)
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    // the header sits right under the bar, whatever height the bar has on this screen
+    const resize = new ResizeObserver(() => {
+      const height = innerRef.current.getBoundingClientRect().height
+      setBarHeight(height)
+      document.body.style.setProperty('--bar-h', `${height}px`)
+    })
+    resize.observe(innerRef.current)
+    return () => resize.disconnect()
   }, [])
 
   return (

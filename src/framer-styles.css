@@ -12668,7 +12668,7 @@ html body { background: var(--token-8162f168-ed62-49f3-b338-425fedfa1e6f, rgb(25
   transition: top 0.4s ease !important;
 }
 body.bar-visible .framer-2u9hi5-container {
-  top: 41px !important;
+  top: var(--bar-h, 41px) !important;
 }
 /* Announcement bar — mobile single-line layout */
 .bar-text-mobile { display: none; }
