@@ -44,6 +44,7 @@ const COPY = {
     total: 'Total', totalHint: 'All applications and drafts.',
     drafts: 'Drafts', draftsHint: 'Applications still being prepared.',
     submitted: 'Submitted', submittedHint: 'Applications already marked as sent.',
+    documents: 'Documents', documentsHint: 'Ready to attach to an application.',
     list: 'Your applications', property: (id) => `Property #${id}`,
     lastActivity: (d) => `Last activity ${d}`, updated: (d) => `Updated ${d}`,
     syncing: 'Syncing messages…', loadingSel: 'Loading selected application…',
@@ -89,6 +90,7 @@ const COPY = {
     total: 'Gesamt', totalHint: 'Alle Bewerbungen und Entwürfe.',
     drafts: 'Entwürfe', draftsHint: 'Bewerbungen in Vorbereitung.',
     submitted: 'Gesendet', submittedHint: 'Bewerbungen, die als gesendet markiert sind.',
+    documents: 'Unterlagen', documentsHint: 'Bereit für deine Bewerbung.',
     list: 'Deine Bewerbungen', property: (id) => `Objekt #${id}`,
     lastActivity: (d) => `Letzte Aktivität ${d}`, updated: (d) => `Aktualisiert ${d}`,
     syncing: 'Nachrichten werden abgeglichen…', loadingSel: 'Bewerbung wird geladen…',
@@ -455,11 +457,24 @@ export default function ApplicationsShell() {
 
   return (
     <>
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+      <style>{`
+        .apps-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+        .apps-main { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+        @media (max-width: 1100px) {
+          .apps-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .apps-main { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 560px) {
+          .apps-stats { gap: 10px; }
+          .apps-stats > div { padding: 16px !important; border-radius: 18px !important; }
+        }
+      `}</style>
+      <section className="apps-stats">
         {[
           { label: t.total, value: applicationCount, hint: t.totalHint },
           { label: t.drafts, value: draftCount, hint: t.draftsHint },
           { label: t.submitted, value: submittedCount, hint: t.submittedHint },
+          { label: t.documents, value: `${documentStats.readyCount}/${documentStats.requiredCount}`, hint: t.documentsHint },
         ].map((item) => (
           <div key={item.label} style={{ padding: 22, borderRadius: 24, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', boxShadow: '0 18px 48px rgba(25,26,32,0.06)' }}>
             <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{item.label}</p>
@@ -469,7 +484,7 @@ export default function ApplicationsShell() {
         ))}
       </section>
 
-      <section style={{ display: 'grid', gridTemplateColumns: '340px minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
+      <section className="apps-main">
         <div style={{ padding: 22, borderRadius: 24, backgroundColor: 'white', border: '1px solid rgba(25,26,32,0.08)', boxShadow: '0 18px 48px rgba(25,26,32,0.06)' }}>
           <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.52)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t.list}</p>
           <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -497,9 +512,11 @@ export default function ApplicationsShell() {
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
                     <StatusBadge stage={application.stage || application.status} />
-                    <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.54)' }}>
-                      {application.lastMessageAt ? t.lastActivity(new Date(application.lastMessageAt).toLocaleDateString(t.locale)) : formatStatus(application.status, t)}
-                    </span>
+                    {application.lastMessageAt ? (
+                      <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.54)' }}>
+                        {t.lastActivity(new Date(application.lastMessageAt).toLocaleDateString(t.locale))}
+                      </span>
+                    ) : null}
                   </div>
                   {application.lastMessagePreview ? (
                     <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.6)', lineHeight: 1.5, marginTop: 8 }}>
@@ -549,7 +566,7 @@ export default function ApplicationsShell() {
               </div>
             </article>
 
-            <div style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+            <div style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
               <ThreadMetaCard label={t.stage} value={formatStage(activeApplication?.stage || activeApplication?.status, t)} />
               <ThreadMetaCard label={t.lastAct} value={formatDateTime(activeApplication?.lastMessageAt, t.locale)} />
               <ThreadMetaCard label={t.counterparty} value={thread.providerThread?.counterpartyName || t.notLinked} />
