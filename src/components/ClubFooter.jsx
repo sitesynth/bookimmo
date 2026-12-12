@@ -41,13 +41,13 @@ function Street() {
 
 const COPY = {
   en: {
-    tagline: 'The housing club for expats. We find it, we apply, you move in.',
+    tagline: 'The housing club for expats.\nWe find it, we apply, you move in.',
     how: 'How it works', membership: 'Membership', search: 'Live search', agencies: 'For agencies',
     account: 'Account', join: 'Join the club', login: 'Log in', partner: 'Become a partner', agencyLogin: 'Agency log in',
     legal: 'Legal', imprint: 'Imprint', privacy: 'Privacy policy', terms: 'Terms of service', rights: 'All rights reserved.',
   },
   de: {
-    tagline: 'Der Wohnungsclub für Expats. Wir finden, wir bewerben, du ziehst ein.',
+    tagline: 'Der Wohnungsclub für Expats.\nWir finden, wir bewerben, du ziehst ein.',
     how: 'So funktioniert es', membership: 'Mitgliedschaft', search: 'Wohnungssuche', agencies: 'Für Agenturen',
     account: 'Konto', join: 'Club beitreten', login: 'Anmelden', partner: 'Partner werden', agencyLogin: 'Login für Agenturen',
     legal: 'Rechtliches', imprint: 'Impressum', privacy: 'Datenschutz', terms: 'AGB', rights: 'Alle Rechte vorbehalten.',
@@ -74,7 +74,7 @@ export default function ClubFooter() {
             <Link to={home} aria-label="BookImmo" style={{ display: 'inline-block', lineHeight: 0 }}>
               <BookImmoLogo height={30} />
             </Link>
-            <p style={{ margin: '16px 0 8px', maxWidth: 300, fontFamily: FONT, fontSize: 14, lineHeight: 1.7, color: 'rgba(25,26,32,0.64)', textWrap: 'balance' }}>
+            <p style={{ margin: '16px 0 8px', fontFamily: FONT, fontSize: 14, lineHeight: 1.7, color: 'rgba(25,26,32,0.64)', whiteSpace: 'pre-line' }}>
               {t.tagline}
             </p>
             <a href="mailto:hello@book.immo" style={{ ...link, fontWeight: 600, color: INK }}>hello@book.immo</a>
