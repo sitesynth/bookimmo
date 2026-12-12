@@ -390,6 +390,15 @@ async function createSchema() {
     CREATE INDEX IF NOT EXISTS application_messages_thread_idx
       ON public.application_messages (provider_source, external_thread_id, external_message_id);
 
+    CREATE TABLE IF NOT EXISTS public.listing_translations (
+      source TEXT NOT NULL,
+      external_id TEXT NOT NULL,
+      lang TEXT NOT NULL,
+      sections JSONB NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (source, external_id, lang)
+    );
+
     CREATE TABLE IF NOT EXISTS public.form_submissions (
       id TEXT PRIMARY KEY,
       collection TEXT NOT NULL,

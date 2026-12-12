@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import SvgSprites from '../components/SvgSprites.jsx'
 import CabinetLayout from '../components/cabinet/CabinetLayout.jsx'
+import Description from '../components/listings/Description.jsx'
 import Is24MapView from '../components/maps/Is24MapView.jsx'
 import { useListingDetail } from '../hooks/useListingDetail.js'
 import { useApplications } from '../hooks/useApplications.js'
@@ -214,13 +215,8 @@ export default function PropertyDetailPage() {
               </Card>
             ) : null}
             {sections.length ? (
-              <Card title={t.description} style={{ order: 3 }}>
-                {sections.map((section, index) => (
-                  <div key={`${section.title}-${index}`} style={{ marginTop: index ? 20 : 0 }}>
-                    {section.title && tr(section.title) !== t.description && section.title !== property.title ? <h3 style={{ margin: '0 0 8px', fontFamily: FONT, fontSize: 16, fontWeight: 600, color: INK }}>{tr(section.title)}</h3> : null}
-                    <p style={{ margin: 0, whiteSpace: 'pre-line', overflowWrap: 'anywhere', fontFamily: FONT, fontSize: 14, lineHeight: 1.75, color: 'rgba(25,26,32,0.74)' }}>{section.text}</p>
-                  </div>
-                ))}
+              <Card style={{ order: 3 }}>
+                <Description sections={sections} source={property.source} id={property.id} lang={lang} heading={t.description} title={property.title} />
               </Card>
             ) : null}
           </div>
