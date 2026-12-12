@@ -479,29 +479,7 @@ export default function LiveListingFeed({
           fontSize: 13,
           color: 'rgb(25,26,32)',
         }}>
-          {loading ? tr('Loading properties…', 'Angebote werden geladen…') : sourceMode === 'database-cache' ? tr('Live from the portals', 'Live von den Portalen') : tr('Verified listings', 'Geprüfte Angebote')}
-        </span>
-        <span style={{
-          padding: '10px 14px',
-          borderRadius: 999,
-          backgroundColor: 'white',
-          border: '1px solid rgba(25,26,32,0.08)',
-          fontFamily: '"Lexend", sans-serif',
-          fontSize: 13,
-          color: 'rgb(25,26,32)',
-        }}>
           {loading ? tr('Checking locations…', 'Orte werden geprüft…') : sourceMode === 'database-cache' ? tr('New ones first', 'Neueste zuerst') : locationSummary}
-        </span>
-        <span style={{
-          padding: '10px 14px',
-          borderRadius: 999,
-          backgroundColor: 'white',
-          border: '1px solid rgba(25,26,32,0.08)',
-          fontFamily: '"Lexend", sans-serif',
-          fontSize: 13,
-          color: 'rgb(25,26,32)',
-        }}>
-          {loading ? tr('Updating listings…', 'Angebote werden aktualisiert…') : sourceMode === 'database-cache' ? tr('Checked every 10 minutes', 'Alle 10 Minuten aktualisiert') : tr('Live availability', 'Live-Verfügbarkeit')}
         </span>
       </div>
 
