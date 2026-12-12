@@ -78,21 +78,14 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
           .cab-side { min-width: 0 !important; max-width: none !important; width: 100%; box-sizing: border-box; padding: 14px 16px !important; gap: 14px !important; border-radius: 16px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
           .cab-head { padding-top: 8px !important; }
           .cab-side .cab-brand { grid-column: 1; grid-row: 1; padding: 0 !important; border-bottom: none !important; }
+          .cab-side .cab-brand svg { height: 26px; width: auto; }
           .cab-side .cab-foot { grid-column: 2; grid-row: 1; margin: 0 !important; padding: 0 !important; border-top: none !important; flex-direction: row !important; align-items: center; }
-          .cab-side .cab-foot-hint { display: none; }
-          .cab-side .cab-foot > div { gap: 8px !important; flex-direction: row !important; }
-          .cab-side .cab-foot a, .cab-side .cab-foot button { padding: 9px 14px !important; font-size: 13px !important; white-space: nowrap; flex: 0 0 auto !important; }
-          .cab-side .cab-foot a:first-child { background: transparent !important; color: rgb(25,26,32) !important; border: 1px solid rgba(25,26,32,0.16) !important; }
-          .cab-side .cab-foot a:last-child { background: rgb(255,102,37) !important; color: #fff !important; border: 1px solid rgb(255,102,37) !important; }
-          .cab-side .cab-nav { grid-column: 1 / -1; grid-row: 2; flex-direction: row !important; overflow-x: auto; gap: 4px !important; scrollbar-width: none; padding-top: 12px; border-top: 1px solid rgba(25,26,32,0.08); }
-          .cab-side .cab-nav a { flex: 0 0 auto; padding: 10px 12px !important; }
-        }
-        @media (max-width: 560px) {
-          .cab-side .cab-brand { grid-column: 1 / -1; }
-          .cab-side .cab-foot { grid-column: 1 / -1; grid-row: 2; }
-          .cab-side .cab-foot > div { flex: 1; }
-          .cab-side .cab-foot a { flex: 1 1 0 !important; text-align: center; }
-          .cab-side .cab-nav { grid-row: 3; }
+          .cab-side .cab-foot-hint, .cab-side .cab-foot-user, .cab-side .cab-label { display: none !important; }
+          .cab-side .cab-ico { display: block !important; }
+          .cab-side .cab-foot > div:not(.cab-foot-user) { gap: 8px !important; flex-direction: row !important; }
+          .cab-side .cab-foot a, .cab-side .cab-foot button { width: 44px; height: 44px; padding: 0 !important; flex: 0 0 44px !important; display: flex; align-items: center; justify-content: center; }
+          .cab-side .cab-nav { grid-column: 1 / -1; grid-row: 2; flex-direction: row !important; justify-content: space-between; gap: 4px !important; padding-top: 12px; border-top: 1px solid rgba(25,26,32,0.08); }
+          .cab-side .cab-nav a { flex: 1 1 0; justify-content: center; height: 44px; padding: 0 !important; }
         }
       `}</style>
       <div className="cab-brand" style={BRAND}>
@@ -106,6 +99,8 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
           <NavLink
             key={item.to}
             to={item.to}
+            aria-label={item.label}
+            title={item.label}
             style={({ isActive }) => ({
               display: 'flex',
               alignItems: 'center',
@@ -123,7 +118,7 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, color: isActive ? 'rgb(255,102,37)' : 'rgba(25,26,32,0.55)' }}>
                   {ICONS[item.icon]}
                 </svg>
-                <span style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 500 }}>
+                <span className="cab-label" style={{ fontFamily: '"Lexend", sans-serif', fontSize: 14, fontWeight: 500 }}>
                   {item.label}
                 </span>
               </>
@@ -135,7 +130,7 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
       <div className="cab-foot" style={FOOT}>
         {isAuthenticated ? (
           <>
-            <div>
+            <div className="cab-foot-user">
               <p style={{ fontFamily: '"Lexend", sans-serif', fontSize: 12, color: 'rgba(25,26,32,0.48)' }}>
                 {t.signedAs}
               </p>
@@ -146,6 +141,8 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
             <button
               type="button"
               onClick={onSignOut}
+              aria-label={t.signOut}
+              title={t.signOut}
               style={{
                 border: '1px solid rgba(25,26,32,0.12)',
                 borderRadius: 4,
@@ -158,7 +155,8 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
                 cursor: 'pointer',
               }}
             >
-              {t.signOut}
+              <svg className="cab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'none' }}><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 16l-4-4 4-4M6 12h10" /></svg>
+              <span className="cab-label">{t.signOut}</span>
             </button>
           </>
         ) : (
@@ -169,6 +167,8 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <NavLink
                 to={`/${lang}/log-in`}
+                aria-label={t.logIn}
+                title={t.logIn}
                 style={{
                   flex: 1,
                   textAlign: 'center',
@@ -183,10 +183,13 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
                   fontWeight: 600,
                 }}
               >
-                {t.logIn}
+                <svg className="cab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'none' }}><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l4 4-4 4M14 12H4" /></svg>
+                <span className="cab-label">{t.logIn}</span>
               </NavLink>
               <NavLink
                 to={`/${lang}/sign-up`}
+                aria-label={t.signUp}
+                title={t.signUp}
                 style={{
                   flex: 1,
                   textAlign: 'center',
@@ -201,7 +204,8 @@ export default function CabinetSidebar({ isAuthenticated, userEmail, onSignOut }
                   fontWeight: 600,
                 }}
               >
-                {t.signUp}
+                <svg className="cab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'none' }}><circle cx="10" cy="8.5" r="3.8" /><path d="M3 20c.6-3.7 3.4-5.8 7-5.8s6.4 2.1 7 5.8M19 6v6M16 9h6" /></svg>
+                <span className="cab-label">{t.signUp}</span>
               </NavLink>
             </div>
           </>

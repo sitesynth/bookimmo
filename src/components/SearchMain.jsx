@@ -30,7 +30,7 @@ const COPY = {
     loading: 'Loading homes…', error: 'Could not load homes right now. Please try again in a moment.',
     empty: 'No homes match this search yet. Try a nearby area or a wider budget. Moving somewhere we do not cover? Tell us at hello@book.immo and we will add it.',
     sortBy: 'Sort by', sortNewest: 'Newest first', sortOldest: 'Oldest first', sortCheap: 'Price: low to high', sortExpensive: 'Price: high to low',
-    shortNewest: 'Newest', shortOldest: 'Oldest', shortCheap: 'Price ↑', shortExpensive: 'Price ↓',
+    shortNewest: 'Newest', shortOldest: 'Oldest', shortCheap: 'Price', shortExpensive: 'Price',
     pages: 'Pages', prevPage: 'Previous page', nextPage: 'Next page',
     locale: 'en-US', map: 'Map', showMap: 'Show map', hideMap: 'Hide map',
     locationOnRequest: 'Location on request', priceOnRequest: 'Price on request', recently: 'Recently published',
@@ -65,7 +65,7 @@ const COPY = {
     loading: 'Wohnungen werden geladen…', error: 'Die Angebote konnten nicht geladen werden. Bitte versuche es gleich noch einmal.',
     empty: 'Für diese Suche gibt es noch keine Treffer. Probiere ein Nachbargebiet oder ein höheres Budget. Deine Stadt fehlt? Schreib uns an hello@book.immo.',
     sortBy: 'Sortieren', sortNewest: 'Neueste zuerst', sortOldest: 'Älteste zuerst', sortCheap: 'Preis: aufsteigend', sortExpensive: 'Preis: absteigend',
-    shortNewest: 'Neueste', shortOldest: 'Älteste', shortCheap: 'Preis ↑', shortExpensive: 'Preis ↓',
+    shortNewest: 'Neueste', shortOldest: 'Älteste', shortCheap: 'Preis', shortExpensive: 'Preis',
     pages: 'Seiten', prevPage: 'Vorherige Seite', nextPage: 'Nächste Seite',
     locale: 'de-DE', map: 'Karte', showMap: 'Karte anzeigen', hideMap: 'Karte ausblenden',
     locationOnRequest: 'Lage auf Anfrage', priceOnRequest: 'Preis auf Anfrage', recently: 'Kürzlich veröffentlicht',
@@ -180,7 +180,7 @@ function SortMenu({ value, onChange, t }) {
         onClick={(event) => { event.currentTarget.focus(); setOpen((current) => !current) }}
         style={{ ...text, display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 12px', borderRadius: 4, border: '1px solid rgba(25,26,32,0.16)', background: '#fff', fontWeight: 600, whiteSpace: 'nowrap' }}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3.5-3.5M7 20l3.5-3.5M17 20V4M17 4l-3.5 3.5M17 4l3.5 3.5" /></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={value === 'price_asc' ? 'M12 20V4M12 4l-6 6M12 4l6 6' : value === 'price_desc' ? 'M12 4v16M12 20l-6-6M12 20l6-6' : 'M7 4v16M7 20l-3.5-3.5M7 20l3.5-3.5M17 20V4M17 4l-3.5 3.5M17 4l3.5 3.5'} /></svg>
         {{ newest: t.shortNewest, oldest: t.shortOldest, price_asc: t.shortCheap, price_desc: t.shortExpensive }[value]}
       </button>
       {open ? (
