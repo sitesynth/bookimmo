@@ -144,22 +144,14 @@ function Comparison({ t }) {
       </div>
       <style>{`
         @media (max-width: 809px) {
-          .club-head { display: none !important; }
-          .club-row { grid-template-columns: minmax(0, 1fr) !important; padding: 18px 18px 16px; gap: 10px; }
-          .club-task { padding: 0 !important; font-size: 17px !important; }
-          .club-cell { padding: 0 !important; background: transparent !important; }
-          .club-cell::before {
-            content: attr(data-label);
-            display: block;
-            margin-bottom: 4px;
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: rgba(25,26,32,0.45);
-          }
-          .club-cell-win { padding: 12px 14px !important; background: rgb(255,248,244) !important; border-radius: 12px; }
-          .club-cell-win::before { color: rgb(255,102,37); }
+          .club-head { grid-template-columns: 1fr 1fr !important; background: rgb(248,246,241) !important; }
+          .club-head p { padding: 12px 14px !important; font-size: 12px !important; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(25,26,32,0.55) !important; }
+          .club-head p:first-child { display: none; }
+          .club-head p:last-child { color: rgb(255,102,37) !important; background: rgb(255,248,244); }
+          .club-row { grid-template-columns: 1fr 1fr !important; }
+          .club-task { grid-column: 1 / -1; padding: 14px 14px 6px !important; font-size: 15px !important; line-height: 1.35 !important; }
+          .club-cell { padding: 4px 14px 14px !important; font-size: 13.5px !important; line-height: 1.45 !important; }
+          .club-cell-win { padding-top: 10px !important; margin: 0 8px 8px 0 !important; border-radius: 10px; }
         }
       `}</style>
     </section>
