@@ -190,10 +190,10 @@ export async function getLatestCachedListings({ limit = 6, text = '' } = {}) {
       `SELECT source, external_id, slug, title, address, postcode, district,
               price, price_label, area_sqm, area_label, rooms, rooms_label,
               image_url, source_url, lat, lon, listing_type, published_label,
-              imported_at, raw_payload
+              imported_at, raw_payload, is_exclusive
        FROM public.listings_cache
        WHERE ${VISIBLE_SQL}
-       ORDER BY first_seen_at DESC, imported_at DESC
+       ORDER BY is_exclusive DESC, first_seen_at DESC, imported_at DESC
        LIMIT $1`,
       [normalizedLimit],
     )
@@ -220,10 +220,10 @@ export async function getLatestCachedListings({ limit = 6, text = '' } = {}) {
     `SELECT source, external_id, slug, title, address, postcode, district,
             price, price_label, area_sqm, area_label, rooms, rooms_label,
             image_url, source_url, lat, lon, listing_type, published_label,
-            imported_at, raw_payload
+            imported_at, raw_payload, is_exclusive
      FROM public.listings_cache
      WHERE ${VISIBLE_SQL} AND ${whereParts.join(' AND ')}
-     ORDER BY first_seen_at DESC, imported_at DESC
+     ORDER BY is_exclusive DESC, first_seen_at DESC, imported_at DESC
      LIMIT $${params.length}`,
     params,
   )

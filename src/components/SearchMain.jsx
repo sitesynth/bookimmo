@@ -8,6 +8,7 @@ import { useProfile } from '../hooks/useProfile.js'
 import { useSavedSearches } from '../hooks/useSavedSearches.js'
 import { buildListingDetailHref } from '../lib/listingRouting.js'
 import { formatPublished, formatRooms } from '../lib/listingLabels.js'
+import ExclusiveBadge from './listings/ExclusiveBadge.jsx'
 import AuthGateModal from './AuthGateModal.jsx'
 import Is24MapView from './maps/Is24MapView.jsx'
 
@@ -420,6 +421,7 @@ function ListingCard({
         ) : (
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #f7f2e8 0%, #efe7d8 100%)' }} />
         )}
+        {property.exclusive ? <ExclusiveBadge de={lang === 'de'} style={compact ? { top: 8, left: 8 } : null} /> : null}
       </div>
 
       <div className="sm-cardbody" style={{ padding: compact ? '16px 16px 16px 0' : 20, display: 'flex', flexDirection: 'column', gap: compact ? 10 : 12, flex: 1, minWidth: 0 }}>

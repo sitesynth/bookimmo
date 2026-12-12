@@ -5,6 +5,7 @@ import { useLatestListings } from '../../hooks/useLatestListings.js'
 import { useProfile } from '../../hooks/useProfile.js'
 import { buildListingDetailHref } from '../../lib/listingRouting.js'
 import { formatPublished, formatRooms } from '../../lib/listingLabels.js'
+import ExclusiveBadge from './ExclusiveBadge.jsx'
 
 const FALLBACK_GEOCODES = [
   '0200000005056',
@@ -185,6 +186,8 @@ function RailCard({ listing, lang, compact = false }) {
               Live listing
             </div>
           )}
+
+          {listing?.exclusive ? <ExclusiveBadge de={de} /> : null}
 
           <div style={{
             position: 'absolute',

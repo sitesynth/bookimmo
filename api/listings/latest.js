@@ -27,6 +27,7 @@ function normalizeRows(rows = []) {
     listingType: row.listing_type || '',
     published: row.published_label || '',
     importedAt: row.imported_at,
+    exclusive: Boolean(row.is_exclusive),
   }))
 }
 
