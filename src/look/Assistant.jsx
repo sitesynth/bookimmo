@@ -231,7 +231,7 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
             <Tour item={one} t={t} active={i === active} barTop={104} fun />
           </section>
         ))}
-        {!picks.length ? (
+        {!picks.length && !(lena && answering) ? (
           <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32, textAlign: 'center', fontSize: 18, lineHeight: 1.5 }}>{say.nothing}</div>
         ) : null}
       </div>
