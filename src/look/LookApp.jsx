@@ -63,6 +63,8 @@ const HEART = 'M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2
 const SHARE = 'M4 12v7h16v-7M12 15V4m0 0L8 8m4-4 4 4'
 const BACK = 'M15 5l-7 7 7 7'
 const CLOSE = 'M6 6l12 12M18 6L6 18'
+const MAP = 'M9 4 3.5 6.5v13L9 17l6 2.5 5.5-2.5V4L15 6.5zM9 4v13m6-10.5v13'
+const LIST = 'M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01'
 const SPARK = 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'
 const TAB_ICONS = ['M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20', 'M4 5h16v14H4zM10 9.5v5l4.5-2.5z', HEART, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0']
 
@@ -363,7 +365,10 @@ export default function LookApp() {
           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: CREAM, color: INK }}>
             <div style={{ padding: '18px 16px 10px' }}>
               <div style={{ marginBottom: 12 }}>{wordmark(20)}</div>
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search} />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search} />
+                <button type="button" aria-label={showMap ? t.list : t.map} onClick={() => { setPin(null); setShowMap(!showMap) }} style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 12, border: showMap ? `1px solid ${INK}` : LINE, background: showMap ? INK : '#fff', color: showMap ? '#fff' : INK, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon d={showMap ? LIST : MAP} size={22} /></button>
+              </div>
               <div className="look-row" style={{ marginTop: 10, scrollSnapType: 'none' }}>
                 <button type="button" style={chip(rooms)} onClick={() => setRooms(next(ROOM_STEPS, rooms))}>{t.roomsLabel}: {rooms ? `${rooms}${rooms === 3 ? '+' : ''}` : t.any}</button>
                 <button type="button" style={chip(price)} onClick={() => setPrice(next(PRICE_STEPS, price))}>{price ? `${t.upTo} ${money(price)}` : `${t.upTo}: ${t.any}`}</button>
@@ -372,10 +377,10 @@ export default function LookApp() {
             {showMap ? (
               <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
                 <Suspense fallback={null}><MapView listings={filtered} activeId={pin?.id} onSelect={setPin} height="100%" /></Suspense>
-                {pin ? <div style={{ position: 'absolute', left: 12, right: 12, bottom: 150 }}><Row item={pin} t={t} lang={lang} onOpen={open} /></div> : null}
+                {pin ? <div style={{ position: 'absolute', left: 12, right: 12, bottom: 92 }}><Row item={pin} t={t} lang={lang} onOpen={open} /></div> : null}
               </div>
             ) : (
-              <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '4px 16px 150px' }}>
+              <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '4px 16px 100px' }}>
                 {items === null ? <p style={{ fontSize: 14, color: MUTED, textAlign: 'center', marginTop: 80 }}>{t.loading}</p> : (
                   <>
                     <p style={{ fontSize: 12, color: MUTED, margin: '0 0 10px' }}>{filtered.length ? t.found(filtered.length) : all.length ? t.nothing : t.empty}</p>
@@ -386,7 +391,6 @@ export default function LookApp() {
                 )}
               </div>
             )}
-            <button type="button" onClick={() => { setPin(null); setShowMap(!showMap) }} style={{ position: 'absolute', zIndex: 3, left: '50%', transform: 'translateX(-50%)', bottom: 92, border: 'none', borderRadius: 22, padding: '10px 22px', background: INK, color: '#fff', fontFamily: FONT, fontSize: 13, fontWeight: 600, cursor: 'pointer', boxShadow: '0 6px 18px rgba(25,26,32,0.25)' }}>{showMap ? t.list : t.map}</button>
           </div>
         ) : null}
 
