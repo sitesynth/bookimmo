@@ -249,7 +249,12 @@ export function understand(text) {
   let rest = ` ${text.toLowerCase()} `
   let rooms = 0
   let price = 0
-  rest = rest.replace(/(\d)\s*(-\s*)?(rooms?|zimmer|zi\b\.?|beds?|bedrooms?)/, (_, n) => { rooms = Number(n); return ' ' })
+  rest = rest.replace(/(\d)\s*(-\s*)?(rooms?|zimmer|zi\b\.?|beds?|bedrooms?|комн|к\b)/, (_, n) => { rooms = Number(n); return ' ' })
+  // Russian, while Lena speaks it: room words become a number, wishes become words the listings use
+  rest = rest.replace(/(одн[оа]?комнатн|однушк|студи)\S*/, () => { rooms = rooms || 1; return ' ' })
+    .replace(/(двух?комнатн|двушк)\S*/, () => { rooms = rooms || 2; return ' ' })
+    .replace(/(тр[её]х?комнатн|тр[её]шк)\S*/, () => { rooms = rooms || 3; return ' ' })
+    .replace(/балкон\S*/g, ' balkon ').replace(/лифт\S*/g, ' aufzug ').replace(/меблир\S*|с мебелью/g, ' möbliert ').replace(/кухн\S*/g, ' küche ')
   rest = rest.replace(/(\d[\d.,]{2,})\s*(€|eur|euro)?/, (_, n) => { price = Number(n.replace(/[.,]/g, '')); return ' ' })
   const skip = new Set(['in', 'up', 'to', 'under', 'bis', 'unter', 'max', 'with', 'mit', 'and', 'und', 'a', 'the', 'for', 'near', 'flat', 'wohnung', 'apartment'])
   return { rooms, price, words: rest.split(/[^a-zäöüß]+/).filter((word) => word.length > 1 && !skip.has(word)) }
@@ -382,6 +387,8 @@ export default function LookApp() {
         @keyframes look-stick { from { opacity: 0; transform: rotate(calc(var(--tilt) * -3)) scale(0.4); } to { opacity: 1; transform: rotate(var(--tilt)) scale(1); } }
         @keyframes look-burst { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.5) translateY(-40px); } }
         @keyframes look-pop { from { transform: scale(0.5); } to { transform: scale(1); } }
+        .look-talk { animation: look-talk 260ms ease-in-out infinite alternate; }
+        @keyframes look-talk { from { transform: scaleY(1); } to { transform: scaleY(1.9); } }
         @keyframes look-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
         .look-honest { overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
         .look-honest.on { animation: none; }
