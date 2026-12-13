@@ -147,39 +147,20 @@ function Reel({ item, others, t, lang, active, saved, onSave, onOpen }) {
   )
 }
 
-function Badges({ item, t }) {
-  const badge = { background: '#fff', color: INK, borderRadius: 20, padding: '4px 10px', fontSize: 11, fontWeight: 600 }
-  return (
-    <span style={{ position: 'absolute', top: 10, left: 10, display: 'flex', gap: 6 }}>
-      {item.exclusive ? <span style={{ ...badge, background: ORANGE, color: '#fff' }}>{t.exclusive}</span> : null}
-      <span style={badge}>{t.tour}</span>
-    </span>
-  )
-}
-
 function FlatCard({ item, t, lang, saved, onSave, onOpen }) {
   return (
-    <div style={{ position: 'relative', background: '#fff', border: LINE, borderRadius: 16, overflow: 'hidden' }}>
-      <button type="button" onClick={() => onOpen(item)} style={{ display: 'block', width: '100%', padding: 0, border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: FONT, color: INK }}>
-        <span style={{ position: 'relative', display: 'block', aspectRatio: '16 / 10', background: 'rgba(25,26,32,0.06)' }}>
-          <img src={item.photos[0]} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-          <Badges item={item} t={t} />
-        </span>
-        <span style={{ display: 'block', padding: '12px 14px 14px' }}>
-          <span style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-            <span style={{ fontSize: 19, fontWeight: 600 }}>{item.priceLabel || t.onRequest}</span>
-            {item.fields?.warmRent ? <span style={{ fontSize: 12, color: MUTED }}>{t.warm} {money(item.fields.warmRent)}</span> : null}
-          </span>
-          <span style={{ display: 'block', fontSize: 13, color: MUTED, margin: '2px 0 6px' }}>{factsOf(item, t)}</span>
-          <span style={{ display: 'block', fontSize: 14, fontWeight: 500, lineHeight: 1.35 }}>{titleOf(item, lang)}</span>
-          {item.realtorName ? (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 12, color: MUTED }}>
-              {item.realtorLogo ? <img src={item.realtorLogo} alt="" style={{ width: 22, height: 22, objectFit: 'contain' }} /> : null}{item.realtorName}
-            </span>
-          ) : null}
+    <div style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: INK }}>
+      <button type="button" onClick={() => onOpen(item)} style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: '9 / 15', padding: 0, border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: FONT, color: '#fff' }}>
+        <img src={item.photos[0]} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+        <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.25) 0, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.78) 100%)' }} />
+        {item.exclusive ? <span style={{ position: 'absolute', top: 10, left: 10, background: ORANGE, borderRadius: 20, padding: '3px 9px', fontSize: 10, fontWeight: 600 }}>{t.exclusive}</span> : null}
+        <span style={{ position: 'absolute', left: 10, right: 10, bottom: 10 }}>
+          <span style={{ display: 'block', fontSize: 17, fontWeight: 600 }}>{item.priceLabel || t.onRequest}</span>
+          <span style={{ display: 'block', fontSize: 11, opacity: 0.9, margin: '1px 0 4px' }}>{factsOf(item, t)}</span>
+          <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: 12, fontWeight: 500, lineHeight: 1.3 }}>{titleOf(item, lang)}</span>
         </span>
       </button>
-      <button type="button" aria-label="save" onClick={() => onSave(item.slug)} style={{ position: 'absolute', top: 8, right: 8, width: 36, height: 36, borderRadius: 18, border: 'none', background: '#fff', color: saved ? ORANGE : INK, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon d={HEART} fill={saved ? ORANGE : 'none'} size={20} /></button>
+      <button type="button" aria-label="save" onClick={() => onSave(item.slug)} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 'none', background: 'rgba(25,26,32,0.45)', color: saved ? ORANGE : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon d={HEART} fill={saved ? ORANGE : 'none'} size={18} /></button>
     </div>
   )
 }
@@ -195,7 +176,7 @@ function Detail({ item, t, lang, saved, onSave, onClose }) {
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 6, background: CREAM, color: INK }}>
       <div style={{ position: 'absolute', inset: '0 0 78px', overflowY: 'auto' }}>
-        <div style={{ position: 'relative', height: '58%', minHeight: 320, background: INK, overflow: 'hidden' }}>
+        <div style={{ position: 'relative', height: '72%', minHeight: 360, background: INK, overflow: 'hidden' }}>
           {mode === 'tour' ? <Tour item={item} t={t} active barTop={62} /> : (
             <div className="look-row" style={{ height: '100%', gap: 0 }} onScroll={(event) => setShot(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
               {item.photos.map((src) => <img key={src} src={src} alt="" style={{ flex: '0 0 100%', width: '100%', height: '100%', objectFit: 'cover', scrollSnapAlign: 'start' }} />)}
@@ -276,6 +257,8 @@ function Row({ item, t, lang, onOpen }) {
   )
 }
 
+// tours come first: the feed is the product, the list is the way to find something specific
+const TAB_ORDER = [1, 0, 2, 3]
 const ROOM_STEPS = [0, 1, 2, 3]
 const PRICE_STEPS = [0, 1200, 1500, 2000]
 
@@ -283,7 +266,7 @@ export default function LookApp() {
   const [lang, setLang] = useState(() => (/^\/de(\/|$)/.test(window.location.pathname) || (navigator.language || '').startsWith('de') ? 'de' : 'en'))
   const t = COPY[lang]
   const [items, setItems] = useState(null)
-  const [tab, setTab] = useState(() => (window.location.hash.length > 1 ? 1 : 0))
+  const [tab, setTab] = useState(1)
   const [activeSlug, setActiveSlug] = useState('')
   const [detail, setDetail] = useState(null)
   const [saved, setSaved] = useState(() => { try { return JSON.parse(localStorage.getItem('look_saved') || '[]') } catch { return [] } })
@@ -388,7 +371,7 @@ export default function LookApp() {
                 {items === null ? <p style={{ fontSize: 14, color: MUTED, textAlign: 'center', marginTop: 80 }}>{t.loading}</p> : (
                   <>
                     <p style={{ fontSize: 12, color: MUTED, margin: '0 0 10px' }}>{filtered.length ? t.found(filtered.length) : all.length ? t.nothing : t.empty}</p>
-                    <div style={{ display: 'grid', gap: 14 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
                       {filtered.map((item) => <FlatCard key={item.slug} item={item} t={t} lang={lang} saved={saved.includes(item.slug)} onSave={toggle} onOpen={open} />)}
                     </div>
                   </>
@@ -416,7 +399,7 @@ export default function LookApp() {
         {tab === 2 ? (
           <div style={page}>
             <div style={{ marginBottom: 16 }}>{wordmark(20)}</div>
-            {savedItems.length ? <div style={{ display: 'grid', gap: 14 }}>{savedItems.map((item) => <FlatCard key={item.slug} item={item} t={t} lang={lang} saved onSave={toggle} onOpen={open} />)}</div>
+            {savedItems.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>{savedItems.map((item) => <FlatCard key={item.slug} item={item} t={t} lang={lang} saved onSave={toggle} onOpen={open} />)}</div>
               : <p style={{ fontSize: 14, lineHeight: 1.6, color: MUTED, textAlign: 'center', marginTop: 120 }}>{t.noSaved}</p>}
           </div>
         ) : null}
@@ -483,7 +466,7 @@ export default function LookApp() {
         {!detail && !asking ? (
           <nav style={{ position: 'absolute', left: 12, right: 12, bottom: 14, zIndex: 4, display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', padding: '8px 4px', borderRadius: 30, background: dark ? 'rgba(25,26,32,0.6)' : '#fff', backdropFilter: 'blur(12px)', border: dark ? '1px solid rgba(255,255,255,0.18)' : LINE, boxShadow: '0 8px 24px rgba(25,26,32,0.12)' }}>
-              {t.tabs.map((label, i) => (
+              {TAB_ORDER.map((i) => [t.tabs[i], i]).map(([label, i]) => (
                 <button key={label} type="button" onClick={() => setTab(i)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, background: 'none', border: 'none', cursor: 'pointer', fontFamily: FONT, fontSize: 10, fontWeight: tab === i ? 600 : 400, color: tab === i ? ORANGE : dark ? 'rgba(255,255,255,0.85)' : MUTED }}>
                   <Icon d={TAB_ICONS[i]} fill={i === 2 && saved.length && tab !== 2 ? 'currentColor' : 'none'} size={22} />{label}
                 </button>
