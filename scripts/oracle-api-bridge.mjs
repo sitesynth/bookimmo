@@ -12,6 +12,7 @@ import applicationsThreadHandler from '../api/applications-thread.js'
 import applicationsHandler from '../api/applications.js'
 import messagesHandler from '../api/messages.js'
 import translateHandler from '../api/translate.js'
+import lenaHandler from '../api/lena.js'
 import agentApproveHandler from '../api/agent/approve.js'
 import agentListingHandler from '../api/agent/listing.js'
 import listingDetailHandler from '../api/listing-detail.js'
@@ -84,6 +85,7 @@ app.all('/api/saved-searches', wrap(savedSearchesHandler))
 app.all('/api/applications', wrap(applicationsHandler))
 app.all('/api/messages', wrap(messagesHandler))
 app.all('/api/translate', wrap(translateHandler))
+app.all('/api/lena', wrap(lenaHandler))
 app.all('/api/agent/approve', wrap(agentApproveHandler))
 app.all('/api/agent/listing', wrap(agentListingHandler))
 app.all('/api/listing-detail', wrap(listingDetailHandler))

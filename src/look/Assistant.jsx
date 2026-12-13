@@ -39,6 +39,22 @@ function speak(lines, lang, onLine, onDone, female) {
   })
 }
 
+// Lena's own voice from the server: facts in, a short spoken comment in Russian out
+async function lenaSays(item, items, graph) {
+  const facts = [
+    item.title,
+    [item.priceLabel, item.roomsLabel, item.areaLabel, item.district].filter(Boolean).join(' · '),
+    featuresOf(item).length ? `Features: ${featuresOf(item).join(', ')}` : '',
+    ...pitch(item, items, graph, 'en'),
+    ...advise(item, items, graph, 'en').cons,
+  ].filter(Boolean)
+  const response = await fetch('/api/lena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: 'ru', facts }) })
+  if (!response.ok) throw new Error('lena')
+  const { text, audio } = await response.json()
+  const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0))
+  return { sentences: text.match(/[^.!?]+[.!?]*/g)?.map((one) => one.trim()) || [text], url: URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' })) }
+}
+
 // the assistant's own vertical: silent homes, one after another, explained out loud
 export default function Assistant({ items, graph, setGraph, lang, t, saved, onSave, onOpen, onClose, onAdvise }) {
   const say = SAY[lang]
@@ -46,6 +62,10 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
   const [asked, setAsked] = useState('')
   const [listening, setListening] = useState(false)
   const [sound, setSound] = useState(true)
+  const [lena, setLena] = useState(false)
+  const [comment, setComment] = useState(null)
+  const heard = useRef(new Map())
+  const player = useRef(null)
   const [active, setActive] = useState(0)
   const [line, setLine] = useState(-1)
   const [hint, setHint] = useState('')
@@ -64,14 +84,41 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
   const item = picks[active]
   const lines = useMemo(() => (item ? pitch(item, items, graph, lang) : []), [item, items, graph, lang])
 
-  useEffect(() => () => voice?.cancel(), [])
+  useEffect(() => () => { voice?.cancel(); player.current?.pause() }, [])
   useEffect(() => { feed.current?.scrollTo(0, 0); setActive(0) }, [picks])
   useEffect(() => {
     setLine(-1)
+    if (lena) return
     if (!sound) { voice?.cancel(); return }
     if (!picks.length && asked) { speak([say.nothing], lang, () => {}, () => {}); return }
     if (lines.length) speak(lines, lang, setLine, () => setLine(lines.length - 1))
-  }, [item?.slug, sound, lang]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [item?.slug, sound, lang, lena]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Lena mode: each home gets her comment once, replayed from memory when the client scrolls back
+  useEffect(() => {
+    player.current?.pause()
+    setComment(null)
+    if (!lena || !item) return undefined
+    voice?.cancel()
+    let gone = false
+    const slug = item.slug
+    if (!heard.current.has(slug)) heard.current.set(slug, lenaSays(item, items, graph))
+    setComment({ waiting: true })
+    heard.current.get(slug).then(({ sentences, url }) => {
+      if (gone) return
+      const audio = new Audio(url)
+      player.current = audio
+      const total = sentences.join(' ').length
+      audio.ontimeupdate = () => {
+        let reach = (audio.currentTime / (audio.duration || 1)) * total
+        const at = sentences.findIndex((one) => (reach -= one.length + 1) < 0)
+        setComment({ sentences, at: at < 0 ? sentences.length - 1 : at })
+      }
+      setComment({ sentences, at: 0 })
+      audio.play().catch(() => {})
+    }).catch(() => { heard.current.delete(slug); if (!gone) setComment({ failed: true }) })
+    return () => { gone = true; player.current?.pause() }
+  }, [item?.slug, lena]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!feed.current) return undefined
@@ -102,6 +149,7 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
   const listen = () => {
     if (!Recognition) { setHint(say.noMic); return }
     voice?.cancel()
+    player.current?.pause()
     const recognition = new Recognition()
     recognition.lang = lang === 'de' ? 'de-DE' : 'en-US'
     recognition.interimResults = true
@@ -137,10 +185,13 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
           <span style={{ color: ORANGE, display: 'flex' }}><Icon d={SPARK} size={20} /></span><span>look<span style={{ color: ORANGE }}>.</span>immo</span>
           <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.85 }}>{say.brand} · membria</span>
         </span>
-        <button type="button" aria-label="close" onClick={() => { voice?.cancel(); onClose() }} style={round}><Icon d={CLOSE} size={20} /></button>
+        <button type="button" aria-label="close" onClick={() => { voice?.cancel(); player.current?.pause(); onClose() }} style={round}><Icon d={CLOSE} size={20} /></button>
       </div>
-      <div style={{ position: 'absolute', top: 66, left: 14, right: 14, zIndex: 2, display: 'flex' }}>
-        <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: 500, padding: '6px 12px', borderRadius: 20, background: 'rgba(25,26,32,0.5)', backdropFilter: 'blur(10px)' }}>
+      <div style={{ position: 'absolute', top: 66, left: 14, right: 14, zIndex: 2, display: 'flex', gap: 8, alignItems: 'center' }}>
+        <button type="button" aria-pressed={lena} onClick={() => setLena(!lena)} style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, fontFamily: FONT, fontSize: 12, fontWeight: 600, padding: '3px 12px 3px 3px', borderRadius: 20, border: 'none', cursor: 'pointer', background: lena ? ORANGE : 'rgba(25,26,32,0.5)', backdropFilter: 'blur(10px)', color: '#fff' }}>
+          <Lena size={24} />{lena ? 'Лена комментирует' : 'Включить Лену'}
+        </button>
+        <span style={{ minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: 500, padding: '6px 12px', borderRadius: 20, background: 'rgba(25,26,32,0.5)', backdropFilter: 'blur(10px)' }}>
           {asked ? `“${asked}” · ${t.found(picks.length)}` : say.forYou}
         </span>
       </div>
@@ -150,8 +201,8 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
           <div style={{ position: 'absolute', right: 12, bottom: 300, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <button type="button" aria-label="save" onClick={() => { setGraph((g) => learn(g, saved.includes(item.slug) ? 'unsaved' : 'saved', item)); onSave(item.slug) }} style={{ ...round, color: saved.includes(item.slug) ? ORANGE : '#fff' }}><Icon d={HEART} fill={saved.includes(item.slug) ? ORANGE : 'none'} size={22} /></button>
             <button type="button" aria-label="sound" onClick={() => setSound(!sound)} style={round}><Icon d={sound ? SOUND : MUTE} size={22} /></button>
-            <button type="button" aria-label={t.advise} onClick={() => { voice?.cancel(); setSound(false); onAdvise(item) }} style={{ ...round, padding: 0 }}><Lena size={44} /></button>
-            <button type="button" aria-label="open" onClick={() => { voice?.cancel(); setGraph((g) => learn(g, 'opened', item)); onOpen(item) }} style={round}><Icon d={OPEN} size={20} /></button>
+            <button type="button" aria-label={t.advise} onClick={() => { voice?.cancel(); player.current?.pause(); setSound(false); setLena(false); onAdvise(item) }} style={{ ...round, padding: 0 }}><Lena size={44} /></button>
+            <button type="button" aria-label="open" onClick={() => { voice?.cancel(); player.current?.pause(); setGraph((g) => learn(g, 'opened', item)); onOpen(item) }} style={round}><Icon d={OPEN} size={20} /></button>
           </div>
           <div style={{ position: 'absolute', left: 12, right: 68, bottom: 104, zIndex: 2, pointerEvents: 'none' }}>
             {why.length ? (
@@ -161,7 +212,13 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
             ) : null}
             <div style={{ background: 'rgba(25,26,32,0.62)', backdropFilter: 'blur(12px)', borderRadius: 16, padding: '12px 14px', minHeight: 64 }}>
               <p style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 600 }}>{item.priceLabel} · {item.district}</p>
-              <p key={line} className="look-rise" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>{lines[Math.max(line, 0)]}</p>
+              {lena ? (
+                <p key={comment?.at ?? 'wait'} className="look-rise" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>
+                  {comment?.sentences ? comment.sentences[comment.at] : comment?.failed ? 'Лена сейчас не может ответить. Попробуй позже.' : 'Лена смотрит объект…'}
+                </p>
+              ) : (
+                <p key={line} className="look-rise" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>{lines[Math.max(line, 0)]}</p>
+              )}
             </div>
           </div>
         </>
