@@ -18,7 +18,7 @@ const CLUB = ON_LOOK_HOST ? 'https://www.book.immo' : ''
 const COPY = {
   en: {
     by: 'by book.immo', demo: 'Prototype · photos in motion, video tours follow',
-    tabs: ['Flats', 'Tours', 'Saved', 'Profile'], ask: 'Ask',
+    tabs: ['Search', 'Tours', 'Saved', 'Profile'], ask: 'Ask',
     apply: 'Apply', share: 'Share', copied: 'Link copied', photos: 'Photos', tour: 'Tour',
     rooms: 'rooms', onRequest: 'Price on request', warm: 'Warm rent', deposit: 'Deposit', from: 'Available', area: 'Area', roomsLabel: 'Rooms',
     exclusive: 'Only here', honest: 'Honest part',
@@ -28,16 +28,16 @@ const COPY = {
     noSaved: 'Nothing saved yet. Tap the heart on a property you like.', loading: 'Loading properties…', empty: 'No properties yet.',
     setupTitle: 'Where are you looking?', setupText: 'Tell us once. The tours you see will match.', place: 'District', budget: 'Rent', anywhere: 'Anywhere', show: (n) => `Show ${n} ${n === 1 ? 'tour' : 'tours'}`, skip: 'Show everything', change: 'Change the search',
     askTitle: 'Describe what you are looking for', askHint: 'For example: 2 rooms in Charlottenburg up to 1500', askNote: 'Prototype: a simple search by rooms, price and words. The assistant comes with the app.', askTry: ['2 rooms up to 1500', 'furnished with balcony', '3 rooms'],
-    aboutTitle: 'See the flat before you apply', aboutText: 'look.immo is a feed of short property tours from agencies. You swipe, save and apply with one tap. The club book.immo takes care of the application.',
+    aboutTitle: 'See the home before you apply', aboutText: 'look.immo is a feed of short property tours from agencies. You swipe, save and apply with one tap. The club book.immo takes care of the application.',
     points: ['Tours from partner agencies', 'An honest part in every tour', 'Subtitles in your language', 'One tap to apply'],
-    language: 'Deutsch', agenciesTitle: 'For agencies: film a property', filmText: 'The app leads the agent through the flat. AI cuts the tour and translates it for the viewer.',
+    language: 'Deutsch', agenciesTitle: 'For agencies: film a property', filmText: 'The app leads the agent through the property. AI cuts the tour and translates it for the viewer.',
     shots: ['Entrance and hallway', 'Living room', 'Kitchen', 'Bathroom', 'Window: view and noise', 'What is not perfect'],
     filmed: 'filmed', filmNote: 'Prototype: tap a step to mark it. Filming comes with the app.', agencies: 'More for agencies',
-    side: 'Flats as a list and on the map, tours as a feed. Swipe up for the next tour, tap left or right for the next shot.',
+    side: 'Tours as a feed, homes as a list and on the map. Swipe up for the next tour, tap left or right for the next shot.',
   },
   de: {
     by: 'von book.immo', demo: 'Prototyp · bewegte Fotos, Videorundgänge folgen',
-    tabs: ['Objekte', 'Rundgänge', 'Gemerkt', 'Profil'], ask: 'Fragen',
+    tabs: ['Suche', 'Rundgänge', 'Gemerkt', 'Profil'], ask: 'Fragen',
     apply: 'Bewerben', share: 'Teilen', copied: 'Link kopiert', photos: 'Fotos', tour: 'Rundgang',
     rooms: 'Zi.', onRequest: 'Preis auf Anfrage', warm: 'Warmmiete', deposit: 'Kaution', from: 'Frei ab', area: 'Fläche', roomsLabel: 'Zimmer',
     exclusive: 'Nur hier', honest: 'Ehrlicher Teil',
@@ -49,10 +49,10 @@ const COPY = {
     askTitle: 'Beschreibe, was du suchst', askHint: 'Zum Beispiel: 2 Zimmer in Charlottenburg bis 1500', askNote: 'Prototyp: einfache Suche nach Zimmern, Preis und Wörtern. Der Assistent kommt mit der App.', askTry: ['2 Zimmer bis 1500', 'möbliert mit Balkon', '3 Zimmer'],
     aboutTitle: 'Erst ansehen, dann bewerben', aboutText: 'look.immo ist ein Feed kurzer Objektrundgänge von Agenturen. Wischen, merken, mit einem Tipp bewerben. Um die Bewerbung kümmert sich der Club book.immo.',
     points: ['Rundgänge von Partneragenturen', 'Ein ehrlicher Teil in jedem Rundgang', 'Untertitel in deiner Sprache', 'Bewerbung mit einem Tipp'],
-    language: 'English', agenciesTitle: 'Für Agenturen: Objekt filmen', filmText: 'Die App führt den Makler durch die Wohnung. KI schneidet den Rundgang und übersetzt ihn für den Zuschauer.',
+    language: 'English', agenciesTitle: 'Für Agenturen: Objekt filmen', filmText: 'Die App führt den Makler durch das Objekt. KI schneidet den Rundgang und übersetzt ihn für den Zuschauer.',
     shots: ['Eingang und Flur', 'Wohnzimmer', 'Küche', 'Bad', 'Fenster: Blick und Lärm', 'Was nicht perfekt ist'],
     filmed: 'gefilmt', filmNote: 'Prototyp: Schritt antippen, um ihn abzuhaken. Gefilmt wird in der App.', agencies: 'Mehr für Agenturen',
-    side: 'Objekte als Liste und auf der Karte, Rundgänge als Feed. Nach oben wischen für den nächsten Rundgang, links oder rechts tippen für die nächste Einstellung.',
+    side: 'Rundgänge als Feed, Objekte als Liste und auf der Karte. Nach oben wischen für den nächsten Rundgang, links oder rechts tippen für die nächste Einstellung.',
   },
 }
 
@@ -344,6 +344,8 @@ export default function LookApp() {
         .look-phone button { -webkit-tap-highlight-color: transparent; }
         .look-phone input { font-family: ${FONT}; font-size: 15px; color: ${INK}; border: ${LINE}; border-radius: 12px; padding: 12px 14px; width: 100%; box-sizing: border-box; background: #fff; outline: none; }
         .look-phone input:focus { border-color: ${INK}; }
+        .look-pulse { animation: look-pulse 2.2s ease-out infinite; }
+        @keyframes look-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,102,37,0.55); } 70% { box-shadow: 0 0 0 12px rgba(255,102,37,0); } 100% { box-shadow: 0 0 0 0 rgba(255,102,37,0); } }
         @keyframes look-zoom { from { transform: scale(1); } to { transform: scale(1.09); } }
         @keyframes look-fill { from { width: 0; } to { width: 100%; } }
       `}</style>
@@ -500,15 +502,26 @@ export default function LookApp() {
         ) : null}
 
         {!detail && !asking && !setup ? (
-          <nav style={{ position: 'absolute', left: 12, right: 12, bottom: 14, zIndex: 4, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', padding: '8px 4px', borderRadius: 30, background: dark ? 'rgba(25,26,32,0.6)' : '#fff', backdropFilter: 'blur(12px)', border: dark ? '1px solid rgba(255,255,255,0.18)' : LINE, boxShadow: '0 8px 24px rgba(25,26,32,0.12)' }}>
-              {TAB_ORDER.map((i) => [t.tabs[i], i]).map(([label, i]) => (
-                <button key={label} type="button" onClick={() => setTab(i)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, background: 'none', border: 'none', cursor: 'pointer', fontFamily: FONT, fontSize: 10, fontWeight: tab === i ? 600 : 400, color: tab === i ? ORANGE : dark ? 'rgba(255,255,255,0.85)' : MUTED }}>
-                  <Icon d={TAB_ICONS[i]} fill={i === 2 && saved.length && tab !== 2 ? 'currentColor' : 'none'} size={22} />{label}
-                </button>
-              ))}
+          <nav style={{ position: 'absolute', left: 16, right: 16, bottom: 14, zIndex: 4, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 22px 6px 6px', borderRadius: 34, background: dark ? 'rgba(25,26,32,0.6)' : '#fff', backdropFilter: 'blur(12px)', border: dark ? '1px solid rgba(255,255,255,0.18)' : LINE, boxShadow: '0 8px 24px rgba(25,26,32,0.12)' }}>
+              {TAB_ORDER.map((i) => {
+                const on = tab === i
+                const base = { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', cursor: 'pointer', padding: 0 }
+                // tours are the heart of the app: a play button that pulses until it is pressed
+                if (i === 1) return (
+                  <button key={i} type="button" aria-label={t.tabs[i]} onClick={() => setTab(i)} className={on ? '' : 'look-pulse'} style={{ ...base, width: 52, height: 52, borderRadius: 26, background: `linear-gradient(135deg, rgb(255,140,60), ${ORANGE})`, color: '#fff', boxShadow: on ? `0 0 0 3px ${dark ? 'rgba(255,255,255,0.9)' : 'rgba(255,102,37,0.25)'}` : 'none' }}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
+                  </button>
+                )
+                return (
+                  <button key={i} type="button" aria-label={t.tabs[i]} onClick={() => setTab(i)} style={{ ...base, width: 44, height: 52, background: 'none', color: on ? ORANGE : dark ? '#fff' : INK }}>
+                    <Icon d={TAB_ICONS[i]} fill={i === 2 && (on || saved.length) ? 'currentColor' : 'none'} size={26} />
+                    {on ? <span style={{ position: 'absolute', bottom: 4, width: 5, height: 5, borderRadius: 3, background: ORANGE }} /> : null}
+                  </button>
+                )
+              })}
             </div>
-            <button type="button" onClick={() => setAsking(true)} style={{ width: 56, height: 56, borderRadius: 28, border: 'none', background: ORANGE, color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontSize: 10, fontWeight: 600, cursor: 'pointer', boxShadow: '0 8px 24px rgba(255,102,37,0.4)' }}><Icon d={SPARK} size={20} />{t.ask}</button>
+            <button type="button" aria-label={t.ask} onClick={() => setAsking(true)} style={{ width: 56, height: 56, borderRadius: 28, flexShrink: 0, border: dark ? '1px solid rgba(255,255,255,0.18)' : LINE, background: dark ? 'rgba(25,26,32,0.6)' : '#fff', backdropFilter: 'blur(12px)', color: ORANGE, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 8px 24px rgba(25,26,32,0.12)' }}><Icon d={SPARK} size={26} /></button>
           </nav>
         ) : null}
       </div>
