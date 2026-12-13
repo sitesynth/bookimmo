@@ -103,3 +103,58 @@ export function pitch(item, all, graph, lang) {
   if (area) out.push(area[de ? 1 : 0])
   return out
 }
+
+const GAIN = {
+  balcony: ['it has a balcony', 'mit Balkon'], furnished: ['it is furnished', 'möbliert'], kitchen: ['fitted kitchen', 'mit Einbauküche'],
+  lift: ['there is a lift', 'mit Aufzug'], washer: ['washing machine included', 'mit Waschmaschine'], new: ['new or first occupancy', 'neu oder Erstbezug'],
+}
+
+// Lena, the virtual agent: reads the listing, says what is good and what is not, and looks for something better
+export function advise(item, all, graph, lang) {
+  const de = lang === 'de'
+  const L = (en, deText) => (de ? deText : en)
+  const pros = []
+  const cons = []
+  const feats = featuresOf(item)
+  const words = text(item)
+  const homes = all.filter((other) => !featuresOf(other).includes('commercial'))
+  const ppm = perSqm(item)
+  const near = homes.filter((other) => other.slug !== item.slug && other.district === item.district && perSqm(other)).map(perSqm)
+  const mid = median(near.length ? near : homes.filter((other) => other.slug !== item.slug && perSqm(other)).map(perSqm))
+  const diff = ppm && mid ? Math.round(((ppm - mid) / mid) * 100) : 0
+  const where = near.length ? item.district : L('our homes', 'unsere Objekte')
+
+  if (feats.includes('commercial')) cons.push(L('This is commercial space, not a home to live in.', 'Das ist eine Gewerbefläche, keine Wohnung zum Leben.'))
+  if (diff <= -5) pros.push(L(`${Math.abs(diff)}% cheaper per m² than ${where}.`, `${Math.abs(diff)} % günstiger pro m² als ${where}.`))
+  if (diff >= 10) cons.push(L(`${diff}% more per m² than ${where}.`, `${diff} % teurer pro m² als ${where}.`))
+  FEATURES.filter(([key]) => key !== 'commercial' && feats.includes(key)).forEach(([, , en, deLabel]) => pros.push(de ? deLabel : en))
+  if (!feats.includes('balcony') && !feats.includes('commercial')) cons.push(L('No balcony in the description.', 'Laut Beschreibung kein Balkon.'))
+  const floor = Number((words.match(/(\d+)\s*(st|nd|rd|th)\s*floor|(\d+)\.\s*(og|obergeschoss)/i) || []).slice(1).find((v) => /^\d+$/.test(v || '')) || 0)
+  if (floor >= 3 && !feats.includes('lift')) cons.push(L(`${floor}th floor and no lift mentioned.`, `${floor}. Stock und kein Aufzug erwähnt.`))
+  if (/temporar|limited to|fixed.term|befristet|zeitlich begrenzt/i.test(words)) cons.push(L('The lease is limited in time.', 'Der Vertrag ist befristet.'))
+  if (graph.budget && item.price > graph.budget) cons.push(L(`${item.price - graph.budget} € over your budget.`, `${item.price - graph.budget} € über deinem Budget.`))
+  if (item.exclusive) pros.push(L('The agency shows it only here.', 'Die Agentur zeigt es nur hier.'))
+
+  // something better: a home the client would like at least as much, with a concrete advantage
+  const better = homes.filter((other) => other.slug !== item.slug && (!item.rooms || Number(other.rooms) >= Math.min(Number(item.rooms), 3)) && (!graph.budget || other.price <= graph.budget))
+    .map((other) => {
+      const gains = []
+      const otherPpm = perSqm(other)
+      if (ppm && otherPpm && otherPpm < ppm * 0.92) gains.push(L(`${otherPpm.toFixed(1)} € per m² instead of ${ppm.toFixed(1)} €`, `${otherPpm.toFixed(1).replace('.', ',')} € pro m² statt ${ppm.toFixed(1).replace('.', ',')} €`))
+      FEATURES.filter(([key]) => GAIN[key] && featuresOf(other).includes(key) && !feats.includes(key)).slice(0, 2).forEach(([key]) => gains.push(GAIN[key][de ? 1 : 0]))
+      if (sqm(other) > sqm(item) * 1.15) gains.push(L(`${Math.round(sqm(other) - sqm(item))} m² more`, `${Math.round(sqm(other) - sqm(item))} m² mehr`))
+      return { other, gains, value: gains.length + score(other, graph) - (other.price > item.price * 1.15 ? 1 : 0) }
+    })
+    .filter((one) => one.gains.length)
+    .sort((a, b) => b.value - a.value)[0]
+
+  const verdict = feats.includes('commercial')
+    ? L('Honestly, this is not for living. Let me show you a real home.', 'Ehrlich gesagt ist das nichts zum Wohnen. Ich zeige dir eine echte Wohnung.')
+    : cons.length === 0 ? L('I like this one. I see nothing that worries me.', 'Die gefällt mir. Ich sehe nichts, was mich stört.')
+    : pros.length > cons.length ? L('A good home with a few things to check.', 'Eine gute Wohnung, ein paar Dinge solltest du prüfen.')
+    : L('I would not rush with this one.', 'Mit dieser würde ich mich nicht beeilen.')
+  const tip = better
+    ? L(`I found something better${better.other.district ? ` in ${better.other.district}` : ''} for ${better.other.priceLabel}: ${better.gains.join(', ')}.`, `Ich habe etwas Besseres gefunden${better.other.district ? ` in ${better.other.district}` : ''} für ${better.other.priceLabel}: ${better.gains.join(', ')}.`)
+    : L('Right now this is the best I have for you.', 'Gerade ist das die beste, die ich für dich habe.')
+  return { verdict, pros, cons, better: better?.other || null, tip }
+}

@@ -2,7 +2,7 @@
 // There are no videos yet, so each "tour" is the property's photos in slow motion.
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { buildListingDetailHref } from '../lib/listingRouting.js'
-import Assistant, { TasteGraph } from './Assistant.jsx'
+import Assistant, { TasteGraph, Advisor, Lena } from './Assistant.jsx'
 import { emptyGraph, learn, rank } from './assistant.js'
 
 const MapView = lazy(() => import('../components/maps/Is24MapView.jsx'))
@@ -20,7 +20,7 @@ const CLUB = ON_LOOK_HOST ? 'https://www.book.immo' : ''
 const COPY = {
   en: {
     by: 'by book.immo', demo: 'Prototype · photos in motion, video tours follow',
-    tabs: ['Search', 'Tours', 'Saved', 'Profile'], ask: 'Ask',
+    tabs: ['Search', 'Tours', 'Saved', 'Profile'], ask: 'Ask', advise: 'What does Lena think?',
     apply: 'Apply', share: 'Share', copied: 'Link copied', photos: 'Photos', tour: 'Tour',
     rooms: 'rooms', onRequest: 'Price on request', warm: 'Warm rent', deposit: 'Deposit', from: 'Available', area: 'Area', roomsLabel: 'Rooms',
     exclusive: 'Only here', honest: 'Honest part',
@@ -38,7 +38,7 @@ const COPY = {
   },
   de: {
     by: 'von book.immo', demo: 'Prototyp · bewegte Fotos, Videorundgänge folgen',
-    tabs: ['Suche', 'Rundgänge', 'Gemerkt', 'Profil'], ask: 'Fragen',
+    tabs: ['Suche', 'Rundgänge', 'Gemerkt', 'Profil'], ask: 'Fragen', advise: 'Was meint Lena?',
     apply: 'Bewerben', share: 'Teilen', copied: 'Link kopiert', photos: 'Fotos', tour: 'Rundgang',
     rooms: 'Zi.', onRequest: 'Preis auf Anfrage', warm: 'Warmmiete', deposit: 'Kaution', from: 'Frei ab', area: 'Fläche', roomsLabel: 'Zimmer',
     exclusive: 'Nur hier', honest: 'Ehrlicher Teil',
@@ -137,7 +137,7 @@ function MiniCard({ item, t, onOpen, wide }) {
   )
 }
 
-function Reel({ item, others, t, lang, active, saved, onSave, onOpen }) {
+function Reel({ item, others, t, lang, active, saved, onSave, onOpen, onAdvise }) {
   const [note, setNote] = useState('')
   const [burst, setBurst] = useState(0)
   const rail = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, background: 'none', border: 'none', color: '#fff', fontFamily: FONT, fontSize: 11, cursor: 'pointer', padding: 0, filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.5))' }
@@ -148,6 +148,7 @@ function Reel({ item, others, t, lang, active, saved, onSave, onOpen }) {
       <div style={{ position: 'absolute', zIndex: 2, right: 12, bottom: 196, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <button type="button" aria-label="save" style={{ ...rail, color: saved ? ORANGE : '#fff' }} onClick={() => { if (!saved) setBurst(burst + 1); onSave() }}><span key={String(saved)} className="look-pop" style={{ display: 'flex' }}><Icon d={HEART} fill={saved ? ORANGE : 'none'} size={28} /></span></button>
         <button type="button" style={rail} onClick={() => shareItem(item, lang, t, setNote)}><Icon d={SHARE} size={28} />{note}</button>
+        <button type="button" aria-label={t.advise} style={rail} onClick={() => onAdvise(item)}><span style={{ borderRadius: 20, boxShadow: '0 0 0 2px #fff' }}><Lena size={36} /></span></button>
       </div>
       <div style={{ position: 'absolute', zIndex: 2, left: 0, right: 0, bottom: 84 }}>
         <p key={String(active)} className={active ? 'look-rise' : ''} style={{ margin: '0 64px 10px 14px', color: '#fff', fontSize: 15, fontWeight: 600, lineHeight: 1.3, textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>{titleOf(item, lang)}</p>
@@ -178,7 +179,7 @@ function FlatCard({ item, t, lang, saved, onSave, onOpen }) {
   )
 }
 
-function Detail({ item, t, lang, saved, onSave, onClose }) {
+function Detail({ item, t, lang, saved, onSave, onClose, onAdvise }) {
   const [mode, setMode] = useState('tour')
   const [shot, setShot] = useState(0)
   const [note, setNote] = useState('')
@@ -236,6 +237,7 @@ function Detail({ item, t, lang, saved, onSave, onClose }) {
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 78, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', background: '#fff', borderTop: LINE }}>
         <button type="button" aria-label="save" onClick={() => onSave(item.slug)} style={{ ...round, width: 46, height: 46, borderRadius: 23, border: LINE, color: saved ? ORANGE : INK }}><Icon d={HEART} fill={saved ? ORANGE : 'none'} size={22} /></button>
         <button type="button" aria-label="share" onClick={() => shareItem(item, lang, t, setNote)} style={{ ...round, width: 46, height: 46, borderRadius: 23, border: LINE }}><Icon d={SHARE} size={22} /></button>
+        <button type="button" aria-label={t.advise} onClick={() => onAdvise(item)} style={{ ...round, width: 46, height: 46, borderRadius: 23, padding: 0 }}><Lena size={46} /></button>
         <a href={applyHref(item, lang)} style={{ flex: 1, textAlign: 'center', background: ORANGE, color: '#fff', textDecoration: 'none', borderRadius: 4, padding: '14px 0', fontSize: 15, fontWeight: 600 }}>{note || t.apply}</a>
       </div>
     </div>
@@ -293,6 +295,7 @@ export default function LookApp() {
   const [showMap, setShowMap] = useState(false)
   const [pin, setPin] = useState(null)
   const [asking, setAsking] = useState(/^\/look\/ask/.test(window.location.pathname))
+  const [advising, setAdvising] = useState(null)
   const [graph, setGraph] = useState(() => { try { return JSON.parse(localStorage.getItem('look_graph')) || emptyGraph() } catch { return emptyGraph() } })
   // the feed is ordered by the graph as it was when the client came to the tab, so it does not jump
   const rankGraph = useRef(graph)
@@ -443,7 +446,7 @@ export default function LookApp() {
                   {all.length ? <button type="button" onClick={() => setSetup(true)} style={{ border: 'none', borderRadius: 4, padding: '12px 22px', background: ORANGE, color: '#fff', fontFamily: FONT, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>{t.change}</button> : null}
                 </div>
               ) : filtered.map((item) => (
-                <Reel key={item.slug} item={item} t={t} lang={lang} active={(filtered.some((one) => one.slug === activeSlug) ? activeSlug : filtered[0].slug) === item.slug && !detail && !asking && !setup} saved={saved.includes(item.slug)} onSave={() => toggle(item.slug)} onOpen={open}
+                <Reel key={item.slug} item={item} t={t} lang={lang} active={(filtered.some((one) => one.slug === activeSlug) ? activeSlug : filtered[0].slug) === item.slug && !detail && !asking && !setup && !advising} saved={saved.includes(item.slug)} onSave={() => toggle(item.slug)} onOpen={open} onAdvise={setAdvising}
                   others={all.filter((other) => other.slug !== item.slug && other.district && other.district === item.district).slice(0, 3)} />
               ))}
             </div>
@@ -501,9 +504,10 @@ export default function LookApp() {
           </div>
         ) : null}
 
-        {detail ? <Detail item={detail} t={t} lang={lang} saved={saved.includes(detail.slug)} onSave={toggle} onClose={() => setDetail(null)} /> : null}
+        {detail ? <Detail item={detail} t={t} lang={lang} saved={saved.includes(detail.slug)} onSave={toggle} onClose={() => setDetail(null)} onAdvise={setAdvising} /> : null}
+        {advising ? <Advisor item={advising} items={all} graph={graph} lang={lang} onOpen={(item) => { setAdvising(null); open(item) }} onClose={() => setAdvising(null)} /> : null}
 
-        {asking && items ? <Assistant items={all} graph={graph} setGraph={setGraph} lang={lang} t={t} saved={saved} onSave={(slug) => setSaved((list) => (list.includes(slug) ? list.filter((value) => value !== slug) : [...list, slug]))} onOpen={(item) => { setAsking(false); setDetail(item) }} onClose={() => { setAsking(false); if (/^\/look\/ask/.test(window.location.pathname)) window.history.replaceState(null, '', '/look') }} /> : null}
+        {asking && items ? <Assistant onAdvise={setAdvising} items={all} graph={graph} setGraph={setGraph} lang={lang} t={t} saved={saved} onSave={(slug) => setSaved((list) => (list.includes(slug) ? list.filter((value) => value !== slug) : [...list, slug]))} onOpen={(item) => { setAsking(false); setDetail(item) }} onClose={() => { setAsking(false); if (/^\/look\/ask/.test(window.location.pathname)) window.history.replaceState(null, '', '/look') }} /> : null}
 
         {setup ? (
           <div style={{ ...page, zIndex: 8, padding: '18px 20px 24px', display: 'flex', flexDirection: 'column' }}>

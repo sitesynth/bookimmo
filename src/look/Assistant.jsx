@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Tour, Icon, HEART, CLOSE, SPARK, ORANGE, INK, CREAM, FONT, understand, matches } from './LookApp.jsx'
-import { learn, rank, pitch, featuresOf, nodeLabel, confidence } from './assistant.js'
+import { learn, rank, pitch, featuresOf, nodeLabel, confidence, advise } from './assistant.js'
 
 const MIC = 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4'
 const SOUND = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11'
@@ -21,11 +21,13 @@ const SAY = {
   },
 }
 
-function speak(lines, lang, onLine, onDone) {
+const FEMALE = /female|samantha|karen|moira|tessa|serena|victoria|fiona|anna|helena|petra|marlene|vicki|katja|hedda|google uk english female|google deutsch/i
+function speak(lines, lang, onLine, onDone, female) {
   if (!voice) return
   voice.cancel()
   const tag = lang === 'de' ? 'de' : 'en'
-  const pick = voice.getVoices().find((one) => one.lang.toLowerCase().startsWith(tag))
+  const own = voice.getVoices().filter((one) => one.lang.toLowerCase().startsWith(tag))
+  const pick = (female && own.find((one) => FEMALE.test(one.name))) || own[0]
   lines.forEach((line, i) => {
     const utterance = new SpeechSynthesisUtterance(line)
     utterance.lang = tag === 'de' ? 'de-DE' : 'en-GB'
@@ -38,7 +40,7 @@ function speak(lines, lang, onLine, onDone) {
 }
 
 // the assistant's own vertical: silent homes, one after another, explained out loud
-export default function Assistant({ items, graph, setGraph, lang, t, saved, onSave, onOpen, onClose }) {
+export default function Assistant({ items, graph, setGraph, lang, t, saved, onSave, onOpen, onClose, onAdvise }) {
   const say = SAY[lang]
   const [question, setQuestion] = useState('')
   const [asked, setAsked] = useState('')
@@ -148,6 +150,7 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
           <div style={{ position: 'absolute', right: 12, bottom: 300, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <button type="button" aria-label="save" onClick={() => { setGraph((g) => learn(g, saved.includes(item.slug) ? 'unsaved' : 'saved', item)); onSave(item.slug) }} style={{ ...round, color: saved.includes(item.slug) ? ORANGE : '#fff' }}><Icon d={HEART} fill={saved.includes(item.slug) ? ORANGE : 'none'} size={22} /></button>
             <button type="button" aria-label="sound" onClick={() => setSound(!sound)} style={round}><Icon d={sound ? SOUND : MUTE} size={22} /></button>
+            <button type="button" aria-label={t.advise} onClick={() => { voice?.cancel(); setSound(false); onAdvise(item) }} style={{ ...round, padding: 0 }}><Lena size={44} /></button>
             <button type="button" aria-label="open" onClick={() => { voice?.cancel(); setGraph((g) => learn(g, 'opened', item)); onOpen(item) }} style={round}><Icon d={OPEN} size={20} /></button>
           </div>
           <div style={{ position: 'absolute', left: 12, right: 68, bottom: 104, zIndex: 2, pointerEvents: 'none' }}>
@@ -209,6 +212,71 @@ export function TasteGraph({ graph, setGraph, lang }) {
         <p style={{ fontSize: 13, margin: '8px 0', color: 'rgba(25,26,32,0.6)' }}>{de ? 'Noch nichts. Merke ein Objekt oder frag den Assistenten.' : 'Nothing yet. Save a home or ask the assistant.'}</p>
       )}
       {graph.budget ? <p style={{ fontSize: 13, margin: '4px 0 0', color: INK }}>{de ? 'Budget' : 'Budget'}: {graph.budget.toLocaleString('de-DE')} €</p> : null}
+    </div>
+  )
+}
+
+// Lena's face: a drawn avatar, not a photo of a real person
+export function Lena({ size = 44 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
+      <circle cx="24" cy="24" r="24" fill={ORANGE} />
+      <path d="M11 30c0-12 5-19 13-19s13 7 13 19c0 5-3 8-3 8H14s-3-3-3-8z" fill={INK} />
+      <circle cx="24" cy="25" r="9" fill="#f5d2b8" />
+      <path d="M15 23c2-6 6-9 12-8 4 1 6 4 6 8-5-1-10-3-12-6-1 3-3 5-6 6z" fill={INK} />
+      <path d="M12 48c1-8 6-12 12-12s11 4 12 12z" fill={CREAM} />
+      <circle cx="20.5" cy="26" r="1" fill={INK} /><circle cx="27.5" cy="26" r="1" fill={INK} />
+      <path d="M21.5 30c1.5 1.2 3.5 1.2 5 0" stroke={INK} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// "What do you think about this one?": Lena's honest take and, if she has it, something better
+export function Advisor({ item, items, graph, lang, onOpen, onClose }) {
+  const de = lang === 'de'
+  const [sound, setSound] = useState(true)
+  const take = useMemo(() => advise(item, items, graph, lang), [item, items, graph, lang])
+  useEffect(() => {
+    if (sound) speak([take.verdict, ...take.cons, take.tip], lang, () => {}, () => {}, true)
+    else voice?.cancel()
+    return () => voice?.cancel()
+  }, [take, sound, lang])
+  const list = (title, rows, color) => (rows.length ? (
+    <div style={{ marginBottom: 12 }}>
+      <p style={{ fontSize: 12, fontWeight: 600, color, margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{title}</p>
+      {rows.map((row) => <p key={row} style={{ fontSize: 14, lineHeight: 1.45, margin: '0 0 4px' }}>{color === ORANGE ? '+ ' : '– '}{row}</p>)}
+    </div>
+  ) : null)
+  return (
+    <div style={{ position: 'absolute', inset: 0, zIndex: 9, background: 'rgba(25,26,32,0.45)', display: 'flex', alignItems: 'flex-end', fontFamily: FONT }} onClick={onClose}>
+      <div className="look-rise" onClick={(event) => event.stopPropagation()} style={{ width: '100%', maxHeight: '86%', overflowY: 'auto', background: CREAM, color: INK, borderRadius: '22px 22px 0 0', padding: '18px 18px 22px', boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+          <Lena size={48} />
+          <div style={{ flex: 1 }}>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Lena</p>
+            <p style={{ margin: 0, fontSize: 12, color: 'rgba(25,26,32,0.6)' }}>{de ? 'Virtuelle Maklerin · membria' : 'Virtual agent · membria'}</p>
+          </div>
+          <button type="button" aria-label="sound" onClick={() => setSound(!sound)} style={{ width: 38, height: 38, borderRadius: 19, border: '1px solid rgba(25,26,32,0.12)', background: '#fff', color: INK, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon d={sound ? SOUND : MUTE} size={20} /></button>
+          <button type="button" aria-label="close" onClick={onClose} style={{ width: 38, height: 38, borderRadius: 19, border: '1px solid rgba(25,26,32,0.12)', background: '#fff', color: INK, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon d={CLOSE} size={18} /></button>
+        </div>
+        <p style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.35, margin: '0 0 14px' }}>{take.verdict}</p>
+        {list(de ? 'Gut' : 'Good', take.pros, ORANGE)}
+        {list(de ? 'Zu prüfen' : 'Check', take.cons, 'rgba(25,26,32,0.6)')}
+        <div style={{ background: '#fff', border: '1px solid rgba(25,26,32,0.1)', borderRadius: 16, padding: 12, marginTop: 6 }}>
+          <p style={{ fontSize: 14, lineHeight: 1.45, margin: take.better ? '0 0 10px' : 0 }}>{take.tip}</p>
+          {take.better ? (
+            <button type="button" onClick={() => { voice?.cancel(); onOpen(take.better) }} style={{ display: 'flex', gap: 10, alignItems: 'center', width: '100%', textAlign: 'left', border: 'none', background: CREAM, borderRadius: 12, padding: 8, cursor: 'pointer', fontFamily: FONT, color: INK }}>
+              <img src={take.better.photos[0]} alt="" style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }} />
+              <span style={{ minWidth: 0, flex: 1 }}>
+                <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{take.better.priceLabel}</span>
+                <span style={{ display: 'block', fontSize: 12, color: 'rgba(25,26,32,0.65)' }}>{[take.better.rooms ? `${take.better.rooms} ${de ? 'Zi.' : 'rooms'}` : '', take.better.areaLabel, take.better.district].filter(Boolean).join(' · ')}</span>
+              </span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: ORANGE, flexShrink: 0 }}>{de ? 'Ansehen' : 'Show'}</span>
+            </button>
+          ) : null}
+        </div>
+        <p style={{ fontSize: 11, lineHeight: 1.5, margin: '12px 0 0', color: 'rgba(25,26,32,0.5)' }}>{de ? 'Prototyp: Lena liest die Beschreibung und vergleicht mit den Objekten bei uns. Keine Rechtsberatung.' : 'Prototype: Lena reads the listing and compares it with the homes on look.immo. Not legal advice.'}</p>
+      </div>
     </div>
   )
 }
