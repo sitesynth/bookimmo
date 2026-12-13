@@ -26,7 +26,7 @@ const COPY = {
     applyNote: 'Your application and documents are handled by the book.immo club.',
     search: 'District, street or word', any: 'Any', upTo: 'up to', list: 'List', map: 'Map', found: (n) => `${n} ${n === 1 ? 'property' : 'properties'}`, nothing: 'Nothing matches. Loosen the filters.',
     noSaved: 'Nothing saved yet. Tap the heart on a property you like.', loading: 'Loading properties…', empty: 'No properties yet.',
-    more: 'Also here',
+    setupTitle: 'Where are you looking?', setupText: 'Tell us once. The tours you see will match.', place: 'District', budget: 'Rent', anywhere: 'Anywhere', show: (n) => `Show ${n} ${n === 1 ? 'tour' : 'tours'}`, skip: 'Show everything', change: 'Change the search',
     askTitle: 'Describe what you are looking for', askHint: 'For example: 2 rooms in Charlottenburg up to 1500', askNote: 'Prototype: a simple search by rooms, price and words. The assistant comes with the app.', askTry: ['2 rooms up to 1500', 'furnished with balcony', '3 rooms'],
     aboutTitle: 'See the flat before you apply', aboutText: 'look.immo is a feed of short property tours from agencies. You swipe, save and apply with one tap. The club book.immo takes care of the application.',
     points: ['Tours from partner agencies', 'An honest part in every tour', 'Subtitles in your language', 'One tap to apply'],
@@ -45,7 +45,7 @@ const COPY = {
     applyNote: 'Bewerbung und Unterlagen übernimmt der Club book.immo.',
     search: 'Bezirk, Straße oder Stichwort', any: 'Alle', upTo: 'bis', list: 'Liste', map: 'Karte', found: (n) => `${n} ${n === 1 ? 'Objekt' : 'Objekte'}`, nothing: 'Nichts gefunden. Filter lockern.',
     noSaved: 'Noch nichts gemerkt. Tippe auf das Herz bei einem Objekt.', loading: 'Objekte werden geladen…', empty: 'Noch keine Objekte.',
-    more: 'Auch hier',
+    setupTitle: 'Wo suchst du?', setupText: 'Einmal angeben. Die Rundgänge passen dann dazu.', place: 'Bezirk', budget: 'Miete', anywhere: 'Überall', show: (n) => `${n} ${n === 1 ? 'Rundgang' : 'Rundgänge'} zeigen`, skip: 'Alles zeigen', change: 'Suche ändern',
     askTitle: 'Beschreibe, was du suchst', askHint: 'Zum Beispiel: 2 Zimmer in Charlottenburg bis 1500', askNote: 'Prototyp: einfache Suche nach Zimmern, Preis und Wörtern. Der Assistent kommt mit der App.', askTry: ['2 Zimmer bis 1500', 'möbliert mit Balkon', '3 Zimmer'],
     aboutTitle: 'Erst ansehen, dann bewerben', aboutText: 'look.immo ist ein Feed kurzer Objektrundgänge von Agenturen. Wischen, merken, mit einem Tipp bewerben. Um die Bewerbung kümmert sich der Club book.immo.',
     points: ['Rundgänge von Partneragenturen', 'Ein ehrlicher Teil in jedem Rundgang', 'Untertitel in deiner Sprache', 'Bewerbung mit einem Tipp'],
@@ -271,9 +271,12 @@ export default function LookApp() {
   const [detail, setDetail] = useState(null)
   const [saved, setSaved] = useState(() => { try { return JSON.parse(localStorage.getItem('look_saved') || '[]') } catch { return [] } })
   const [shots, setShots] = useState([])
-  const [query, setQuery] = useState('')
-  const [rooms, setRooms] = useState(0)
-  const [price, setPrice] = useState(0)
+  const prefs = useMemo(() => { try { return JSON.parse(localStorage.getItem('look_prefs')) } catch { return null } }, [])
+  const [query, setQuery] = useState(prefs?.query || '')
+  const [rooms, setRooms] = useState(prefs?.rooms || 0)
+  const [price, setPrice] = useState(prefs?.price || 0)
+  // asked once on the first visit, unless the visitor came by a link to one tour
+  const [setup, setSetup] = useState(!prefs && window.location.hash.length < 2)
   const [showMap, setShowMap] = useState(false)
   const [pin, setPin] = useState(null)
   const [asking, setAsking] = useState(false)
@@ -288,6 +291,7 @@ export default function LookApp() {
       .catch(() => setItems([]))
   }, [])
   useEffect(() => { localStorage.setItem('look_saved', JSON.stringify(saved)) }, [saved])
+  useEffect(() => { if (!setup) localStorage.setItem('look_prefs', JSON.stringify({ query, rooms, price })) }, [setup, query, rooms, price])
 
   // the tour that fills the screen is the one that plays
   useEffect(() => {
@@ -300,7 +304,7 @@ export default function LookApp() {
     }, { root: feed.current, threshold: 0.6 })
     feed.current.querySelectorAll('.look-reel').forEach((node) => watcher.observe(node))
     return () => watcher.disconnect()
-  }, [items, tab])
+  }, [items, tab, setup, query, rooms, price])
 
   const toggle = (slug) => setSaved((list) => (list.includes(slug) ? list.filter((value) => value !== slug) : [...list, slug]))
   const all = items || []
@@ -309,6 +313,8 @@ export default function LookApp() {
   const savedItems = all.filter((item) => saved.includes(item.slug))
   const open = (item) => { setAsking(false); setDetail(item) }
   const dark = tab === 1 && !detail
+  const districts = useMemo(() => [...new Set(all.map((item) => item.district).filter(Boolean))].sort(), [all])
+  const summary = [query, rooms ? `${rooms}${rooms === 3 ? '+' : ''} ${t.rooms}` : '', price ? `${t.upTo} ${money(price)}` : ''].filter(Boolean).join(' · ') || t.anywhere
   const chip = (on) => ({ border: on ? `1px solid ${INK}` : LINE, background: on ? INK : '#fff', color: on ? '#fff' : INK, borderRadius: 20, padding: '7px 14px', fontFamily: FONT, fontSize: 13, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' })
   const next = (steps, value) => steps[(steps.indexOf(value) + 1) % steps.length]
   const page = { position: 'absolute', inset: 0, overflowY: 'auto', background: CREAM, color: INK, padding: '18px 16px 100px', boxSizing: 'border-box' }
@@ -385,14 +391,22 @@ export default function LookApp() {
         {tab === 1 ? (
           <>
             <div className="look-feed" ref={feed}>
-              {!all.length ? (
-                <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 14 }}>{items === null ? t.loading : t.empty}</div>
-              ) : all.map((item) => (
-                <Reel key={item.slug} item={item} t={t} lang={lang} active={(activeSlug || all[0].slug) === item.slug && !detail && !asking} saved={saved.includes(item.slug)} onSave={() => toggle(item.slug)} onOpen={open}
+              {!filtered.length ? (
+                <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 14, padding: 24, textAlign: 'center' }}>
+                  {items === null ? t.loading : all.length ? t.nothing : t.empty}
+                  {all.length ? <button type="button" onClick={() => setSetup(true)} style={{ border: 'none', borderRadius: 4, padding: '12px 22px', background: ORANGE, color: '#fff', fontFamily: FONT, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>{t.change}</button> : null}
+                </div>
+              ) : filtered.map((item) => (
+                <Reel key={item.slug} item={item} t={t} lang={lang} active={(filtered.some((one) => one.slug === activeSlug) ? activeSlug : filtered[0].slug) === item.slug && !detail && !asking && !setup} saved={saved.includes(item.slug)} onSave={() => toggle(item.slug)} onOpen={open}
                   others={all.filter((other) => other.slug !== item.slug && other.district && other.district === item.district).slice(0, 3)} />
               ))}
             </div>
-            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 3, padding: '18px 16px 0', color: '#fff', pointerEvents: 'none', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>{wordmark(20)}</div>
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '14px 12px 0 16px', color: '#fff', pointerEvents: 'none' }}>
+              <span style={{ textShadow: '0 1px 4px rgba(0,0,0,0.4)', flexShrink: 0 }}>{wordmark(20)}</span>
+              <button type="button" onClick={() => setSetup(true)} style={{ pointerEvents: 'auto', minWidth: 0, display: 'flex', alignItems: 'center', gap: 6, border: '1px solid rgba(255,255,255,0.3)', borderRadius: 20, padding: '6px 12px', background: 'rgba(25,26,32,0.5)', backdropFilter: 'blur(10px)', color: '#fff', fontFamily: FONT, fontSize: 12, fontWeight: 500, cursor: 'pointer' }}>
+                <Icon d={TAB_ICONS[0]} size={14} /><span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{summary}</span>
+              </button>
+            </div>
           </>
         ) : null}
 
@@ -463,7 +477,29 @@ export default function LookApp() {
           </div>
         ) : null}
 
-        {!detail && !asking ? (
+        {setup ? (
+          <div style={{ ...page, zIndex: 8, padding: '18px 20px 24px', display: 'flex', flexDirection: 'column' }}>
+            <div>{wordmark(22)}</div>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '20px 0' }}>
+              <p style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.2, margin: '0 0 8px', letterSpacing: '-0.5px' }}>{t.setupTitle}</p>
+              <p style={{ fontSize: 14, lineHeight: 1.6, margin: '0 0 22px', color: 'rgba(25,26,32,0.7)' }}>{t.setupText}</p>
+              {[[t.place, [['', t.anywhere], ...districts.map((name) => [name, name])], query, setQuery],
+                [t.roomsLabel, ROOM_STEPS.map((n) => [n, n ? `${n}${n === 3 ? '+' : ''}` : t.any]), rooms, setRooms],
+                [t.budget, PRICE_STEPS.map((n) => [n, n ? `${t.upTo} ${money(n)}` : t.any]), price, setPrice]].map(([label, options, value, set]) => (
+                <div key={label} style={{ marginBottom: 18 }}>
+                  <p style={{ fontSize: 12, fontWeight: 600, margin: '0 0 8px', color: MUTED }}>{label}</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {options.map(([option, text]) => <button key={text} type="button" style={chip(value === option)} onClick={() => set(option)}>{text}</button>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button type="button" disabled={!filtered.length} onClick={() => { window.location.hash = ''; setSetup(false) }} style={{ border: 'none', borderRadius: 4, padding: '15px 0', background: ORANGE, color: '#fff', fontFamily: FONT, fontSize: 15, fontWeight: 600, cursor: 'pointer', opacity: filtered.length ? 1 : 0.4 }}>{filtered.length ? t.show(filtered.length) : t.nothing}</button>
+            <button type="button" onClick={() => { setQuery(''); setRooms(0); setPrice(0); setSetup(false) }} style={{ border: 'none', background: 'none', padding: '14px 0 0', fontFamily: FONT, fontSize: 13, color: MUTED, cursor: 'pointer' }}>{t.skip}</button>
+          </div>
+        ) : null}
+
+        {!detail && !asking && !setup ? (
           <nav style={{ position: 'absolute', left: 12, right: 12, bottom: 14, zIndex: 4, display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', padding: '8px 4px', borderRadius: 30, background: dark ? 'rgba(25,26,32,0.6)' : '#fff', backdropFilter: 'blur(12px)', border: dark ? '1px solid rgba(255,255,255,0.18)' : LINE, boxShadow: '0 8px 24px rgba(25,26,32,0.12)' }}>
               {TAB_ORDER.map((i) => [t.tabs[i], i]).map(([label, i]) => (
