@@ -2,15 +2,17 @@
 // There are no videos yet, so each "tour" is the property's photos in slow motion.
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { buildListingDetailHref } from '../lib/listingRouting.js'
+import Assistant, { TasteGraph } from './Assistant.jsx'
+import { emptyGraph, learn, rank } from './assistant.js'
 
 const MapView = lazy(() => import('../components/maps/Is24MapView.jsx'))
 
-const INK = 'rgb(25,26,32)'
-const ORANGE = 'rgb(255,102,37)'
-const CREAM = '#fdf9f3'
+export const INK = 'rgb(25,26,32)'
+export const ORANGE = 'rgb(255,102,37)'
+export const CREAM = '#fdf9f3'
 const MUTED = 'rgba(25,26,32,0.6)'
 const LINE = '1px solid rgba(25,26,32,0.1)'
-const FONT = '"Lexend", sans-serif'
+export const FONT = '"Lexend", sans-serif'
 const SLIDE_MS = 3000
 const ON_LOOK_HOST = typeof window !== 'undefined' && window.location.hostname.startsWith('look.')
 const CLUB = ON_LOOK_HOST ? 'https://www.book.immo' : ''
@@ -27,7 +29,6 @@ const COPY = {
     search: 'District, street or word', any: 'Any', upTo: 'up to', list: 'List', map: 'Map', found: (n) => `${n} ${n === 1 ? 'property' : 'properties'}`, nothing: 'Nothing matches. Loosen the filters.',
     noSaved: 'Nothing saved yet. Tap the heart on a property you like.', loading: 'Loading properties…', empty: 'No properties yet.',
     setupTitle: 'Where are you looking?', setupText: 'Tell us once. The tours you see will match.', place: 'District', budget: 'Rent', anywhere: 'Anywhere', show: (n) => `Show ${n} ${n === 1 ? 'tour' : 'tours'}`, skip: 'Show everything', change: 'Change the search',
-    askTitle: 'Describe what you are looking for', askHint: 'For example: 2 rooms in Charlottenburg up to 1500', askNote: 'Prototype: a simple search by rooms, price and words. The assistant comes with the app.', askTry: ['2 rooms up to 1500', 'furnished with balcony', '3 rooms'],
     aboutTitle: 'See the home before you apply', aboutText: 'look.immo is a feed of short property tours from agencies. You swipe, save and apply with one tap. The club book.immo takes care of the application.',
     points: ['Tours from partner agencies', 'An honest part in every tour', 'Subtitles in your language', 'One tap to apply'],
     language: 'Deutsch', agenciesTitle: 'For agencies: film a property', filmText: 'The app leads the agent through the property. AI cuts the tour and translates it for the viewer.',
@@ -46,7 +47,6 @@ const COPY = {
     search: 'Bezirk, Straße oder Stichwort', any: 'Alle', upTo: 'bis', list: 'Liste', map: 'Karte', found: (n) => `${n} ${n === 1 ? 'Objekt' : 'Objekte'}`, nothing: 'Nichts gefunden. Filter lockern.',
     noSaved: 'Noch nichts gemerkt. Tippe auf das Herz bei einem Objekt.', loading: 'Objekte werden geladen…', empty: 'Noch keine Objekte.',
     setupTitle: 'Wo suchst du?', setupText: 'Einmal angeben. Die Rundgänge passen dann dazu.', place: 'Bezirk', budget: 'Miete', anywhere: 'Überall', show: (n) => `${n} ${n === 1 ? 'Rundgang' : 'Rundgänge'} zeigen`, skip: 'Alles zeigen', change: 'Suche ändern',
-    askTitle: 'Beschreibe, was du suchst', askHint: 'Zum Beispiel: 2 Zimmer in Charlottenburg bis 1500', askNote: 'Prototyp: einfache Suche nach Zimmern, Preis und Wörtern. Der Assistent kommt mit der App.', askTry: ['2 Zimmer bis 1500', 'möbliert mit Balkon', '3 Zimmer'],
     aboutTitle: 'Erst ansehen, dann bewerben', aboutText: 'look.immo ist ein Feed kurzer Objektrundgänge von Agenturen. Wischen, merken, mit einem Tipp bewerben. Um die Bewerbung kümmert sich der Club book.immo.',
     points: ['Rundgänge von Partneragenturen', 'Ein ehrlicher Teil in jedem Rundgang', 'Untertitel in deiner Sprache', 'Bewerbung mit einem Tipp'],
     language: 'English', agenciesTitle: 'Für Agenturen: Objekt filmen', filmText: 'Die App führt den Makler durch das Objekt. KI schneidet den Rundgang und übersetzt ihn für den Zuschauer.',
@@ -56,16 +56,16 @@ const COPY = {
   },
 }
 
-const Icon = ({ d, fill = 'none', size = 24 }) => (
+export const Icon = ({ d, fill = 'none', size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 )
-const HEART = 'M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z'
+export const HEART = 'M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z'
 const SHARE = 'M4 12v7h16v-7M12 15V4m0 0L8 8m4-4 4 4'
 const BACK = 'M15 5l-7 7 7 7'
-const CLOSE = 'M6 6l12 12M18 6L6 18'
+export const CLOSE = 'M6 6l12 12M18 6L6 18'
 const MAP = 'M9 4 3.5 6.5v13L9 17l6 2.5 5.5-2.5V4L15 6.5zM9 4v13m6-10.5v13'
 const LIST = 'M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01'
-const SPARK = 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'
+export const SPARK = 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'
 const TAB_ICONS = ['M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20', 'M4 5h16v14H4zM10 9.5v5l4.5-2.5z', HEART, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0']
 
 const money = (value) => (value ? `${Number(value).toLocaleString('de-DE')} €` : '')
@@ -84,7 +84,7 @@ async function shareItem(item, lang, t, say) {
 // the property's photos in slow motion, then the honest part
 const STICKER_LOOKS = [[ORANGE, '#fff', -4], [CREAM, INK, 3], ['#fff', ORANGE, -2]]
 
-function Tour({ item, t, active, barTop = 58, fun }) {
+export function Tour({ item, t, active, barTop = 58, fun }) {
   const slides = item.photos.length + 1
   const f = item.fields || {}
   const stickers = [item.priceLabel, [item.rooms ? `${item.rooms} ${t.rooms}` : '', item.areaLabel].filter(Boolean).join(' · '), item.district, item.exclusive ? t.exclusive : '', f.availableFrom ? `${t.from} ${f.availableFrom}` : ''].filter(Boolean)
@@ -243,7 +243,7 @@ function Detail({ item, t, lang, saved, onSave, onClose }) {
 }
 
 // "2 rooms in Charlottenburg up to 1500": rooms, a price ceiling, and the rest as words
-function understand(text) {
+export function understand(text) {
   let rest = ` ${text.toLowerCase()} `
   let rooms = 0
   let price = 0
@@ -252,7 +252,7 @@ function understand(text) {
   const skip = new Set(['in', 'up', 'to', 'under', 'bis', 'unter', 'max', 'with', 'mit', 'and', 'und', 'a', 'the', 'for', 'near', 'flat', 'wohnung', 'apartment'])
   return { rooms, price, words: rest.split(/[^a-zäöüß]+/).filter((word) => word.length > 1 && !skip.has(word)) }
 }
-function matches(item, { rooms, price, words }) {
+export function matches(item, { rooms, price, words }) {
   const hay = [item.title, item.address, item.fields?.titleEn, item.fields?.descriptionEn, item.fields?.descriptionDe].join(' ').toLowerCase()
   return (!rooms || Number(item.rooms) === rooms) && (!price || (item.price && item.price <= price)) && words.every((word) => hay.includes(word))
 }
@@ -292,8 +292,11 @@ export default function LookApp() {
   const [setup, setSetup] = useState(!prefs && window.location.hash.length < 2)
   const [showMap, setShowMap] = useState(false)
   const [pin, setPin] = useState(null)
-  const [asking, setAsking] = useState(false)
-  const [question, setQuestion] = useState('')
+  const [asking, setAsking] = useState(/^\/look\/ask/.test(window.location.pathname))
+  const [graph, setGraph] = useState(() => { try { return JSON.parse(localStorage.getItem('look_graph')) || emptyGraph() } catch { return emptyGraph() } })
+  // the feed is ordered by the graph as it was when the client came to the tab, so it does not jump
+  const rankGraph = useRef(graph)
+  const seen = useRef({ slug: '', at: 0 })
   const feed = useRef(null)
 
   useEffect(() => { document.title = 'look.immo · by book.immo' }, [])
@@ -304,6 +307,14 @@ export default function LookApp() {
       .catch(() => setItems([]))
   }, [])
   useEffect(() => { localStorage.setItem('look_saved', JSON.stringify(saved)) }, [saved])
+  useEffect(() => { localStorage.setItem('look_graph', JSON.stringify(graph)) }, [graph])
+  // swiping past a tour within two seconds counts as a skip
+  useEffect(() => {
+    const before = seen.current
+    const left = (items || []).find((one) => one.slug === before.slug)
+    if (left && activeSlug !== before.slug && Date.now() - before.at < 2000) setGraph((g) => learn(g, 'skipped', left))
+    seen.current = { slug: activeSlug, at: Date.now() }
+  }, [activeSlug]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!setup) localStorage.setItem('look_prefs', JSON.stringify({ query, rooms, price })) }, [setup, query, rooms, price])
 
   // the tour that fills the screen is the one that plays
@@ -319,12 +330,16 @@ export default function LookApp() {
     return () => watcher.disconnect()
   }, [items, tab, setup, query, rooms, price])
 
-  const toggle = (slug) => setSaved((list) => (list.includes(slug) ? list.filter((value) => value !== slug) : [...list, slug]))
+  useEffect(() => { rankGraph.current = graph }, [tab, setup]) // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = (slug) => {
+    const item = (items || []).find((one) => one.slug === slug)
+    if (item) setGraph((g) => learn(g, saved.includes(slug) ? 'unsaved' : 'saved', item))
+    setSaved((list) => (list.includes(slug) ? list.filter((value) => value !== slug) : [...list, slug]))
+  }
   const all = items || []
-  const filtered = useMemo(() => all.filter((item) => matches(item, { rooms: 0, price, words: query.toLowerCase().split(/\s+/).filter(Boolean) }) && (!rooms || (rooms === 3 ? item.rooms >= 3 : Number(item.rooms) === rooms))), [all, query, rooms, price])
-  const answers = useMemo(() => (question.trim() ? all.filter((item) => matches(item, understand(question))) : []), [all, question])
+  const filtered = useMemo(() => rank(all.filter((item) => matches(item, { rooms: 0, price, words: query.toLowerCase().split(/\s+/).filter(Boolean) }) && (!rooms || (rooms === 3 ? item.rooms >= 3 : Number(item.rooms) === rooms))), rankGraph.current), [all, query, rooms, price, tab, setup]) // eslint-disable-line react-hooks/exhaustive-deps
   const savedItems = all.filter((item) => saved.includes(item.slug))
-  const open = (item) => { setAsking(false); setDetail(item) }
+  const open = (item) => { setGraph((g) => learn(g, 'opened', item)); setAsking(false); setDetail(item) }
   const dark = tab === 1 && !detail
   const districts = useMemo(() => [...new Set(all.map((item) => item.district).filter(Boolean))].sort(), [all])
   const summary = [query, rooms ? `${rooms}${rooms === 3 ? '+' : ''} ${t.rooms}` : '', price ? `${t.upTo} ${money(price)}` : ''].filter(Boolean).join(' · ') || t.anywhere
@@ -455,6 +470,7 @@ export default function LookApp() {
               {wordmark(20)}
               <button type="button" style={chip(false)} onClick={() => setLang(lang === 'de' ? 'en' : 'de')}>{t.language}</button>
             </div>
+            <TasteGraph graph={graph} setGraph={setGraph} lang={lang} />
             <p style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.25, margin: '0 0 10px', letterSpacing: '-0.5px' }}>{t.aboutTitle}</p>
             <p style={{ fontSize: 14, lineHeight: 1.65, margin: '0 0 16px', color: 'rgba(25,26,32,0.7)' }}>{t.aboutText}</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 26 }}>
@@ -487,26 +503,7 @@ export default function LookApp() {
 
         {detail ? <Detail item={detail} t={t} lang={lang} saved={saved.includes(detail.slug)} onSave={toggle} onClose={() => setDetail(null)} /> : null}
 
-        {asking ? (
-          <div style={{ ...page, zIndex: 7, padding: '18px 16px 24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 17, fontWeight: 600, color: ORANGE }}><Icon d={SPARK} size={22} />{t.ask}</span>
-              <button type="button" aria-label="close" onClick={() => setAsking(false)} style={{ width: 36, height: 36, borderRadius: 18, border: LINE, background: '#fff', color: INK, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon d={CLOSE} size={18} /></button>
-            </div>
-            <p style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.3, margin: '0 0 12px' }}>{t.askTitle}</p>
-            <input autoFocus value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t.askHint} />
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '10px 0 16px' }}>
-              {t.askTry.map((example) => <button key={example} type="button" style={chip(false)} onClick={() => setQuestion(example)}>{example}</button>)}
-            </div>
-            {question.trim() ? (
-              <>
-                <p style={{ fontSize: 12, color: MUTED, margin: '0 0 10px' }}>{answers.length ? t.found(answers.length) : t.nothing}</p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>{answers.map((item) => <Row key={item.slug} item={item} t={t} lang={lang} onOpen={open} />)}</div>
-              </>
-            ) : null}
-            <p style={{ fontSize: 12, lineHeight: 1.5, margin: '16px 0 0', color: MUTED }}>{t.askNote}</p>
-          </div>
-        ) : null}
+        {asking && items ? <Assistant items={all} graph={graph} setGraph={setGraph} lang={lang} t={t} saved={saved} onSave={(slug) => setSaved((list) => (list.includes(slug) ? list.filter((value) => value !== slug) : [...list, slug]))} onOpen={(item) => { setAsking(false); setDetail(item) }} onClose={() => { setAsking(false); if (/^\/look\/ask/.test(window.location.pathname)) window.history.replaceState(null, '', '/look') }} /> : null}
 
         {setup ? (
           <div style={{ ...page, zIndex: 8, padding: '18px 20px 24px', display: 'flex', flexDirection: 'column' }}>
@@ -525,7 +522,7 @@ export default function LookApp() {
                 </div>
               ))}
             </div>
-            <button type="button" disabled={!filtered.length} onClick={() => { window.location.hash = ''; setSetup(false) }} style={{ border: 'none', borderRadius: 4, padding: '15px 0', background: ORANGE, color: '#fff', fontFamily: FONT, fontSize: 15, fontWeight: 600, cursor: 'pointer', opacity: filtered.length ? 1 : 0.4 }}>{filtered.length ? t.show(filtered.length) : t.nothing}</button>
+            <button type="button" disabled={!filtered.length} onClick={() => { window.location.hash = ''; setGraph((g) => { const next = learn(g, 'said', null, { rooms, price, districts: districts.filter((name) => query.includes(name)), text: query }); rankGraph.current = next; return next }); setSetup(false) }} style={{ border: 'none', borderRadius: 4, padding: '15px 0', background: ORANGE, color: '#fff', fontFamily: FONT, fontSize: 15, fontWeight: 600, cursor: 'pointer', opacity: filtered.length ? 1 : 0.4 }}>{filtered.length ? t.show(filtered.length) : t.nothing}</button>
             <button type="button" onClick={() => { setQuery(''); setRooms(0); setPrice(0); setSetup(false) }} style={{ border: 'none', background: 'none', padding: '14px 0 0', fontFamily: FONT, fontSize: 13, color: MUTED, cursor: 'pointer' }}>{t.skip}</button>
           </div>
         ) : null}
