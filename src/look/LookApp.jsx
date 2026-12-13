@@ -11,7 +11,7 @@ const CREAM = '#fdf9f3'
 const MUTED = 'rgba(25,26,32,0.6)'
 const LINE = '1px solid rgba(25,26,32,0.1)'
 const FONT = '"Lexend", sans-serif'
-const SLIDE_MS = 3800
+const SLIDE_MS = 3000
 const ON_LOOK_HOST = typeof window !== 'undefined' && window.location.hostname.startsWith('look.')
 const CLUB = ON_LOOK_HOST ? 'https://www.book.immo' : ''
 
@@ -82,8 +82,12 @@ async function shareItem(item, lang, t, say) {
 }
 
 // the property's photos in slow motion, then the honest part
-function Tour({ item, t, active, barTop = 58 }) {
+const STICKER_LOOKS = [[ORANGE, '#fff', -4], [CREAM, INK, 3], ['#fff', ORANGE, -2]]
+
+function Tour({ item, t, active, barTop = 58, fun }) {
   const slides = item.photos.length + 1
+  const f = item.fields || {}
+  const stickers = [item.priceLabel, [item.rooms ? `${item.rooms} ${t.rooms}` : '', item.areaLabel].filter(Boolean).join(' · '), item.district, item.exclusive ? t.exclusive : '', f.availableFrom ? `${t.from} ${f.availableFrom}` : ''].filter(Boolean)
   const [index, setIndex] = useState(0)
   useEffect(() => { if (!active) setIndex(0) }, [active])
   useEffect(() => {
@@ -93,7 +97,7 @@ function Tour({ item, t, active, barTop = 58 }) {
   }, [active, index, slides])
   return (
     <>
-      {item.photos.map((src, i) => <img key={src} src={src} alt="" loading={i ? 'lazy' : 'eager'} className={`look-photo${i === index ? ' on' : ''}`} />)}
+      {item.photos.map((src, i) => <img key={src} src={src} alt="" loading={i ? 'lazy' : 'eager'} className={`look-photo look-m${i % 4}${i === index ? ' on' : ''}`} />)}
       <div className={`look-photo look-honest${index === slides - 1 ? ' on' : ''}`}>
         <img src={item.photos[item.photos.length - 1]} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(18px) brightness(0.75)', transform: 'scale(1.2)' }} />
         <div style={{ position: 'relative', maxWidth: 280, textAlign: 'center', background: CREAM, borderRadius: 18, padding: '22px 20px', marginBottom: 60 }}>
@@ -102,6 +106,11 @@ function Tour({ item, t, active, barTop = 58 }) {
         </div>
       </div>
       <div className="look-shade" />
+      {fun && active && index < slides - 1 && stickers.length > 0 && (() => {
+        const n = index % stickers.length
+        const [bg, color, tilt] = STICKER_LOOKS[index % 3]
+        return <span key={index} className="look-sticker" style={{ position: 'absolute', top: barTop + 26, left: 14, maxWidth: '70%', background: bg, color, '--tilt': `${tilt}deg`, fontSize: n === 0 ? 30 : 20, fontWeight: 700, letterSpacing: '-0.5px', padding: n === 0 ? '6px 14px' : '6px 12px', borderRadius: 12, boxShadow: '0 6px 18px rgba(0,0,0,0.3)' }}>{stickers[n]}</span>
+      })()}
       <div style={{ position: 'absolute', top: barTop, left: 12, right: 12, display: 'flex', gap: 4 }}>
         {Array.from({ length: slides }, (_, i) => (
           <span key={i} style={{ flex: 1, height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.35)', overflow: 'hidden', boxShadow: '0 0 2px rgba(0,0,0,0.3)' }}>
@@ -130,16 +139,18 @@ function MiniCard({ item, t, onOpen, wide }) {
 
 function Reel({ item, others, t, lang, active, saved, onSave, onOpen }) {
   const [note, setNote] = useState('')
+  const [burst, setBurst] = useState(0)
   const rail = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, background: 'none', border: 'none', color: '#fff', fontFamily: FONT, fontSize: 11, cursor: 'pointer', padding: 0, filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.5))' }
   return (
     <section data-slug={item.slug} className="look-reel">
-      <Tour item={item} t={t} active={active} />
+      <Tour item={item} t={t} active={active} fun />
+      {burst > 0 && <span key={burst} className="look-burst" style={{ color: ORANGE }}><Icon d={HEART} fill={ORANGE} size={120} /></span>}
       <div style={{ position: 'absolute', zIndex: 2, right: 12, bottom: 196, display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <button type="button" aria-label="save" style={{ ...rail, color: saved ? ORANGE : '#fff' }} onClick={onSave}><Icon d={HEART} fill={saved ? ORANGE : 'none'} size={28} /></button>
+        <button type="button" aria-label="save" style={{ ...rail, color: saved ? ORANGE : '#fff' }} onClick={() => { if (!saved) setBurst(burst + 1); onSave() }}><span key={String(saved)} className="look-pop" style={{ display: 'flex' }}><Icon d={HEART} fill={saved ? ORANGE : 'none'} size={28} /></span></button>
         <button type="button" style={rail} onClick={() => shareItem(item, lang, t, setNote)}><Icon d={SHARE} size={28} />{note}</button>
       </div>
       <div style={{ position: 'absolute', zIndex: 2, left: 0, right: 0, bottom: 84 }}>
-        <p style={{ margin: '0 64px 10px 14px', color: '#fff', fontSize: 15, fontWeight: 600, lineHeight: 1.3, textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>{titleOf(item, lang)}</p>
+        <p key={String(active)} className={active ? 'look-rise' : ''} style={{ margin: '0 64px 10px 14px', color: '#fff', fontSize: 15, fontWeight: 600, lineHeight: 1.3, textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>{titleOf(item, lang)}</p>
         <div className="look-row" style={{ padding: '0 14px' }}>
           <MiniCard item={item} t={t} onOpen={onOpen} wide={!others.length} />
           {others.map((other) => <MiniCard key={other.slug} item={other} t={t} onOpen={onOpen} />)}
@@ -340,6 +351,20 @@ export default function LookApp() {
         .look-row { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 14px; }
         .look-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms ease; }
         .look-photo.on { opacity: 1; animation: look-zoom ${SLIDE_MS + 800}ms ease-out forwards; }
+        .look-photo.look-m1.on { animation-name: look-right; }
+        .look-photo.look-m2.on { animation-name: look-out; }
+        .look-photo.look-m3.on { animation-name: look-left; }
+        .look-sticker { pointer-events: none; transform: rotate(var(--tilt)); animation: look-stick 520ms cubic-bezier(.2,1.6,.4,1) both; }
+        .look-burst { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; animation: look-burst 800ms ease-out both; }
+        .look-pop { animation: look-pop 380ms cubic-bezier(.2,1.8,.4,1); }
+        .look-rise { animation: look-rise 500ms ease-out both; }
+        @keyframes look-right { from { transform: scale(1.14) translateX(-3%); } to { transform: scale(1.14) translateX(3%); } }
+        @keyframes look-left { from { transform: scale(1.14) translateX(3%); } to { transform: scale(1.14) translateX(-3%); } }
+        @keyframes look-out { from { transform: scale(1.14); } to { transform: scale(1.02); } }
+        @keyframes look-stick { from { opacity: 0; transform: rotate(calc(var(--tilt) * -3)) scale(0.4); } to { opacity: 1; transform: rotate(var(--tilt)) scale(1); } }
+        @keyframes look-burst { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.5) translateY(-40px); } }
+        @keyframes look-pop { from { transform: scale(0.5); } to { transform: scale(1); } }
+        @keyframes look-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
         .look-honest { overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
         .look-honest.on { animation: none; }
         .look-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0.45) 0, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.7) 100%); }
@@ -348,7 +373,7 @@ export default function LookApp() {
         .look-phone input:focus { border-color: ${INK}; }
         .look-pulse { animation: look-pulse 2.2s ease-out infinite; }
         @keyframes look-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,102,37,0.55); } 70% { box-shadow: 0 0 0 12px rgba(255,102,37,0); } 100% { box-shadow: 0 0 0 0 rgba(255,102,37,0); } }
-        @keyframes look-zoom { from { transform: scale(1); } to { transform: scale(1.09); } }
+        @keyframes look-zoom { from { transform: scale(1.02); } to { transform: scale(1.14); } }
         @keyframes look-fill { from { width: 0; } to { width: 100%; } }
       `}</style>
 
