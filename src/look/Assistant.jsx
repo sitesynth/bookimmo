@@ -47,10 +47,12 @@ const FILLERS = {
 const spoken = new Map()
 // voice off: she still answers, in text only, and the server skips the voice
 function useLenaVoice(name, facts, on, filler, voice) {
-  const [comment, setComment] = useState(null)
+  // each comment remembers what it is about, so a new question never shows the last home's words for a frame
+  const [said, setSaid] = useState({ key: null, comment: null })
   const player = useRef(null)
   const key = name && `${name}|${voice ? 'voice' : 'text'}`
   useEffect(() => {
+    const setComment = (next) => setSaid((now) => ({ key, comment: typeof next === 'function' ? next(now.key === key ? now.comment : null) : next }))
     setComment(null)
     if (!on || !key) return undefined
     let gone = false
@@ -93,7 +95,7 @@ function useLenaVoice(name, facts, on, filler, voice) {
     }).catch(() => { spoken.delete(key); if (!gone) setComment({ failed: true }) })
     return () => { gone = true; intro?.pause(); player.current?.pause() }
   }, [key, on]) // eslint-disable-line react-hooks/exhaustive-deps
-  return { comment, stop: () => player.current?.pause() }
+  return { comment: said.key === key ? said.comment : null, stop: () => player.current?.pause() }
 }
 
 const moodNow = (comment) => (comment?.said ? (comment.done ? 'calm' : comment.said[comment.at].mood) : 'calm')
