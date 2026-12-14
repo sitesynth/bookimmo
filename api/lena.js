@@ -1,7 +1,22 @@
 // Lena out loud, through models on OpenRouter.
 // { facts } → Ling writes a short comment and picks a mood per sentence, an audio model performs it.
 // { hear }  → a recorded question (WAV, base64) back as text.
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { proxyToBridge } from './_lib/bridge.js'
+
+const CACHE = process.env.LENA_CACHE_DIR || join(tmpdir(), 'lena-cache')
+
+// what Lena once said is kept on disk: the next client hears it at once and for free
+async function remembered(key, make) {
+  const file = join(CACHE, `${createHash('sha256').update(key).digest('hex')}.json`)
+  try { return JSON.parse(await readFile(file, 'utf8')) } catch {}
+  const said = await make()
+  mkdir(CACHE, { recursive: true }).then(() => writeFile(file, JSON.stringify(said))).catch(() => {})
+  return said
+}
 
 const VOICE_MODEL = process.env.OPENROUTER_TTS_MODEL || 'openai/gpt-audio-mini'
 const WRITE_MODELS = [process.env.OPENROUTER_MODEL || 'inclusionai/ling-3.0-flash', 'google/gemma-4-31b-it:free']
@@ -151,14 +166,15 @@ export default async function handler(req, res) {
         body: JSON.stringify({ question: req.body.ask.trim().slice(0, 500) }),
       })
       if (!known.ok) throw new Error(`kb_${known.status}`)
-      const { lines: plain, listings } = await known.json()
-      const lines = liven(plain)
-      return res.status(200).json({ lines, listings, audio: await perform(lines) })
+      const { lines: plain, listings, cache } = await known.json()
+      const speak = async () => { const lines = liven(plain); return { lines, audio: await perform(lines) } }
+      const said = cache ? await remembered(`ask:${cache}`, speak) : await speak()
+      return res.status(200).json({ ...said, listings })
     }
     const facts = Array.isArray(req.body?.facts) ? req.body.facts.filter((fact) => typeof fact === 'string' && fact.trim()).slice(0, 10).map((fact) => fact.slice(0, 300)) : []
     if (!facts.length) return res.status(400).json({ error: 'facts are required' })
-    const lines = liven(await write(facts))
-    return res.status(200).json({ lines, audio: await perform(lines) })
+    const said = await remembered(`facts:${JSON.stringify(facts)}`, async () => { const lines = liven(await write(facts)); return { lines, audio: await perform(lines) } })
+    return res.status(200).json(said)
   } catch (error) {
     console.error('lena_failed', error.message)
     return res.status(502).json({ error: 'Lena is quiet right now' })

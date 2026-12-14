@@ -310,11 +310,23 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
         </>
       ) : null}
 
-      <div style={{ position: 'absolute', left: 12, right: 12, bottom: 18, zIndex: 3, display: 'flex', gap: 10, alignItems: 'center' }}>
-        <form onSubmit={(event) => { event.preventDefault(); ask(question) }} style={{ flex: 1, minWidth: 0 }}>
-          <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={listening ? 'Слушаю… нажми ещё раз, чтобы отправить' : hearing ? 'Разбираю, что ты сказал…' : say.type} style={{ fontFamily: FONT, fontSize: 15, width: '100%', boxSizing: 'border-box', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 30, padding: '15px 18px', background: 'rgba(25,26,32,0.6)', backdropFilter: 'blur(12px)', color: '#fff', outline: 'none' }} />
+      <div style={{ position: 'absolute', left: 12, right: 12, bottom: 18, zIndex: 3, display: 'flex', gap: 10, alignItems: 'flex-end' }}>
+        <form onSubmit={(event) => { event.preventDefault(); ask(question) }} style={{ flex: 1, minWidth: 0, position: 'relative' }}>
+          <textarea
+            value={question}
+            onChange={(event) => { setQuestion(event.target.value); event.target.style.height = 'auto'; event.target.style.height = Math.min(event.target.scrollHeight, 120) + 'px' }}
+            onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); ask(question) } }}
+            placeholder={listening ? 'Слушаю… нажми ещё раз, чтобы отправить' : hearing ? 'Разбираю, что ты сказал…' : say.type}
+            rows={1}
+            style={{ fontFamily: FONT, fontSize: 15, width: '100%', boxSizing: 'border-box', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 22, padding: '13px 48px 13px 18px', background: 'rgba(25,26,32,0.6)', backdropFilter: 'blur(12px)', color: '#fff', outline: 'none', resize: 'none', overflow: 'hidden', lineHeight: 1.45, display: 'block' }}
+          />
+          {question.trim() ? (
+            <button type="button" aria-label="send" onClick={() => ask(question)} style={{ position: 'absolute', right: 8, bottom: 8, width: 34, height: 34, borderRadius: 17, border: 'none', background: ORANGE, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          ) : null}
         </form>
-        <button type="button" aria-label="speak" onClick={listen} disabled={hearing} className={listening || hearing ? 'look-pulse' : ''} style={{ width: 60, height: 60, borderRadius: 30, flexShrink: 0, border: 'none', background: listening ? '#fff' : `linear-gradient(135deg, rgb(255,140,60), ${ORANGE})`, color: listening ? ORANGE : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon d={MIC} size={28} /></button>
+        <button type="button" aria-label="speak" onClick={listen} disabled={hearing} className={listening || hearing ? 'look-pulse' : ''} style={{ width: 54, height: 54, borderRadius: 27, flexShrink: 0, border: 'none', background: listening ? '#fff' : `linear-gradient(135deg, rgb(255,140,60), ${ORANGE})`, color: listening ? ORANGE : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', marginBottom: 3 }}><Icon d={MIC} size={26} /></button>
       </div>
       {hint ? <p style={{ position: 'absolute', left: 14, right: 14, bottom: 84, zIndex: 3, margin: 0, fontSize: 12, background: CREAM, color: INK, borderRadius: 10, padding: '8px 10px' }}>{hint}</p> : null}
     </div>
