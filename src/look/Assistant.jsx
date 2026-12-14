@@ -24,6 +24,7 @@ async function lenaSpeaks(body) {
   const response = await fetch('/api/lena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body.facts ? { facts: body.facts.filter(Boolean) } : body) })
   if (!response.ok) throw new Error('lena')
   const { lines, audio, listings } = await response.json()
+  if (!audio) return { lines, listings: listings || [] }
   const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0))
   return { lines, listings: listings || [], url: URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' })) }
 }
@@ -44,15 +45,23 @@ const FILLERS = {
 
 // each thing Lena talks about is fetched once, replayed from memory when the client comes back to it
 const spoken = new Map()
-function useLenaVoice(key, facts, on, filler) {
+// voice off: she still answers, in text only, and the server skips the voice
+function useLenaVoice(name, facts, on, filler, voice) {
   const [comment, setComment] = useState(null)
   const player = useRef(null)
+  const key = name && `${name}|${voice ? 'voice' : 'text'}`
   useEffect(() => {
     setComment(null)
     if (!on || !key) return undefined
     let gone = false
     const fresh = !spoken.has(key)
-    if (fresh) spoken.set(key, lenaSpeaks(facts()))
+    if (fresh) spoken.set(key, lenaSpeaks(voice ? facts() : { ...facts(), quiet: true }))
+    if (!voice) {
+      setComment({ waiting: true })
+      spoken.get(key).then(({ lines: said, listings }) => { if (!gone) setComment({ said, listings, at: said.length - 1, done: true, silent: true }) })
+        .catch(() => { spoken.delete(key); if (!gone) setComment({ failed: true }) })
+      return () => { gone = true }
+    }
     let intro = null
     if (fresh && FILLERS[filler]) {
       const [file, text] = FILLERS[filler][Math.floor(Math.random() * FILLERS[filler].length)]
@@ -130,7 +139,8 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
   const [listening, setListening] = useState(false)
   const [hearing, setHearing] = useState(false)
   const stopRecording = useRef(null)
-  const [lena, setLena] = useState(false)
+  const [sound, setSound] = useState(() => localStorage.getItem('look-lena-sound') === 'on')
+  const [byVoice, setByVoice] = useState(false)
   const [active, setActive] = useState(0)
   const [line, setLine] = useState(0)
   const [hint, setHint] = useState('')
@@ -151,16 +161,18 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
 
   // a question to Lena wins over her comment on the home on screen, until the client scrolls on
   const [answering, setAnswering] = useState('')
-  const { comment, stop } = useLenaVoice(answering ? `ask:${answering}` : item?.slug, () => (answering ? { ask: answering } : { facts: factsOfHome(item, items, graph) }), lena, answering ? 'ask' : 'home')
+  // she always answers a question, out loud if it was spoken or the sound is on; homes she comments on only with the sound on
+  const { comment, stop } = useLenaVoice(answering ? `ask:${answering}` : item?.slug, () => (answering ? { ask: answering } : { facts: factsOfHome(item, items, graph) }), Boolean(answering) || sound, answering ? 'ask' : 'home', !answering || sound || byVoice)
   const player = { current: { pause: stop } }
+  const toggleSound = () => { localStorage.setItem('look-lena-sound', sound ? 'off' : 'on'); setSound(!sound) }
   useEffect(() => { feed.current?.scrollTo(0, 0); setActive(0) }, [picks])
   // without Lena's voice the notes still turn, quietly
   useEffect(() => {
     setLine(0)
-    if (lena || lines.length < 2) return undefined
+    if (sound || lines.length < 2) return undefined
     const timer = setInterval(() => setLine((n) => Math.min(n + 1, lines.length - 1)), 3500)
     return () => clearInterval(timer)
-  }, [item?.slug, lena]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [item?.slug, sound]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!feed.current) return undefined
@@ -178,7 +190,7 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
     return () => watcher.disconnect()
   }, [picks, setGraph])
 
-  const ask = (text) => {
+  const ask = (text, spoken = false) => {
     const clean = text.trim()
     if (!clean) return
     const p = understand(clean)
@@ -187,7 +199,8 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
     setGraph((g) => { const next = learn(g, 'said', null, { rooms: p.rooms, price: p.price, districts: named, text: clean }); graphAtAsk.current = next; return next })
     setParsed({ ...p, districts: named })
     setAsked(clean)
-    if (lena) setAnswering(clean)
+    setByVoice(spoken)
+    setAnswering(clean)
   }
 
   const listen = async () => {
@@ -199,7 +212,7 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
       try {
         const text = await stop()
         setQuestion(text)
-        if (text) ask(text)
+        if (text) ask(text, true)
       } catch {
         setHint('Не получилось разобрать. Попробуй ещё раз или напиши.')
       }
@@ -231,28 +244,28 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
             <Tour item={one} t={t} active={i === active} barTop={104} fun />
           </section>
         ))}
-        {!picks.length && !(lena && answering) ? (
+        {!picks.length && !answering ? (
           <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32, textAlign: 'center', fontSize: 18, lineHeight: 1.5 }}>{say.nothing}</div>
         ) : null}
       </div>
 
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '16px 14px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 2 }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, fontSize: 16, fontWeight: 600, textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
           <span style={{ color: ORANGE, display: 'flex' }}><Icon d={SPARK} size={20} /></span><span>look<span style={{ color: ORANGE }}>.</span>immo</span>
-          <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.85 }}>{say.brand} · membria</span>
+          <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.85, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{say.brand} · membria</span>
         </span>
-        <button type="button" aria-label="close" onClick={() => { player.current?.pause(); onClose() }} style={round}><Icon d={CLOSE} size={20} /></button>
+        <span style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+          <button type="button" aria-label={sound ? 'Выключить голос Лены' : 'Включить голос Лены'} aria-pressed={sound} title={sound ? 'Лена говорит вслух' : 'Лена отвечает текстом'} onClick={toggleSound} style={{ ...round, background: sound ? ORANGE : round.background }}><Icon d={sound ? SOUND : MUTE} size={20} /></button>
+          <button type="button" aria-label="close" onClick={() => { player.current?.pause(); onClose() }} style={round}><Icon d={CLOSE} size={20} /></button>
+        </span>
       </div>
       <div style={{ position: 'absolute', top: 66, left: 14, right: 14, zIndex: 2, display: 'flex', gap: 8, alignItems: 'center' }}>
-        <button type="button" aria-pressed={lena} onClick={() => setLena(!lena)} style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, fontFamily: FONT, fontSize: 12, fontWeight: 600, padding: '3px 12px 3px 3px', borderRadius: 20, border: 'none', cursor: 'pointer', background: lena ? ORANGE : 'rgba(25,26,32,0.5)', backdropFilter: 'blur(10px)', color: '#fff' }}>
-          <Lena size={24} />{lena ? 'Лена комментирует' : 'Включить Лену'}
-        </button>
         <span style={{ minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: 500, padding: '6px 12px', borderRadius: 20, background: 'rgba(25,26,32,0.5)', backdropFilter: 'blur(10px)' }}>
           {asked ? `“${asked}” · ${t.found(picks.length)}` : say.forYou}
         </span>
       </div>
 
-      {lena && answering ? (
+      {answering ? (
         <div style={{ position: 'absolute', left: 12, right: 68, bottom: 104, zIndex: 2 }}>
           {comment?.listings?.length ? (
             <div style={{ display: 'flex', gap: 8, overflowX: 'auto', marginBottom: 8 }}>
@@ -271,18 +284,18 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
             <span key={comment?.said ? `aface${comment.at}${comment.done ? 'd' : ''}` : 'aface'} className="look-pop" style={{ flexShrink: 0 }}>
               <Lena size={40} mood={comment?.said ? moodNow(comment) : 'doubt'} talking={Boolean((comment?.said && !comment.done) || comment?.intro)} />
             </span>
-            <p key={`aline${comment?.at ?? ''}`} className="look-rise" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>
-              {comment?.said ? comment.said[comment.at].text : comment?.intro ? comment.intro : comment?.failed ? 'Лена сейчас не может ответить. Попробуй позже.' : 'Лена ищет по всей базе…'}
+            <p key={`aline${comment?.at ?? ''}`} className="look-rise" style={{ margin: 0, fontSize: 14, lineHeight: 1.45, maxHeight: 190, overflowY: 'auto' }}>
+              {comment?.silent ? comment.said.map((one) => one.text).join(' ') : comment?.said ? comment.said[comment.at].text : comment?.intro ? comment.intro : comment?.failed ? 'Лена сейчас не может ответить. Попробуй позже.' : 'Лена ищет по всей базе…'}
             </p>
           </div>
         </div>
       ) : null}
 
-      {item && !(lena && answering) ? (
+      {item && !answering ? (
         <>
           <div style={{ position: 'absolute', right: 12, bottom: 300, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <button type="button" aria-label="save" onClick={() => { setGraph((g) => learn(g, saved.includes(item.slug) ? 'unsaved' : 'saved', item)); onSave(item.slug) }} style={{ ...round, color: saved.includes(item.slug) ? ORANGE : '#fff' }}><Icon d={HEART} fill={saved.includes(item.slug) ? ORANGE : 'none'} size={22} /></button>
-            <button type="button" aria-label={t.advise} onClick={() => { player.current?.pause(); setLena(false); onAdvise(item) }} style={{ ...round, padding: 0 }}><Lena size={44} /></button>
+            <button type="button" aria-label={t.advise} onClick={() => { player.current?.pause(); onAdvise(item) }} style={{ ...round, padding: 0 }}><Lena size={44} /></button>
             <button type="button" aria-label="open" onClick={() => { player.current?.pause(); setGraph((g) => learn(g, 'opened', item)); onOpen(item) }} style={round}><Icon d={OPEN} size={20} /></button>
           </div>
           <div style={{ position: 'absolute', left: 12, right: 68, bottom: 104, zIndex: 2, pointerEvents: 'none' }}>
@@ -293,7 +306,7 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
             ) : null}
             <div style={{ background: 'rgba(25,26,32,0.62)', backdropFilter: 'blur(12px)', borderRadius: 16, padding: '12px 14px', minHeight: 64 }}>
               <p style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 600 }}>{item.priceLabel} · {item.district}</p>
-              {lena ? (
+              {sound ? (
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <span key={comment?.said ? `face${comment.at}${comment.done ? 'd' : ''}` : 'face'} className="look-pop" style={{ flexShrink: 0 }}>
                     <Lena size={40} mood={comment?.said ? moodNow(comment) : 'doubt'} talking={Boolean((comment?.said && !comment.done) || comment?.intro)} />

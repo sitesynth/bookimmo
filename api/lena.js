@@ -167,6 +167,7 @@ export default async function handler(req, res) {
       })
       if (!known.ok) throw new Error(`kb_${known.status}`)
       const { lines: plain, listings, cache } = await known.json()
+      if (req.body.quiet) return res.status(200).json({ lines: plain, listings })
       const speak = async () => { const lines = liven(plain); return { lines, audio: await perform(lines) } }
       const said = cache ? await remembered(`ask:${cache}`, speak) : await speak()
       return res.status(200).json({ ...said, listings })
