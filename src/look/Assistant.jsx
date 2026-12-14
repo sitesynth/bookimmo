@@ -39,9 +39,28 @@ const factsOfHome = (item, items, graph) => [
 
 // what Lena says at once while the server thinks, recorded in her own voice
 const FILLERS = {
-  ask: [['ask-1', 'Так, сейчас посмотрим, что у нас есть…'], ['ask-2', 'Хм, дай-ка гляну по всей базе…'], ['ask-3', 'Ага, поняла. Ищу…']],
-  home: [['home-1', 'Так, что тут у нас…'], ['home-2', 'Ммм, сейчас гляну…'], ['home-3', 'Ну-ка, посмотрим на эту…']],
+  ask: [['ask-2', 'Хм, дай-ка гляну по всей базе…'], ['ask-3', 'Ага, поняла. Ищу…'], ['ask-4', 'Сейчас подберу…'], ['ask-5', 'Поняла, минутку…'],
+    ['ask-6', 'Хороший вопрос, сейчас поищу…'], ['ask-7', 'Угу, перебираю варианты…']],
+  home: [['home-2', 'Ммм, сейчас гляну…'], ['home-3', 'Ну-ка, посмотрим на эту…'], ['home-4', 'Интересная, сейчас расскажу…'], ['home-5', 'Ага, эту я уже смотрела…'],
+    ['home-6', 'Секунду, гляну детали…'], ['home-7', 'Ох, любопытный вариант…'], ['home-8', 'Давай посмотрим поближе…']],
+  // once per question, when the next part of the answer is not ready yet
+  wait: [['wait-1', 'Секундочку, сверяю детали…'], ['wait-2', 'Ещё чуть-чуть, почти готово…'], ['wait-3', 'Сейчас, собираю всё вместе…'], ['wait-4', 'Почти нашла…'], ['wait-5', 'Ещё мгновение…']],
 }
+// never one of the last few she said, also across visits
+const pick = (kind) => {
+  const recent = JSON.parse(localStorage.getItem('look-lena-said') || '[]')
+  const fresh = FILLERS[kind].filter(([file]) => !recent.includes(file))
+  const one = (fresh.length ? fresh : FILLERS[kind])[Math.floor(Math.random() * (fresh.length || FILLERS[kind].length))]
+  localStorage.setItem('look-lena-said', JSON.stringify([one[0], ...recent].slice(0, 8)))
+  return one
+}
+// resolves when a clip has finished or was stopped
+const over = (clip) => new Promise((done) => {
+  if (!clip || clip.ended || clip.paused) return done()
+  clip.addEventListener('ended', done, { once: true })
+  clip.addEventListener('pause', done, { once: true })
+})
+// a question is answered in two parts asked at once: what she knows about the place (quick), then the homes
 
 // each thing Lena talks about is fetched once, replayed from memory when the client comes back to it
 const spoken = new Map()
@@ -57,42 +76,92 @@ function useLenaVoice(name, facts, on, filler, voice) {
     if (!on || !key) return undefined
     let gone = false
     const fresh = !spoken.has(key)
-    if (fresh) spoken.set(key, lenaSpeaks(voice ? facts() : { ...facts(), quiet: true }))
+    if (fresh) {
+      const body = voice ? facts() : { ...facts(), quiet: true }
+      const parts = (body.ask ? [{ ...body, part: 'place' }, { ...body, part: 'homes' }] : [body]).map((one) => {
+        const asked = lenaSpeaks(one)
+        const part = { got: asked.catch(() => null), ready: false }
+        part.got.then(() => { part.ready = true })
+        return part
+      })
+      spoken.set(key, parts)
+    }
+    const parts = spoken.get(key)
+    let said = []
+    let listings = []
+    const show = (got) => {
+      if (got?.listings?.length) listings = got.listings
+      said = [...said, ...(got?.lines || [])]
+    }
+    const finish = () => {
+      if (gone) return
+      if (said.length) setComment({ said, listings, at: said.length - 1, done: true, silent: !voice })
+      else { spoken.delete(key); setComment({ failed: true }) }
+    }
     if (!voice) {
       setComment({ waiting: true })
-      spoken.get(key).then(({ lines: said, listings }) => { if (!gone) setComment({ said, listings, at: said.length - 1, done: true, silent: true }) })
-        .catch(() => { spoken.delete(key); if (!gone) setComment({ failed: true }) })
+      ;(async () => {
+        for (const part of parts) {
+          const got = await part.got
+          if (gone) return
+          show(got)
+          if (said.length) setComment({ said, listings, at: said.length - 1, silent: true })
+        }
+        finish()
+      })()
       return () => { gone = true }
     }
     let intro = null
+    let waited = !fresh || filler !== 'ask'
     if (fresh && FILLERS[filler]) {
-      const [file, text] = FILLERS[filler][Math.floor(Math.random() * FILLERS[filler].length)]
+      const [file, text] = pick(filler)
       intro = new Audio(`/look/lena/${file}.wav`)
       player.current = intro
-      intro.onended = () => setComment((now) => (now?.intro ? { waiting: true } : now))
+      intro.onended = () => setComment((now) => (now?.intro === text ? { waiting: true } : now))
       intro.play().catch(() => {})
       setComment({ waiting: true, intro: text })
     } else {
       setComment({ waiting: true })
     }
-    spoken.get(key).then(({ lines: said, url, listings }) => new Promise((done) => {
-      // she finishes her "hmm" before she answers
-      if (intro && !intro.ended && !intro.paused) intro.addEventListener('ended', () => done({ said, url, listings }), { once: true })
-      else done({ said, url, listings })
-    })).then(({ said, url, listings }) => {
-      if (gone) return
-      const audio = new Audio(url)
+    const speak = (got) => new Promise((done) => {
+      const from = said.length
+      show(got)
+      const lines = got.lines
+      const audio = new Audio(got.url)
       player.current = audio
-      const total = said.reduce((sum, one) => sum + one.text.length + 1, 0)
+      const total = lines.reduce((sum, one) => sum + one.text.length + 1, 0)
       audio.ontimeupdate = () => {
         let reach = (audio.currentTime / (audio.duration || 1)) * total
-        const at = said.findIndex((one) => (reach -= one.text.length + 1) < 0)
-        setComment({ said, listings, at: at < 0 ? said.length - 1 : at })
+        const at = lines.findIndex((one) => (reach -= one.text.length + 1) < 0)
+        setComment({ said, listings, at: from + (at < 0 ? lines.length - 1 : at) })
       }
-      audio.onended = () => setComment((now) => (now?.said ? { ...now, done: true } : now))
-      setComment({ said, listings, at: 0 })
-      audio.play().catch(() => {})
-    }).catch(() => { spoken.delete(key); if (!gone) setComment({ failed: true }) })
+      audio.onended = done
+      audio.onerror = done
+      audio.onpause = done
+      setComment({ said, listings, at: from })
+      audio.play().catch(done)
+    })
+    ;(async () => {
+      // she finishes her "hmm" before she answers
+      await over(intro)
+      for (const part of parts) {
+        if (gone) return
+        if (!part.ready && !waited) {
+          waited = true
+          const [file, text] = pick('wait')
+          const clip = new Audio(`/look/lena/${file}.wav`)
+          player.current = clip
+          setComment(said.length ? { said, listings, at: said.length - 1 } : { waiting: true, intro: text })
+          clip.play().catch(() => {})
+          await over(clip)
+        }
+        const got = await part.got
+        if (gone) return
+        if (got?.url && got.lines?.length) await speak(got)
+        else show(got)
+      }
+      finish()
+    })()
     return () => { gone = true; intro?.pause(); player.current?.pause() }
   }, [key, on]) // eslint-disable-line react-hooks/exhaustive-deps
   return { comment: said.key === key ? said.comment : null, stop: () => player.current?.pause() }

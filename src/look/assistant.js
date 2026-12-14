@@ -83,7 +83,7 @@ export function pitch(item, all, graph, lang) {
   const ppm = perSqm(item)
   const money = (value) => `${Math.round(value).toLocaleString('de-DE')} €`
   if (ppm) {
-    out.push(de ? `${money(item.price)} für ${sqm(item).toLocaleString('de-DE')} m², also ${ppm.toFixed(1).replace('.', ',')} € pro Quadratmeter.` : `${money(item.price)} for ${sqm(item).toLocaleString('en')} m², that is ${ppm.toFixed(1)} € per square metre.`)
+    out.push(de ? `${money(item.price)} für ${sqm(item).toLocaleString('de-DE')} m², also ${Math.round(ppm)} € pro Quadratmeter.` : `${money(item.price)} for ${sqm(item).toLocaleString('en')} m², that is ${Math.round(ppm)} € per square metre.`)
     const near = all.filter((other) => other.slug !== item.slug && other.district === item.district && perSqm(other) && !featuresOf(other).includes('commercial')).map(perSqm)
     const pool = near.length ? near : all.filter((other) => other.slug !== item.slug && perSqm(other) && !featuresOf(other).includes('commercial')).map(perSqm)
     const mid = median(pool)
