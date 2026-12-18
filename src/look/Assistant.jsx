@@ -21,7 +21,7 @@ const SAY = {
 // Lena's own voice from the server: facts in, a short spoken comment in Russian with a mood per sentence out
 // { facts } about one home, or { ask } about the whole base
 async function lenaSpeaks(body) {
-  const response = await fetch('/api/lena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body.facts ? { facts: body.facts.filter(Boolean) } : body) })
+  const response = await fetch('/api/lena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body.facts ? { facts: body.facts.filter(Boolean), slug: body.slug } : body) })
   if (!response.ok) throw new Error('lena')
   const { lines, audio, listings } = await response.json()
   if (!audio) return { lines, listings: listings || [] }
@@ -233,7 +233,7 @@ export default function Assistant({ items, graph, setGraph, lang, t, saved, onSa
   // a question to Lena wins over her comment on the home on screen, until the client scrolls on
   const [answering, setAnswering] = useState('')
   // she always answers a question, out loud if it was spoken or the sound is on; homes she comments on only with the sound on
-  const { comment, stop } = useLenaVoice(answering ? `ask:${answering}` : item?.slug, () => (answering ? { ask: answering } : { facts: factsOfHome(item, items, graph) }), Boolean(answering) || sound, answering ? 'ask' : 'home', !answering || sound || byVoice)
+  const { comment, stop } = useLenaVoice(answering ? `ask:${answering}` : item?.slug, () => (answering ? { ask: answering } : { facts: factsOfHome(item, items, graph), slug: item.slug }), Boolean(answering) || sound, answering ? 'ask' : 'home', !answering || sound || byVoice)
   const player = { current: { pause: stop } }
   const toggleSound = () => { localStorage.setItem('look-lena-sound', sound ? 'off' : 'on'); setSound(!sound) }
   useEffect(() => { feed.current?.scrollTo(0, 0); setActive(0) }, [picks])
