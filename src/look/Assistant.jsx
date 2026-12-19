@@ -54,6 +54,74 @@ const pick = (kind) => {
   localStorage.setItem('look-lena-said', JSON.stringify([one[0], ...recent].slice(0, 8)))
   return one
 }
+// a quiet room under her voice (stereo recordings from Pixabay, free licence): the city through a window for homes,
+// an office for questions, a different one each time; looped through Web Audio so the seam is silent,
+// filtered noise if a recording cannot load
+const room = (() => {
+  let ctx = null
+  let level = null
+  let playing = null
+  const loops = {}
+  const setup = () => {
+    const Context = window.AudioContext || window.webkitAudioContext
+    if (!Context) return false
+    ctx = new Context()
+    level = ctx.createGain()
+    level.gain.value = 0
+    level.connect(ctx.destination)
+    return true
+  }
+  const noise = () => {
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    let a = 0
+    for (let i = 0; i < data.length; i++) { a = 0.997 * a + 0.03 * (Math.random() * 2 - 1); data[i] = a * 0.6 }
+    return buffer
+  }
+  const ROOMS = { home: 5, office: 5 }
+  let last = ''
+  const choose = (kind) => {
+    const all = Array.from({ length: ROOMS[kind] }, (_, i) => `${kind}-${i + 1}`).filter((one) => one !== last)
+    last = all[Math.floor(Math.random() * all.length)]
+    return last
+  }
+  const load = (kind) => {
+    loops[kind] = loops[kind] || fetch(`/look/lena/room-${kind}.m4a`).then((r) => r.arrayBuffer()).then((bytes) => new Promise((done, fail) => ctx.decodeAudioData(bytes, done, fail))).catch(noise)
+    return loops[kind]
+  }
+  const to = (value, seconds) => {
+    const now = ctx.currentTime
+    level.gain.cancelScheduledValues(now)
+    level.gain.setValueAtTime(level.gain.value, now)
+    level.gain.linearRampToValueAtTime(value, now + seconds)
+  }
+  return {
+    on: (kind = 'home') => {
+      if (!ctx && !setup()) return
+      ctx.resume?.()
+      // one room per answer: a new one only when the last has gone quiet or the kind changed
+      const quiet = level.gain.value < 0.01
+      if (playing?.kind !== kind || (quiet && playing?.source)) {
+        const was = playing
+        const one = choose(kind)
+        playing = { kind, one }
+        load(one).then((buffer) => {
+          if (playing?.one !== one || playing.source) return
+          const source = ctx.createBufferSource()
+          source.buffer = buffer
+          source.loop = true
+          source.connect(level)
+          source.start()
+          playing.source = source
+          was?.source?.stop(ctx.currentTime + (quiet ? 0 : 0.8))
+        })
+      }
+      to(0.5, 0.8)
+    },
+    off: () => { if (ctx) to(0, 1.6) },
+  }
+})()
+
 // resolves when a clip has finished or was stopped
 const over = (clip) => new Promise((done) => {
   if (!clip || clip.ended || clip.paused) return done()
@@ -119,6 +187,7 @@ function useLenaVoice(name, facts, on, filler, voice) {
       player.current = intro
       intro.onended = () => setComment((now) => (now?.intro === text ? { waiting: true } : now))
       intro.play().catch(() => {})
+      room.on(filler === 'ask' ? 'office' : 'home')
       setComment({ waiting: true, intro: text })
     } else {
       setComment({ waiting: true })
@@ -139,6 +208,7 @@ function useLenaVoice(name, facts, on, filler, voice) {
       audio.onerror = done
       audio.onpause = done
       setComment({ said, listings, at: from })
+      room.on(filler === 'ask' ? 'office' : 'home')
       audio.play().catch(done)
     })
     ;(async () => {
@@ -160,9 +230,10 @@ function useLenaVoice(name, facts, on, filler, voice) {
         if (got?.url && got.lines?.length) await speak(got)
         else show(got)
       }
+      room.off()
       finish()
     })()
-    return () => { gone = true; intro?.pause(); player.current?.pause() }
+    return () => { gone = true; room.off(); intro?.pause(); player.current?.pause() }
   }, [key, on]) // eslint-disable-line react-hooks/exhaustive-deps
   return { comment: said.key === key ? said.comment : null, stop: () => player.current?.pause() }
 }
